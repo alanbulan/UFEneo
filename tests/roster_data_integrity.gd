@@ -479,16 +479,17 @@ func check_zoffy_data(definition: UfeFighterDefinition, clips: Dictionary) -> vo
 func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) -> void:
 	# 2026-11-23 多键多路线连段重制：锁住轻一至轻五、重击一至三段、下劈踢、升击、突进、扫腿时长、有效窗、伤害、取消分支与逐 tick 图索引。
 	var cancel_windows := {
-		"light1": [10, 18, ["light2", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "tackle"]],
-		"light2": [10, 18, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "tackle"]],
-		"light3": [11, 19, ["light4", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "crush", "tackle"]],
-		"light4": [10, 19, ["light5", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "crush", "tackle"]],
-		"heavy": [14, 23, ["heavy2", "light2", "launcher", "spin_heavy", "axe_kick", "sweep", "crush", "tackle"]],
-		"heavy2": [8, 16, ["heavy3", "launcher", "axe_kick", "sweep", "crush"]],
-		"axe_kick": [11, 20, ["heavy2", "light2", "launcher", "sweep", "crush"]],
-		"tackle": [7, 19, ["heavy2", "light2", "launcher", "axe_kick", "sweep", "crush"]],
-		"crouch_light": [6, 15, ["crouch_light2", "sweep", "slide"]],
-		"crouch_light2": [6, 16, ["sweep", "slide"]],
+		"light1": [10, 18, ["light2", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back"]],
+		"light2": [10, 18, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back"]],
+		"light3": [11, 19, ["light4", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
+		"light4": [10, 19, ["light5", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
+		"heavy": [14, 23, ["heavy2", "light2", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
+		"heavy2": [8, 16, ["heavy3", "launcher", "axe_kick", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
+		"axe_kick": [11, 20, ["heavy2", "light2", "launcher", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
+		"tackle": [7, 19, ["heavy2", "light2", "launcher", "axe_kick", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
+		"crouch_light": [6, 15, ["crouch_light2", "light2", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back"]],
+		"crouch_light2": [6, 16, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back"]],
+		"sweep": [9, 22, ["slide", "low_pulse"]],
 		"chase_light1": [5, 19, ["chase_light2", "chase_end"]],
 		"chase_light2": [5, 14, ["chase_end"]],
 	}
@@ -774,6 +775,115 @@ func check_zoffy_multi_combo_routes() -> void:
 			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
 				air_hits.append(str(ev.get("move", "")))
 	check(air_hits == ["launcher", "chase_light1", "chase_light2", "chase_end"], "zoffy →+K→Space→J→J→K 浮空追击全命中：" + str(air_hits))
+
+	# 10. S+J→S+J→S+O: crouch_light -> crouch_light2 -> slide
+	var _run_crouch_seq := func(label: String, expected_hits: Array, transitions: Dictionary, require_down: bool = false, check_thrown: bool = false) -> void:
+		var s := UfeContentDatabase.match_for("zoffy", "ultraman")
+		var z: UfeFighter = s.fighters[0]
+		var d: UfeFighter = s.fighters[1]
+		z.x = 500; d.x = 568; z.facing = 1; d.facing = -1
+		var got_hits: Array = []
+		var sent := {}
+		var downed := false
+		var captured := false
+		for tick in range(240):
+			var inp := UfeInputFrame.make(0, -1, 0) if tick < 3 else UfeInputFrame.make()
+			if tick == 2:
+				inp = UfeInputFrame.make(0, -1, UfeInputFrame.LIGHT)
+			elif not z.move_id.is_empty() and z.combat.confirmed and s.hitstop == 0:
+				var cur := z.move_id
+				if transitions.has(cur) and not bool(sent.get(cur, false)):
+					var arr: Array = transitions[cur]
+					inp = UfeInputFrame.make(int(arr[0]), int(arr[1]), int(arr[2]))
+					sent[cur] = true
+			s.step([inp, UfeInputFrame.make()])
+			for ev in s.events:
+				if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+					got_hits.append(str(ev.get("move", "")))
+			if d.state == "down":
+				downed = true
+			if d.state == "thrown":
+				captured = true
+		check(got_hits == expected_hits, "zoffy %s 全命中：%s (期望 %s)" % [label, str(got_hits), str(expected_hits)])
+		if require_down:
+			check(downed, "zoffy %s 触发倒地 down 状态" % label)
+		if check_thrown:
+			check(captured, "zoffy %s 成功捕获对手进入 thrown 状态" % label)
+
+	_run_crouch_seq.call("S+J→S+J→S+O 蹲轻二段接滑铲", ["crouch_light", "crouch_light2", "slide"], {
+		"crouch_light": [0, -1, UfeInputFrame.LIGHT],
+		"crouch_light2": [0, -1, UfeInputFrame.CRUSH],
+	}, true)
+
+	# 11. S+J→J→J→J→J: crouch_light -> light2 -> light3 -> light4 -> light5
+	_run_crouch_seq.call("S+J→J×4 蹲轻转站立轻五连", ["crouch_light", "light2", "light3", "light4", "light5"], {
+		"crouch_light": [0, 0, UfeInputFrame.LIGHT],
+		"light2": [0, 0, UfeInputFrame.LIGHT],
+		"light3": [0, 0, UfeInputFrame.LIGHT],
+		"light4": [0, 0, UfeInputFrame.LIGHT],
+	}, true)
+
+	# 12. S+J→K→K→K: crouch_light -> heavy -> heavy2 -> heavy3
+	_run_crouch_seq.call("S+J→K×3 蹲轻转站立重三连", ["crouch_light", "heavy", "heavy2", "heavy3"], {
+		"crouch_light": [0, 0, UfeInputFrame.HEAVY],
+		"heavy": [0, 0, UfeInputFrame.HEAVY],
+		"heavy2": [0, 0, UfeInputFrame.HEAVY],
+	}, true)
+
+	# 13. J→S+J→S+J→S+K: light1 -> crouch_light -> crouch_light2 -> sweep
+	_run_zoffy_scripted_route(
+		"J→S+J×2→S+K 站轻转下蹲三连",
+		["light1", "crouch_light", "crouch_light2", "sweep"],
+		[0, 0, UfeInputFrame.LIGHT],
+		{
+			"light1": [0, -1, UfeInputFrame.LIGHT],
+			"crouch_light": [0, -1, UfeInputFrame.LIGHT],
+			"crouch_light2": [0, -1, UfeInputFrame.HEAVY],
+		},
+		true
+	)
+
+	# 14. J→K→L: light1 -> heavy -> throw_forward
+	var sim_jkl := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var zjkl: UfeFighter = sim_jkl.fighters[0]
+	var djkl: UfeFighter = sim_jkl.fighters[1]
+	zjkl.x = 500; djkl.x = 568; zjkl.facing = 1; djkl.facing = -1
+	var jkl_hits: Array[String] = []
+	var jkl_fired := {}
+	var jkl_thrown := false
+	for tick in range(220):
+		var inp := UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT) if tick == 0 else UfeInputFrame.make()
+		if tick > 0 and not zjkl.move_id.is_empty() and zjkl.combat.confirmed and sim_jkl.hitstop == 0:
+			if zjkl.move_id == "light1" and not bool(jkl_fired.get("light1", false)):
+				inp = UfeInputFrame.make(0, 0, UfeInputFrame.HEAVY); jkl_fired["light1"] = true
+			elif zjkl.move_id == "heavy" and not bool(jkl_fired.get("heavy", false)):
+				inp = UfeInputFrame.make(0, 0, UfeInputFrame.THROW); jkl_fired["heavy"] = true
+		sim_jkl.step([inp, UfeInputFrame.make()])
+		for ev in sim_jkl.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				jkl_hits.append(str(ev.get("move", "")))
+		if djkl.state == "thrown":
+			jkl_thrown = true
+	check(jkl_hits == ["light1", "heavy", "throw_forward"] and jkl_thrown, "zoffy J→K→L 连携抓投触发：%s thrown=%s" % [str(jkl_hits), str(jkl_thrown)])
+
+	# 15. S+J→L: crouch_light -> throw_forward
+	_run_crouch_seq.call("S+J→L 蹲轻接抓投", ["crouch_light", "throw_forward"], {
+		"crouch_light": [0, 0, UfeInputFrame.THROW],
+	}, true, true)
+
+	# 16. S+L from crouch -> throw_forward
+	var sim_cl := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var zcl: UfeFighter = sim_cl.fighters[0]
+	var dcl: UfeFighter = sim_cl.fighters[1]
+	zcl.x = 500; dcl.x = 568; zcl.facing = 1; dcl.facing = -1
+	var cl_started := false
+	var cl_thrown := false
+	for tick in range(100):
+		var inp := UfeInputFrame.make(0, -1, UfeInputFrame.THROW if tick == 2 else 0)
+		sim_cl.step([inp, UfeInputFrame.make()])
+		if zcl.move_id == "throw_forward": cl_started = true
+		if dcl.state == "thrown": cl_thrown = true
+	check(cl_started and cl_thrown, "zoffy 蹲姿 S+L 直接触发前投并抓取对手")
 
 func check_zoffy_skills_and_supers(definition: UfeFighterDefinition) -> void:
 	for move_id in ["pulse", "ranged_forward", "low_pulse", "air_pulse", "motion_236", "motion_623", "motion_214", "motion_22", "motion_41236"]:
