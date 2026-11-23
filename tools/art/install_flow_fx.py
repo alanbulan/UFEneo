@@ -57,6 +57,9 @@ class EffectSpec:
     palette_colors: int = 44
     trail_trim_head: bool = False
     trim_right_ratio: float = 0.0
+    exclude_fighter_clips: tuple[str, ...] = ()
+    exclude_clearance_px: int = 0
+    exclude_policy_offset: tuple[int, int] = (0, 0)
     description: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -607,6 +610,52 @@ def quantize_strip_nodither(tiles: list[np.ndarray], *, colors: int) -> Image.Im
     return Image.fromarray(q_rgba, mode="RGBA")
 
 
+def _build_fighter_exclusion_mask(
+    fighter_id: str,
+    clip_ids: tuple[str, ...],
+    *,
+    cell_w: int,
+    cell_h: int,
+    anchor_x: int,
+    anchor_y: int,
+    policy_offset: tuple[int, int],
+    clearance_px: int,
+) -> np.ndarray:
+    """Build dilated boolean clearance mask around fighter charge poses in FX cell coords."""
+    manifest_path = ROOT / f"assets/fighters/{fighter_id}/animations/manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    clips = manifest.get("clips", {})
+    default_anchor = manifest.get("anchor", [96, 184])
+    union = np.zeros((cell_h, cell_w), dtype=np.uint8)
+    atlas_cache: dict[str, np.ndarray] = {}
+    pox, poy = policy_offset
+
+    for clip_id in clip_ids:
+        clip = clips.get(clip_id)
+        if not clip:
+            continue
+        tex_rel = str(clip.get("texture", "")).removeprefix("res://")
+        if tex_rel not in atlas_cache:
+            atlas_cache[tex_rel] = np.array(Image.open(ROOT / tex_rel).convert("RGBA"), dtype=np.uint8)
+        atlas = atlas_cache[tex_rel]
+        fax, fay = clip.get("anchor", default_anchor)
+        for rx, ry, rw, rh in clip.get("rects", []):
+            cell = atlas[ry : ry + rh, rx : rx + rw]
+            ys, xs = np.nonzero(cell[:, :, 3] >= 128)
+            if len(xs) == 0:
+                continue
+            fx_xs = anchor_x + (xs.astype(np.int32) - int(fax)) - int(pox)
+            fx_ys = anchor_y + (ys.astype(np.int32) - int(fay)) - int(poy)
+            valid = (fx_xs >= 0) & (fx_xs < cell_w) & (fx_ys >= 0) & (fx_ys < cell_h)
+            union[fx_ys[valid], fx_xs[valid]] = 1
+
+    if clearance_px > 0 and union.any():
+        k = 2 * int(clearance_px) + 1
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        union = cv2.dilate(union, kernel, iterations=1)
+    return union > 0
+
+
 def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> tuple[Image.Image, dict[str, Any]]:
     """Build deterministic atlas PNG and registry metadata entry for `spec`."""
     if spec.flow_key not in sheet_cache:
@@ -633,6 +682,19 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
 
     cw, ch = spec.cell
     ax, ay = spec.anchor
+    excl_mask: np.ndarray | None = None
+    if spec.exclude_clearance_px > 0 and spec.exclude_fighter_clips:
+        excl_mask = _build_fighter_exclusion_mask(
+            "zoffy",
+            spec.exclude_fighter_clips,
+            cell_w=cw,
+            cell_h=ch,
+            anchor_x=ax,
+            anchor_y=ay,
+            policy_offset=spec.exclude_policy_offset,
+            clearance_px=spec.exclude_clearance_px,
+        )
+
     fmap = spec.frame_map if spec.frame_map is not None else list(range(len(graded)))
     xforms = spec.frame_transforms if spec.frame_transforms is not None else [{} for _ in fmap]
     if len(xforms) != len(fmap):
@@ -646,6 +708,13 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
         key = (base_idx, json.dumps(xf, sort_keys=True))
         if key not in tile_index:
             built = _apply_transform(graded[base_idx], cell_w=cw, cell_h=ch, anchor_x=ax, anchor_y=ay, transform=xf)
+            if excl_mask is not None:
+                built[excl_mask] = 0
+                vis = (built[:, :, 3] > 0).astype(np.uint8)
+                n_lbl, lbls, stats, _ = cv2.connectedComponentsWithStats(vis, connectivity=8)
+                for lbl in range(1, n_lbl):
+                    if stats[lbl, cv2.CC_STAT_AREA] <= 3:
+                        built[lbls == lbl] = 0
             if (spec.full_frame or spec.emission_anchor) and not _has_pixel_near(built, ax, ay, radius=2) and spec.fit in ("left_beam", "diag_tl_beam"):
                 cv2.circle(built, (ax, ay), 2, (255, 255, 255, 255), thickness=-1)
             tile_index[key] = len(tiles)
@@ -756,26 +825,68 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_q_charge_start",
             texture="res://assets/effects/zoffy/q_charge_192_start/atlas.png",
-            flow_key="q_charge_back", layout="1x4", cell=(192, 192), anchor=(96, 184),
-            fit="bottom_center", ticks=3, loop=False, full_frame=True, behind_fighter=True,
-            scale_mult=0.78, frame_map=[0, 1, 2],
-            frame_transforms=[{"fade_keep": 0.72}, {"fade_keep": 0.82}, {"fade_keep": 0.88}],
+            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0],
+            frame_transforms=[
+                {"scale": 0.86, "fade_keep": 0.45},
+                {"scale": 0.89, "fade_keep": 0.56},
+                {"scale": 0.91, "fade_keep": 0.66},
+                {"scale": 0.93, "fade_keep": 0.74},
+                {"scale": 0.95, "fade_keep": 0.82},
+                {"scale": 0.96, "fade_keep": 0.88},
+                {"scale": 0.98, "fade_keep": 0.94},
+                {"scale": 0.99, "fade_keep": 0.97},
+                {"scale": 1.00, "fade_keep": 1.00},
+            ],
         ),
         EffectSpec(
             id="zoffy_fx_q_charge",
             texture="res://assets/effects/zoffy/q_charge_192/atlas.png",
-            flow_key="q_charge_back", layout="1x4", cell=(192, 192), anchor=(96, 184),
-            fit="bottom_center", ticks=4, loop=True, full_frame=True, behind_fighter=True,
-            scale_mult=0.80, frame_map=[1, 2, 1, 2],
-            frame_transforms=[{"fade_keep": 0.84}, {"fade_keep": 0.88}, {"fade_keep": 0.84, "flip_h": True}, {"fade_keep": 0.88, "flip_h": True}],
+            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
+            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3],
+            frame_transforms=[
+                {"scale": 0.97, "shift_y": 0},
+                {"scale": 0.99, "shift_y": -1},
+                {"scale": 1.01, "shift_y": -2},
+                {"scale": 1.03, "shift_y": -1},
+                {"scale": 1.02, "shift_y": -2, "flip_h": True},
+                {"scale": 1.00, "shift_y": -1, "flip_h": True},
+                {"scale": 0.98, "shift_y": 1, "flip_h": True},
+                {"scale": 0.99, "shift_y": 0, "flip_h": True},
+                {"scale": 1.01, "shift_y": -1},
+                {"scale": 1.03, "shift_y": -2},
+                {"scale": 1.00, "shift_y": 0},
+                {"scale": 0.98, "shift_y": 1},
+            ],
         ),
         EffectSpec(
             id="zoffy_fx_q_charge_stop",
             texture="res://assets/effects/zoffy/q_charge_192_stop/atlas.png",
-            flow_key="q_charge_back", layout="1x4", cell=(192, 192), anchor=(96, 184),
-            fit="bottom_center", ticks=3, loop=False, full_frame=True, behind_fighter=True,
-            scale_mult=0.78, frame_map=[2, 1, 0],
-            frame_transforms=[{"fade_keep": 0.78}, {"fade_keep": 0.58}, {"fade_keep": 0.38}],
+            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0],
+            frame_transforms=[
+                {"scale": 1.00, "fade_keep": 0.95},
+                {"scale": 1.01, "fade_keep": 0.88},
+                {"scale": 1.02, "fade_keep": 0.78},
+                {"scale": 1.03, "fade_keep": 0.70},
+                {"scale": 1.04, "fade_keep": 0.62},
+                {"scale": 1.05, "fade_keep": 0.54},
+                {"scale": 1.06, "fade_keep": 0.45},
+                {"scale": 1.06, "fade_keep": 0.36},
+                {"scale": 1.07, "fade_keep": 0.30},
+            ],
         ),
         EffectSpec(
             id="zoffy_fx_crush_charge",

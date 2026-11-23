@@ -479,19 +479,19 @@ func check_zoffy_data(definition: UfeFighterDefinition, clips: Dictionary) -> vo
 func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) -> void:
 	# 2026-11-23 多键多路线连段重制：锁住轻一至轻五、重击一至三段、下劈踢、升击、突进、扫腿时长、有效窗、伤害、取消分支与逐 tick 图索引。
 	var cancel_windows := {
-		"light1": [10, 18, ["light2", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back"]],
-		"light2": [10, 18, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back"]],
+		"light1": [10, 18, ["light2", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back", "jump"]],
+		"light2": [10, 18, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "tackle", "throw_forward", "throw_back", "jump"]],
 		"light3": [11, 19, ["light4", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
 		"light4": [10, 19, ["light5", "heavy", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
-		"heavy": [14, 23, ["heavy2", "light2", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back"]],
-		"heavy2": [8, 16, ["heavy3", "launcher", "axe_kick", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
-		"axe_kick": [11, 20, ["heavy2", "light2", "launcher", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
+		"heavy": [14, 23, ["heavy2", "light2", "launcher", "spin_heavy", "axe_kick", "crouch_light", "sweep", "slide", "crush", "tackle", "throw_forward", "throw_back", "jump"]],
+		"heavy2": [8, 16, ["heavy3", "launcher", "axe_kick", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back", "jump"]],
+		"axe_kick": [11, 20, ["heavy2", "light2", "launcher", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back", "jump"]],
 		"tackle": [7, 19, ["heavy2", "light2", "launcher", "axe_kick", "crouch_light", "sweep", "slide", "crush", "throw_forward", "throw_back"]],
-		"crouch_light": [6, 15, ["crouch_light2", "light2", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back"]],
-		"crouch_light2": [6, 16, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back"]],
+		"crouch_light": [6, 15, ["crouch_light2", "light2", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back", "jump"]],
+		"crouch_light2": [6, 16, ["light3", "heavy", "launcher", "spin_heavy", "axe_kick", "sweep", "slide", "crush", "tackle", "low_pulse", "throw_forward", "throw_back", "jump"]],
 		"sweep": [9, 22, ["slide", "low_pulse"]],
-		"chase_light1": [5, 19, ["chase_light2", "chase_end"]],
-		"chase_light2": [5, 14, ["chase_end"]],
+		"chase_light1": [5, 19, ["chase_light2", "chase_end", "air_crush", "dive", "air_pulse", "air_special"]],
+		"chase_light2": [5, 14, ["chase_end", "air_crush", "dive", "air_pulse", "air_special"]],
 	}
 	for baseline in [
 		["light1", 10, 3, 7, 65],
@@ -538,6 +538,7 @@ func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) ->
 		check(sprites == zoffy_clip_sprites(clip), "zoffy/%s 招式 sprite 与真实图时长逐 tick 对应" % key)
 	check_zoffy_five_hit_combo()
 	check_zoffy_multi_combo_routes()
+	check_zoffy_air_linkage_routes(definition)
 
 func check_zoffy_five_hit_combo() -> void:
 	var sim := UfeContentDatabase.match_for("zoffy", "ultraman")
@@ -884,6 +885,167 @@ func check_zoffy_multi_combo_routes() -> void:
 		if zcl.move_id == "throw_forward": cl_started = true
 		if dcl.state == "thrown": cl_thrown = true
 	check(cl_started and cl_thrown, "zoffy 蹲姿 S+L 直接触发前投并抓取对手")
+
+func check_zoffy_air_linkage_routes(definition: UfeFighterDefinition) -> void:
+	for light_air in ["vertical_light", "diagonal_light"]:
+		check(int(definition.moves[light_air].stamina_cost) == 0, "zoffy/%s 空中轻击体力消耗须为 0" % light_air)
+	for air_id in ["air_crush", "dive", "vertical_light", "diagonal_light", "vertical_heavy", "diagonal_heavy", "chase_light1", "chase_light2", "chase_end", "air_throw", "air_pulse", "air_special"]:
+		var m: Dictionary = definition.moves[air_id]
+		check(bool(m.get("air_only", false)) and bool(m.get("air_allowed", false)), "zoffy/%s 声明 air_only+air_allowed" % air_id)
+
+	# 1. D+Space -> J -> K -> O: diagonal_light -> diagonal_heavy -> air_crush
+	var s1 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z1: UfeFighter = s1.fighters[0]; var d1: UfeFighter = s1.fighters[1]
+	z1.x = 500; d1.x = 580; z1.facing = 1; d1.facing = -1
+	var h1: Array[String] = []
+	var f1 := {}
+	var downed1 := false
+	for tick in range(180):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(1, 0, UfeInputFrame.JUMP)
+		elif z1.height > 0 and z1.state == "air" and z1.move_id.is_empty() and z1.state_tick >= 4 and not bool(f1.get("j", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f1["j"] = true
+		elif z1.move_id == "diagonal_light" and z1.combat.confirmed and s1.hitstop == 0 and not bool(f1.get("k", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.HEAVY); f1["k"] = true
+		elif z1.move_id == "diagonal_heavy" and z1.combat.confirmed and s1.hitstop == 0 and not bool(f1.get("o", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.CRUSH); f1["o"] = true
+		s1.step([inp, UfeInputFrame.make()])
+		for ev in s1.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h1.append(str(ev.get("move", "")))
+		if d1.state == "down":
+			downed1 = true
+	check(h1 == ["diagonal_light", "diagonal_heavy", "air_crush"] and downed1, "zoffy D+Space→J→K→O 空中连段全命中并击倒：%s down=%s" % [str(h1), str(downed1)])
+
+	# 2. Space -> O (air_crush FE3 horizontal flying kick)
+	var s2 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z2: UfeFighter = s2.fighters[0]; var d2: UfeFighter = s2.fighters[1]
+	z2.x = 480; d2.x = 585; z2.facing = 1; d2.facing = -1
+	var start_x := 0
+	var max_x := 0
+	var h2: Array[String] = []
+	var downed2 := false
+	for tick in range(140):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.JUMP)
+		elif tick == 4:
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.CRUSH)
+		s2.step([inp, UfeInputFrame.make()])
+		if z2.move_id == "air_crush":
+			if start_x == 0: start_x = z2.x
+			max_x = maxi(max_x, z2.x)
+		for ev in s2.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h2.append(str(ev.get("move", "")))
+		if d2.state == "down":
+			downed2 = true
+	var delta_x := max_x - start_x
+	check(h2 == ["air_crush"] and downed2 and delta_x >= 45, "zoffy Space→O 空中飞踢横向突进(%dpx)命中并击倒：%s" % [delta_x, str(h2)])
+
+	# 3. D+Space -> S+K (dive real diagonal dive kick)
+	var s3 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z3: UfeFighter = s3.fighters[0]; var d3: UfeFighter = s3.fighters[1]
+	z3.x = 480; d3.x = 585; z3.facing = 1; d3.facing = -1
+	var min_vy := 999
+	var h3: Array[String] = []
+	for tick in range(140):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(1, 0, UfeInputFrame.JUMP)
+		elif tick == 6:
+			inp = UfeInputFrame.make(0, -1, UfeInputFrame.HEAVY)
+		s3.step([inp, UfeInputFrame.make()])
+		if z3.move_id == "dive":
+			min_vy = mini(min_vy, z3.vy)
+		for ev in s3.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h3.append(str(ev.get("move", "")))
+	check(h3 == ["dive"] and min_vy <= -9, "zoffy D+Space→S+K 俯冲踢真实下冲(vy=%d)并命中：%s" % [min_vy, str(h3)])
+
+	# 4. J -> D+Space -> J -> K -> O (Jump Cancel air combo)
+	var s4 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z4: UfeFighter = s4.fighters[0]; var d4: UfeFighter = s4.fighters[1]
+	z4.x = 500; d4.x = 562; z4.facing = 1; d4.facing = -1
+	var h4: Array[String] = []
+	var f4 := {}
+	var jc_takeoff := false
+	for tick in range(200):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT)
+		elif z4.move_id == "light1" and z4.combat.confirmed and s4.hitstop == 0 and not bool(f4.get("jc", false)):
+			inp = UfeInputFrame.make(1, 0, UfeInputFrame.JUMP); f4["jc"] = true
+		elif jc_takeoff and z4.height > 0 and z4.state == "air" and z4.move_id.is_empty() and not bool(f4.get("aj", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f4["aj"] = true
+		elif z4.move_id == "diagonal_light" and z4.combat.confirmed and s4.hitstop == 0 and not bool(f4.get("ak", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.HEAVY); f4["ak"] = true
+		elif z4.move_id == "diagonal_heavy" and z4.combat.confirmed and s4.hitstop == 0 and not bool(f4.get("ao", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.CRUSH); f4["ao"] = true
+		s4.step([inp, UfeInputFrame.make()])
+		if z4.state == "takeoff" and bool(f4.get("jc", false)):
+			jc_takeoff = true
+		for ev in s4.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h4.append(str(ev.get("move", "")))
+	check(jc_takeoff and h4 == ["light1", "diagonal_light", "diagonal_heavy", "air_crush"], "zoffy J→D+Space→J→K→O 跳取消空连全命中：%s" % str(h4))
+
+	# 5. J -> 6+K -> Space -> J -> J -> O (light -> launcher -> chase -> air_crush bounce)
+	var s5 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z5: UfeFighter = s5.fighters[0]; var d5: UfeFighter = s5.fighters[1]
+	z5.x = 500; d5.x = 562; z5.facing = 1; d5.facing = -1
+	var h5: Array[String] = []
+	var f5 := {}
+	var bounced5 := false
+	for tick in range(240):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT)
+		elif z5.move_id == "light1" and z5.combat.confirmed and s5.hitstop == 0 and not bool(f5.get("la", false)):
+			inp = UfeInputFrame.make(1, 0, UfeInputFrame.HEAVY); f5["la"] = true
+		elif z5.move_id == "launcher" and z5.combat.confirmed and z5.motion.chase_window > 0 and s5.hitstop == 0 and not bool(f5.get("ch", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.JUMP); f5["ch"] = true
+		elif z5.state == "air" and z5.motion.jump_kind == "chase" and z5.move_id.is_empty() and not bool(f5.get("c1", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f5["c1"] = true
+		elif z5.move_id == "chase_light1" and z5.combat.confirmed and s5.hitstop == 0 and not bool(f5.get("c2", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f5["c2"] = true
+		elif z5.move_id == "chase_light2" and z5.combat.confirmed and s5.hitstop == 0 and not bool(f5.get("ao", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.CRUSH); f5["ao"] = true
+		s5.step([inp, UfeInputFrame.make()])
+		for ev in s5.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h5.append(str(ev.get("move", "")))
+		if d5.state == "bounce":
+			bounced5 = true
+	check(bounced5 and h5 == ["light1", "launcher", "chase_light1", "chase_light2", "air_crush"], "zoffy J→6+K→Space→J→J→O 浮空追击飞踢弹地：%s bounce=%s" % [str(h5), str(bounced5)])
+
+	# 6. D+Space -> K -> land -> J -> J -> K (jump-in to ground combo)
+	var s6 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z6: UfeFighter = s6.fighters[0]; var d6: UfeFighter = s6.fighters[1]
+	z6.x = 460; d6.x = 580; z6.facing = 1; d6.facing = -1
+	var h6: Array[String] = []
+	var f6 := {}
+	var air_hit := false
+	for tick in range(200):
+		var inp := UfeInputFrame.make()
+		if tick == 0:
+			inp = UfeInputFrame.make(1, 0, UfeInputFrame.JUMP)
+		elif z6.height > 0 and z6.vy <= -7 and z6.state == "air" and z6.move_id.is_empty() and not bool(f6.get("dk", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.HEAVY); f6["dk"] = true
+		elif air_hit and z6.height == 0 and z6.state == "idle" and z6.move_id.is_empty() and not bool(f6.get("gl1", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f6["gl1"] = true
+		elif z6.move_id == "light1" and z6.combat.confirmed and s6.hitstop == 0 and not bool(f6.get("gl2", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.LIGHT); f6["gl2"] = true
+		elif z6.move_id == "light2" and z6.combat.confirmed and s6.hitstop == 0 and not bool(f6.get("gh", false)):
+			inp = UfeInputFrame.make(0, 0, UfeInputFrame.HEAVY); f6["gh"] = true
+		s6.step([inp, UfeInputFrame.make()])
+		if d6.state == "hit" and "diagonal_heavy" in h6:
+			air_hit = true
+		for ev in s6.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				h6.append(str(ev.get("move", "")))
+	check(h6 == ["diagonal_heavy", "light1", "light2", "heavy"], "zoffy D+Space→K→落地→J→J→K 跳入接地面连段全命中：%s" % str(h6))
 
 func check_zoffy_skills_and_supers(definition: UfeFighterDefinition) -> void:
 	for move_id in ["pulse", "ranged_forward", "low_pulse", "air_pulse", "motion_236", "motion_623", "motion_214", "motion_22", "motion_41236"]:

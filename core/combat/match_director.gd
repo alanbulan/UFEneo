@@ -194,6 +194,15 @@ func _advance(index: int, input: UfeInputFrame, command: Dictionary) -> void:
 		f.motion.jump_kind = "chase"
 		f.enter("takeoff", 3)
 		f.motion.chase_window = 0
+	elif command.jump and f.height == 0 and not f.move_id.is_empty() and (f.combat.confirmed or f.combat.blocked) and f.frame().get("cancel", []).has("jump"):
+		var jump_x: int = input.x if input.x != 0 else f.motion.jump_x
+		f.clear_move()
+		f.clear_input_buffer()
+		f.vy = f.definition.jump_speed
+		f.vx = jump_x * 4
+		f.motion.jump_kind = "vertical" if jump_x == 0 else ("backward" if jump_x * f.facing < 0 else "diagonal")
+		f.enter("takeoff", 2)
+		f.motion.jump_buffer = 0
 	f.combat.combo_ticks = maxi(0, f.combat.combo_ticks - 1)
 	if f.combat.combo_ticks == 0:
 		f.combat.combo = 0

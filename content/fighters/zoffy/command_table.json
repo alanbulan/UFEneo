@@ -283,6 +283,27 @@
     "priority": 13
   },
   {
+    "key": "launcher_combo",
+    "move": "launcher",
+    "display_name": "连段接前重浮空",
+    "states": [
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "heavy2",
+      "axe_kick",
+      "tackle",
+      "spin_heavy"
+    ],
+    "directions": [
+      6
+    ],
+    "buttons": 2,
+    "priority": 13
+  },
+  {
     "key": "spin_heavy",
     "move": "spin_heavy",
     "display_name": "回身横扫肘",
@@ -601,5 +622,186 @@
     ],
     "buttons": 4,
     "priority": 12
+  },
+  {
+    "key": "vertical_light",
+    "move": "vertical_light",
+    "display_name": "垂直跳短拳",
+    "states": [
+      "vertical_air"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "diagonal_light",
+    "move": "diagonal_light",
+    "display_name": "斜跳膝撞",
+    "states": [
+      "diagonal_air"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "vertical_heavy",
+    "move": "vertical_heavy",
+    "display_name": "垂直跳重踢",
+    "states": [
+      "vertical_air",
+      "vertical_light"
+    ],
+    "directions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 10
+  },
+  {
+    "key": "diagonal_heavy",
+    "move": "diagonal_heavy",
+    "display_name": "斜跳飞踢",
+    "states": [
+      "diagonal_air",
+      "diagonal_light"
+    ],
+    "directions": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 10
+  },
+  {
+    "key": "air_crush",
+    "move": "air_crush",
+    "display_name": "空中飞踢",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech",
+      "vertical_light",
+      "diagonal_light",
+      "vertical_heavy",
+      "diagonal_heavy",
+      "dive",
+      "chase_light1",
+      "chase_light2"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 64,
+    "priority": 12
+  },
+  {
+    "key": "dive",
+    "move": "dive",
+    "display_name": "俯冲脚跟踢",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech",
+      "vertical_light",
+      "diagonal_light",
+      "vertical_heavy",
+      "diagonal_heavy",
+      "chase_light1",
+      "chase_light2"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "air_throw",
+    "move": "air_throw",
+    "display_name": "空投",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech",
+      "vertical_light",
+      "diagonal_light",
+      "vertical_heavy",
+      "diagonal_heavy"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 4,
+    "priority": 12
+  },
+  {
+    "key": "air_pulse",
+    "move": "air_pulse",
+    "display_name": "空中掌弹",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech",
+      "vertical_light",
+      "diagonal_light",
+      "vertical_heavy",
+      "diagonal_heavy",
+      "air_crush",
+      "dive",
+      "chase_light1",
+      "chase_light2",
+      "chase_end"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 128,
+    "priority": 12
+  },
+  {
+    "key": "air_special",
+    "move": "air_special",
+    "display_name": "空中Z光线",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech",
+      "vertical_light",
+      "diagonal_light",
+      "vertical_heavy",
+      "diagonal_heavy",
+      "air_crush",
+      "dive",
+      "chase_light1",
+      "chase_light2",
+      "chase_end"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 32,
+    "priority": 100
   }
 ]

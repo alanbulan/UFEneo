@@ -1,10 +1,10 @@
 {
  "id": "dive",
  "display_name": "俯冲脚跟踢",
- "startup": 9,
+ "startup": 7,
  "active": 9,
- "recovery": 1,
- "damage": 65,
+ "recovery": 3,
+ "damage": 85,
  "hitstun": 20,
  "blockstun": 12,
  "pushback": 8,
@@ -31,7 +31,7 @@
    1
   ]
  },
- "cancel_rule": "完整收势后恢复行动，无招式取消",
+ "cancel_rule": "命中或被防第 7–15 tick 可取消接空中飞踢、空中光弹或空中必杀",
  "audio": {
   "hit": "hit_heavy",
   "block": "guard"
@@ -192,7 +192,11 @@
    "cancel": [],
    "events": [],
    "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard"
+   "block_effect": "impact_guard",
+   "velocity": [
+    7,
+    -9
+   ]
   },
   {
    "sprite": 1,
@@ -258,7 +262,14 @@
    "sprite": 1,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [],
+   "hitboxes": [
+    [
+     14,
+     0,
+     56,
+     54
+    ]
+   ],
    "hurtboxes": [
     [
      -65,
@@ -279,37 +290,11 @@
      41
     ]
    ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     35,
-     97,
-     42
-    ],
-    [
-     -97,
-     75,
-     89,
-     42
-    ],
-    [
-     -98,
-     115,
-     85,
-     43
-    ]
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
    ],
-   "cancel": [],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -320,10 +305,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -346,7 +331,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -357,10 +346,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -383,7 +372,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -394,10 +387,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -420,7 +413,52 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_heavy",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     14,
+     0,
+     56,
+     54
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -65,
+     35,
+     97,
+     42
+    ],
+    [
+     -97,
+     75,
+     89,
+     42
+    ],
+    [
+     -98,
+     115,
+     85,
+     43
+    ]
+   ],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -431,10 +469,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -457,7 +495,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -468,10 +510,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -494,7 +536,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -505,10 +551,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -531,7 +577,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -542,10 +592,10 @@
    "dy": 0,
    "hitboxes": [
     [
-     25,
-     11,
      14,
-     13
+     0,
+     56,
+     54
     ]
    ],
    "hurtboxes": [
@@ -568,7 +618,11 @@
      43
     ]
    ],
-   "cancel": [],
+   "cancel": [
+    "air_crush",
+    "air_pulse",
+    "air_special"
+   ],
    "events": [],
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
@@ -577,14 +631,7 @@
    "sprite": 4,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     25,
-     11,
-     14,
-     13
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -61,
@@ -614,14 +661,7 @@
    "sprite": 4,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     25,
-     11,
-     14,
-     13
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -61,
@@ -677,5 +717,7 @@
    "impact_effect": "impact_heavy",
    "block_effect": "impact_guard"
   }
- ]
+ ],
+ "air_only": true,
+ "air_allowed": true
 }
