@@ -14,6 +14,7 @@ var shake := Vector2.ZERO
 var projectile_observations:Array=[]
 ## 每个角色 definition.json 里登记的专属命中火花；按角色 id 缓存，命中时不读盘。
 var spark_overrides:Dictionary={}
+var crush_charge_overrides: Dictionary = {}
 
 func advance_flash(advance_fx: bool = true) -> Array:
 	# 闪白按模拟 tick 计，呈现帧不再把它缩短。
@@ -29,7 +30,7 @@ func advance_effects(ticks: int, hold_shake: bool = false) -> void:
 
 func reset_match() -> void:
 	for p in particles:p.node.queue_free()
-	particles.clear();projectile_observations.clear();previous.clear();spark_overrides.clear()
+	particles.clear();projectile_observations.clear();previous.clear();spark_overrides.clear();crush_charge_overrides.clear()
 	flash=[0,0];shake_ticks=0;shake_amp=2;shake_duration=1;last_tick=-1;shake=Vector2.ZERO
 
 func _ready() -> void:
@@ -68,6 +69,14 @@ func _fighter_spark(sim:UfeMatchDirector,player:int,kind:String,event:Dictionary
 	var key:=str(UfeImpactFeedbackPolicy.tier(event,str(fb.get("spark","")))) if kind=="hit" else "guard"
 	var chosen:=str(overrides.get(key,""))
 	return chosen if clips.has(chosen) else default_id
+
+func _crush_charge_effect(sim: UfeMatchDirector, player: int) -> String:
+	var fighter_id: String = str(sim.fighters[player].definition.id)
+	if not crush_charge_overrides.has(fighter_id):
+		var data: Dictionary = UfeContentDatabase.read_json("res://content/fighters/%s/definition.json" % fighter_id)
+		crush_charge_overrides[fighter_id] = str(data.get("presentation", {}).get("crush_charge_effect", ""))
+	var chosen: String = str(crush_charge_overrides[fighter_id])
+	return chosen if (not chosen.is_empty() and clips.has(chosen)) else "crush_charge_pulse"
 
 func impact_id(sim:UfeMatchDirector,event:Dictionary) -> String:
 	var fb:Dictionary=event.feedback
@@ -155,11 +164,20 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			var charger: UfeFighter = sim.fighters[i]
 			if charger.state != "crush_charge":
 				continue
-			var interval := 4 if charger.motion.crush_tier >= 3 else 8
-			if charger.state_tick % interval != 0:
+			var hold: int = charger.motion.crush_hold
+			var trigger := false
+			if hold >= 32:
+				trigger = (hold == 32) or (charger.state_tick % 4 == 0)
+			elif hold >= 20:
+				trigger = (hold == 20) or (charger.state_tick % 6 == 0)
+			else:
+				trigger = (hold == 4) or (charger.state_tick % 8 == 0)
+			if not trigger:
 				continue
+			var fx_id := _crush_charge_effect(sim, i)
 			var point := _crush_charge_power_point(charger, i, animation_manifests)
-			spawn("crush_charge_pulse", charger.x + charger.facing * point.x, charger.height + point.y, [1.0, 0.82, 0.35, 1.0], charger.facing)
+			var tint: Array = [1.0, 0.82, 0.35, 1.0] if fx_id == "crush_charge_pulse" else ([1.0, 0.96, 0.88, 1.0] if hold >= 32 else [1.0, 1.0, 1.0, 1.0])
+			spawn(fx_id, charger.x + charger.facing * point.x, charger.height + point.y, tint, charger.facing)
 		for i in range(2):
 			var f:=sim.fighters[i]
 			if previous.size()==2:

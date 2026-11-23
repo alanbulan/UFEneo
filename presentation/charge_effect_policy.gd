@@ -32,6 +32,19 @@ static func charge_effects(f: UfeFighter, manifest: Dictionary) -> Dictionary:
 	registered[id]=result
 	return result
 
+static func _build_layer(cfg: Dictionary, state_tick: int) -> Dictionary:
+	var layer: Dictionary = cfg.duplicate(true)
+	var count: int = maxi(1, int(layer.get("frames", 1)))
+	var step_ticks: int = maxi(1, int(layer.get("ticks", 1)))
+	@warning_ignore("integer_division")
+	var step_index: int = state_tick / step_ticks
+	layer.sprite = posmod(step_index, count) if bool(layer.get("loop", false)) else clampi(step_index, 0, count - 1)
+	layer.erase("frames")
+	layer.erase("loop")
+	layer.erase("ticks")
+	layer.erase("extra_layers")
+	return layer
+
 static func filter(f: UfeFighter, manifest: Dictionary, attachments: Array, holding_opponent: bool = false) -> Array:
 	var restricted := charge_effects(f,manifest)
 	# 缠尾电流属于实际抓住受方后的攻击；未捕获时不能凭空罩住自己。
@@ -52,17 +65,16 @@ static func filter(f: UfeFighter, manifest: Dictionary, attachments: Array, hold
 		if not restricted.has(str(item.get("effect",""))):
 			result.append(item)
 			continue
-		var replacement: Dictionary=layout.duplicate(true)
-		var count: int=int(replacement.frames)
-		replacement.sprite=posmod(f.state_tick,count) if bool(replacement.loop) else clampi(f.state_tick,0,count-1)
-		replacement.erase("frames");replacement.erase("loop")
-		result.append(replacement)
-		replaced=true
+		if not replaced:
+			result.append(_build_layer(layout, f.state_tick))
+			for extra_variant in layout.get("extra_layers", []):
+				if extra_variant is Dictionary:
+					result.append(_build_layer(extra_variant as Dictionary, f.state_tick))
+			replaced=true
 	# 只登记了蓄气落点、状态帧没有占位附件的角色也要显示；仍只在真实Q起势/保持/收势内。
 	if not replaced:
-		var injected: Dictionary=layout.duplicate(true)
-		var injected_frames: int=int(injected.frames)
-		injected.sprite=posmod(f.state_tick,injected_frames) if bool(injected.loop) else clampi(f.state_tick,0,injected_frames-1)
-		injected.erase("frames");injected.erase("loop")
-		result.append(injected)
+		result.append(_build_layer(layout, f.state_tick))
+		for extra_variant in layout.get("extra_layers", []):
+			if extra_variant is Dictionary:
+				result.append(_build_layer(extra_variant as Dictionary, f.state_tick))
 	return result

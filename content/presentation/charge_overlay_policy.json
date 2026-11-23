@@ -77,6 +77,7 @@
     "zoffy_fx_q_charge_start",
     "zoffy_fx_q_charge",
     "zoffy_fx_q_charge_stop",
+    "zoffy_fx_q_charge_front",
     "mother_of_ultra_fx_q_charge_start",
     "mother_of_ultra_fx_q_charge",
     "mother_of_ultra_fx_q_charge_stop",
@@ -151,7 +152,7 @@
       "charge_start": {
         "effect": "zoffy_fx_q_charge_start",
         "anchor": [
-          0,
+          -22,
           0
         ],
         "color": [
@@ -161,13 +162,33 @@
           1
         ],
         "behind_fighter": true,
-        "frames": 9,
-        "loop": false
+        "frames": 3,
+        "ticks": 3,
+        "loop": false,
+        "extra_layers": [
+          {
+            "effect": "zoffy_fx_q_charge_front",
+            "anchor": [
+              -22,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "behind_fighter": false,
+            "frames": 4,
+            "ticks": 3,
+            "loop": true
+          }
+        ]
       },
       "charge": {
         "effect": "zoffy_fx_q_charge",
         "anchor": [
-          0,
+          -22,
           0
         ],
         "color": [
@@ -177,13 +198,33 @@
           1
         ],
         "behind_fighter": true,
-        "frames": 24,
-        "loop": true
+        "frames": 4,
+        "ticks": 4,
+        "loop": true,
+        "extra_layers": [
+          {
+            "effect": "zoffy_fx_q_charge_front",
+            "anchor": [
+              -22,
+              0
+            ],
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "behind_fighter": false,
+            "frames": 4,
+            "ticks": 4,
+            "loop": true
+          }
+        ]
       },
       "charge_stop": {
         "effect": "zoffy_fx_q_charge_stop",
         "anchor": [
-          0,
+          -22,
           0
         ],
         "color": [
@@ -193,7 +234,8 @@
           1
         ],
         "behind_fighter": true,
-        "frames": 9,
+        "frames": 3,
+        "ticks": 3,
         "loop": false
       }
     },
