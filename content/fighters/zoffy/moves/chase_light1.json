@@ -1,825 +1,825 @@
 {
-  "id": "chase_light1",
-  "display_name": "追击前刺拳",
-  "startup": 5,
-  "active": 10,
-  "recovery": 5,
-  "damage": 65,
-  "hitstun": 28,
-  "blockstun": 12,
-  "pushback": 0,
-  "stun": 65,
-  "stamina_cost": 0,
-  "energy_cost": 0,
-  "kind": "strike",
-  "level": "mid",
-  "unblockable": false,
-  "launch": false,
-  "bounce": false,
-  "knockdown": false,
-  "feedback": {
-    "spark": "impact_light",
-    "block_spark": "impact_guard",
-    "hitstop": 4,
-    "blockstop": 3,
-    "shake": 0,
-    "flash": 2,
-    "color": [
-      1,
-      1,
-      1,
-      1
+ "id": "chase_light1",
+ "display_name": "追击前刺拳",
+ "startup": 5,
+ "active": 10,
+ "recovery": 5,
+ "damage": 65,
+ "hitstun": 28,
+ "blockstun": 12,
+ "pushback": 0,
+ "stun": 65,
+ "stamina_cost": 0,
+ "energy_cost": 0,
+ "kind": "strike",
+ "level": "mid",
+ "unblockable": false,
+ "launch": false,
+ "bounce": false,
+ "knockdown": false,
+ "feedback": {
+  "spark": "impact_light",
+  "block_spark": "impact_guard",
+  "hitstop": 4,
+  "blockstop": 3,
+  "shake": 0,
+  "flash": 2,
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "cancel_rule": "完整收势后恢复行动，无招式取消",
+ "audio": {
+  "hit": "hit_light",
+  "block": "guard"
+ },
+ "data_source": "规则沿用已审同体型人形模板与泰罗同类招式；帧数取自 stage1 交付，攻击点与受击框按赛罗整帧像素逐帧量取。",
+ "production_note": "内容数据；美术已交付未安装，未启动 Godot、未提交。",
+ "frames": [
+  {
+   "sprite": 0,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -62,
+     7,
+     97,
+     50
+    ],
+    [
+     -32,
+     55,
+     77,
+     50
+    ],
+    [
+     -18,
+     103,
+     67,
+     50
     ]
-  },
-  "cancel_rule": "完整收势后恢复行动，无招式取消",
-  "audio": {
-    "hit": "hit_light",
-    "block": "guard"
-  },
-  "data_source": "规则沿用已审同体型人形模板与泰罗同类招式；帧数取自 stage1 交付，攻击点与受击框按赛罗整帧像素逐帧量取。",
-  "production_note": "内容数据；美术已交付未安装，未启动 Godot、未提交。",
-  "frames": [
+   ],
+   "cancel": [],
+   "events": [
     {
-      "sprite": 0,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          64,
-          45
-        ],
-        [
-          -12,
-          45,
-          52,
-          45
-        ],
-        [
-          -10,
-          90,
-          51,
-          45
-        ]
-      ],
-      "cancel": [],
-      "events": [
-        {
-          "kind": "sound",
-          "id": "light"
-        }
-      ],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 0,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          64,
-          45
-        ],
-        [
-          -12,
-          45,
-          52,
-          45
-        ],
-        [
-          -10,
-          90,
-          51,
-          45
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 0,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          64,
-          45
-        ],
-        [
-          -12,
-          45,
-          52,
-          45
-        ],
-        [
-          -10,
-          90,
-          51,
-          45
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 0,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          64,
-          45
-        ],
-        [
-          -12,
-          45,
-          52,
-          45
-        ],
-        [
-          -10,
-          90,
-          51,
-          45
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 0,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          64,
-          45
-        ],
-        [
-          -12,
-          45,
-          52,
-          45
-        ],
-        [
-          -10,
-          90,
-          51,
-          45
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          62,
-          45
-        ],
-        [
-          -14,
-          45,
-          58,
-          44
-        ],
-        [
-          -13,
-          89,
-          70,
-          45
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          62,
-          45
-        ],
-        [
-          -14,
-          45,
-          58,
-          44
-        ],
-        [
-          -13,
-          89,
-          70,
-          45
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          62,
-          45
-        ],
-        [
-          -14,
-          45,
-          58,
-          44
-        ],
-        [
-          -13,
-          89,
-          70,
-          45
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          62,
-          45
-        ],
-        [
-          -14,
-          45,
-          58,
-          44
-        ],
-        [
-          -13,
-          89,
-          70,
-          45
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          62,
-          45
-        ],
-        [
-          -14,
-          45,
-          58,
-          44
-        ],
-        [
-          -13,
-          89,
-          70,
-          45
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          61,
-          44
-        ],
-        [
-          -14,
-          44,
-          53,
-          45
-        ],
-        [
-          -10,
-          89,
-          74,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          61,
-          44
-        ],
-        [
-          -14,
-          44,
-          53,
-          45
-        ],
-        [
-          -10,
-          89,
-          74,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          61,
-          44
-        ],
-        [
-          -14,
-          44,
-          53,
-          45
-        ],
-        [
-          -10,
-          89,
-          74,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          61,
-          44
-        ],
-        [
-          -14,
-          44,
-          53,
-          45
-        ],
-        [
-          -10,
-          89,
-          74,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [
-        [
-          20,
-          68,
-          46,
-          46
-        ]
-      ],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          61,
-          44
-        ],
-        [
-          -14,
-          44,
-          53,
-          45
-        ],
-        [
-          -10,
-          89,
-          74,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          63,
-          44
-        ],
-        [
-          -12,
-          44,
-          52,
-          45
-        ],
-        [
-          -10,
-          89,
-          50,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          63,
-          44
-        ],
-        [
-          -12,
-          44,
-          52,
-          45
-        ],
-        [
-          -10,
-          89,
-          50,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          63,
-          44
-        ],
-        [
-          -12,
-          44,
-          52,
-          45
-        ],
-        [
-          -10,
-          89,
-          50,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          63,
-          44
-        ],
-        [
-          -12,
-          44,
-          52,
-          45
-        ],
-        [
-          -10,
-          89,
-          50,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -30,
-          0,
-          63,
-          44
-        ],
-        [
-          -12,
-          44,
-          52,
-          45
-        ],
-        [
-          -10,
-          89,
-          50,
-          44
-        ]
-      ],
-      "cancel": [
-        "chase_light2",
-        "chase_end",
-        "air_crush",
-        "dive",
-        "air_pulse",
-        "air_special"
-      ],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
+     "kind": "sound",
+     "id": "light"
     }
-  ],
-  "air_only": true,
-  "air_allowed": true
+   ],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 0,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -62,
+     7,
+     97,
+     50
+    ],
+    [
+     -32,
+     55,
+     77,
+     50
+    ],
+    [
+     -18,
+     103,
+     67,
+     50
+    ]
+   ],
+   "cancel": [],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 0,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -62,
+     7,
+     97,
+     50
+    ],
+    [
+     -32,
+     55,
+     77,
+     50
+    ],
+    [
+     -18,
+     103,
+     67,
+     50
+    ]
+   ],
+   "cancel": [],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 0,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -62,
+     7,
+     97,
+     50
+    ],
+    [
+     -32,
+     55,
+     77,
+     50
+    ],
+    [
+     -18,
+     103,
+     67,
+     50
+    ]
+   ],
+   "cancel": [],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 0,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -62,
+     7,
+     97,
+     50
+    ],
+    [
+     -32,
+     55,
+     77,
+     50
+    ],
+    [
+     -18,
+     103,
+     67,
+     50
+    ]
+   ],
+   "cancel": [],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 1,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -63,
+     7,
+     94,
+     50
+    ],
+    [
+     -33,
+     55,
+     69,
+     50
+    ],
+    [
+     -38,
+     103,
+     118,
+     50
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 1,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -63,
+     7,
+     94,
+     50
+    ],
+    [
+     -33,
+     55,
+     69,
+     50
+    ],
+    [
+     -38,
+     103,
+     118,
+     50
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 1,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -63,
+     7,
+     94,
+     50
+    ],
+    [
+     -33,
+     55,
+     69,
+     50
+    ],
+    [
+     -38,
+     103,
+     118,
+     50
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 1,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -63,
+     7,
+     94,
+     50
+    ],
+    [
+     -33,
+     55,
+     69,
+     50
+    ],
+    [
+     -38,
+     103,
+     118,
+     50
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 1,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -63,
+     7,
+     94,
+     50
+    ],
+    [
+     -33,
+     55,
+     69,
+     50
+    ],
+    [
+     -38,
+     103,
+     118,
+     50
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -56,
+     7,
+     86,
+     51
+    ],
+    [
+     -30,
+     56,
+     64,
+     52
+    ],
+    [
+     -40,
+     106,
+     111,
+     52
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -56,
+     7,
+     86,
+     51
+    ],
+    [
+     -30,
+     56,
+     64,
+     52
+    ],
+    [
+     -40,
+     106,
+     111,
+     52
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -56,
+     7,
+     86,
+     51
+    ],
+    [
+     -30,
+     56,
+     64,
+     52
+    ],
+    [
+     -40,
+     106,
+     111,
+     52
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -56,
+     7,
+     86,
+     51
+    ],
+    [
+     -30,
+     56,
+     64,
+     52
+    ],
+    [
+     -40,
+     106,
+     111,
+     52
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 2,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [
+    [
+     20,
+     68,
+     46,
+     46
+    ]
+   ],
+   "hurtboxes": [
+    [
+     -56,
+     7,
+     86,
+     51
+    ],
+    [
+     -30,
+     56,
+     64,
+     52
+    ],
+    [
+     -40,
+     106,
+     111,
+     52
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 3,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -47,
+     7,
+     77,
+     52
+    ],
+    [
+     -25,
+     57,
+     64,
+     53
+    ],
+    [
+     -41,
+     108,
+     98,
+     53
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 3,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -47,
+     7,
+     77,
+     52
+    ],
+    [
+     -25,
+     57,
+     64,
+     53
+    ],
+    [
+     -41,
+     108,
+     98,
+     53
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 3,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -47,
+     7,
+     77,
+     52
+    ],
+    [
+     -25,
+     57,
+     64,
+     53
+    ],
+    [
+     -41,
+     108,
+     98,
+     53
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 3,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -47,
+     7,
+     77,
+     52
+    ],
+    [
+     -25,
+     57,
+     64,
+     53
+    ],
+    [
+     -41,
+     108,
+     98,
+     53
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  },
+  {
+   "sprite": 3,
+   "dx": 0,
+   "dy": 0,
+   "hitboxes": [],
+   "hurtboxes": [
+    [
+     -47,
+     7,
+     77,
+     52
+    ],
+    [
+     -25,
+     57,
+     64,
+     53
+    ],
+    [
+     -41,
+     108,
+     98,
+     53
+    ]
+   ],
+   "cancel": [
+    "chase_light2",
+    "chase_end",
+    "air_crush",
+    "dive",
+    "air_pulse",
+    "air_special"
+   ],
+   "events": [],
+   "impact_effect": "impact_light",
+   "block_effect": "impact_guard"
+  }
+ ],
+ "air_only": true,
+ "air_allowed": true
 }
