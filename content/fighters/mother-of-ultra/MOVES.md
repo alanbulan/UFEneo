@@ -1,5 +1,14 @@
 # 奥特之母 招式表（47 招模板草案 + 三格能量）
 
+## 当前官方依据与整改边界
+
+2026-11-21 本节按用户原著与辅助技能裁定更新，优先于下方旧草案。核验为 `root_delegated_by_user`，当前资源存在不等于美术/听感通过。
+
+- [TV东京官方](https://www.tv-tokyo.co.jp/anime/ulden2012/sp/chara/index.html)明确区分「瞬間的に治療を施すマザー光線」「倒れた戦士を蘇らせるマザーシャワー」「子供たちの傷を癒す銀十字光線」及「一撃で怪獣を粉々に吹き飛ばすマザー破壊光線」。前三者是治疗/再生，只有后者支持破坏用途；银十字95伤的攻击化方案撤回。
+- [Bandai官方](https://bandaicandy.hateblo.jp/entry/20260117_ultraman)明确 Mother Beam 重现《泰罗》第3话治疗及粉红色商品特效；这不是影片逐帧证据，当前蓝白治疗图效仍待校正。
+- `special` 已有120自疗/清眩晕，本轮生效从错误t4改到实际发射t24；`special3` 已有200自疗/清眩晕，从t8改到光雨释放t32。自疗对象、数值与净化是1v1游戏编排；真正复活、600tick复活窗口、持续回复和全场队友治疗均未实现，撤回旧草案中与之混淆的完成措辞。
+- `ranged_forward` 改作有据的母亲破坏光线短射候选，重新制作发射动作；守护墙、耳光远程与普通掌弹仍待来源核验。旧I过顶摔必须替换，不能把治疗换成伤害来填满按键。
+
 范围：奥特之母本体（默认形态，当前 stage1 待机像素锚已装）。本文件只做招式设计、原剧依据与 FX 草案；**未生成这批动作帧、未写 `content/fighters/mother-of-ultra/moves/*.json`、未安装、未运行 Godot、未实机、无录屏**。当前 stage1 已装状态帧以 `content/fighters/mother-of-ultra/definition.json`、`state_frames.json` 与 `art/fighters/mother-of-ultra/stage1/cells/cells.json` 为准；本文件不把待制作写成已安装。
 
 ## 一、身份与依据

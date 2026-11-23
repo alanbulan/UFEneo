@@ -1,4 +1,13 @@
-# 奥特之父招式表（设计草案，未生成、未安装）
+# 奥特之父招式表（当前整改与旧设计草案）
+
+## 当前官方依据与整改边界
+
+2026-11-21 用户允许辅助技能且要求原著用途。本节优先于下方旧草案；实际安装以 `moves/*.json` 与正式动画清单为准，不能沿用旧「未安装」声明，也不视为美术完成。核验为 `root_delegated_by_user`。
+
+- [圆谷](https://tsuburaya-prod.com/heroes/father-of-ultra)列 `Father Shot`；[TV东京](https://www.tv-tokyo.co.jp/anime/ulden2012/sp/chara/index.html)列「ファザーショット、クレセントショットなどの必殺技」，父亲射击与月牙射击身份有据，具体原点/姿势仍待镜头复核。
+- [讲谈社《艾斯27》](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/rNeiV?page=2)记载计时器光给艾斯补能，以及实体 `ウルトラアレイ` 发闪光令敌畏缩。能量充填的周身120伤、不可格挡与击倒已撤回；当前 `special3` 全帧无攻击框，t42自疗150生命，属于1v1补给编排，未实现复活/队友补能。Ultra Array候选必须另做持械整帧，不能套空手图。
+- [讲谈社《捷德25》](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/gdxoB)记载展开结界、隔离自己与贝利亚；支持远程防护候选，不证明反射、伤害或 `Ultra Cocoon` 专名。
+- [讲谈社输能训练](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/YfJlj?page=2)只支持父向泰罗输能；当前双角Power Beam300伤用途未证，不能沿用旧表「原剧已载攻击」结论。`motion_22/41236` 的近身I仍须改，其他已装弹体也要核对动作。
 
 输入以当前命令表为准：`P` 独立必杀，`I` 与当前方向组合出技能；表中箭头以朝右为准，朝左时左右镜像，不识别连续方向序列。`Space` 独立跳跃，上方向只参与组合；`U+L` 为挑衅。地面低姿光弹用 `I+↓`，斜下方向留给方向技。
 

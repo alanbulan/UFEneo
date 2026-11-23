@@ -1,4 +1,13 @@
-# 杰斯提斯奥特曼 · 标准型 招式表（2.5.7 专属/必杀定案）
+# 杰斯提斯奥特曼 · 标准型 招式表（当前来源核验与旧草案）
+
+## 当前官方依据与整改边界
+
+本卡归入实际可玩定义 `ultraman-justice`，原 `ultraman-justice__standard/MOVES.md` 不再保留副本。2026-11-21 核验为 `root_delegated_by_user`，本节优先于下方旧草案的「定案/已签」与旧序列输入措辞。
+
+- [圆谷](https://tsuburaya-prod.com/heroes/ultraman-justice)列 `Victorium Beam / Ultra Psychokinesis`；[讲谈社Cosmos2](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/ec9fQ?page=3)说明标准型使用Victorium攻击。
+- [Bandai大全](https://toy.bandai.co.jp/ja/series/ultraman/sofubi/)正文「必殺技はライトエフェクター」，支持Light Effector专名，具体发射姿势尚待官方镜头。一级闪光效应与三级比库托流姆保留候选。
+- Justice Smash、突击光箭、正义刀刃尚未核到本轮官方用途；不能把百科描述当作官方定稿，也不据缺证据断言技能不存在。Crusher为独立形态，不能借技能填标准型。
+- 五方向输入已改为I+当前方向，P独立必杀、Space独立跳跃；下方旧236/623序列与J+K别名全部失效。升膝/强投等I近战必须替换，远程光弹也须核对本人动作与依据。普通格的历史「已签」不等于本轮全角色美术验收。
 
 本文件只定义杰斯提斯奥特曼标准型的 2.5.7 专属技与三槽必杀，供 `art/fighters/ultraman-justice/stage1` 的动作帧按格制作。普通格动作已签，动作记录与逐帧状态在 `tools/rebuild/ultraman-justice/README.md`，本文件不重复其帧数据。
 

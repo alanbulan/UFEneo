@@ -1,5 +1,14 @@
 # 盖亚奥特曼 招式表（47 招模板草案 + 三格能量）
 
+## 当前官方依据与整改边界
+
+2026-11-21 原著核验为 `root_delegated_by_user`，本节优先于旧草案的未安装/来源措辞；实际安装以正式JSON与图集为准。
+
+- [圆谷](https://tsuburaya-prod.com/heroes/ultraman-gaia)列 `Photon Edge / Quantum Stream`；光子冰刀应呈现头部鞭状刃，不能仅按 `strike` 字段宣称合格。
+- [Bandai魂web](https://tamashiiweb.com/item/14685/)明确「V2…劇中で使用するフォトンクラッシャー」，确认V2可用Photon Crusher；不是误借阿古茹独占技能。Photon Stream仍保持SV边界。
+- [讲谈社37话](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/Scele?page=2)确认V2使用Liquidator破坏光球；[41话](https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/QCOO2)确认Gaia Slash。`ranged_forward/motion_214`有攻击能力依据，当前动作/发射点尚待实测。
+- I过顶摔必须改为远程；尚无官方依据的方向/辅助方案保持待定。颜色、时长、数值及新增状态效果需逐项标明游戏编排，不将来源核验当成美术或听审完成。
+
 范围：盖亚奥特曼当前默认外形（V2 皮套，见下），当前 stage1 待机像素锚已装。本文件只做招式设计、原剧依据与 FX 草案；**未生成这批动作帧、未写 `content/fighters/ultraman-gaia/moves/*.json`、未安装、未运行 Godot、未实机、无录屏**。当前 stage1 已装状态帧以 `content/fighters/ultraman-gaia/definition.json`、`state_frames.json` 与 `art/fighters/ultraman-gaia/stage1/cells/cells.json` 为准；本文件不把待制作写成已安装。
 
 ## 一、身份与依据

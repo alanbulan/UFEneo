@@ -1,5 +1,11 @@
 # 赛罗奥特曼招式表（2026-11-12 已安装状态）
 
+## 当前官方依据与整改边界
+
+2026-11-21 依据 [圆谷角色页](https://tsuburaya-prod.com/heroes/ultraman-zero)核到 `Wide Zero Shot / Emerium Slash / Zero Sluggers / Zero Twin Shoot`；[TV东京](https://www.tv-tokyo.co.jp/anime/ulden2012/sp/chara/index.html)说明额灯与头镖发射并区分强壮日冕/月神奇迹专属技。默认三P的名称有据，具体帧序、武器轨迹与发射点仍分别验收。
+
+旧方向连掌、升膝、突进拳、能量壁及过顶摔不能靠标注「游戏编排」直接定稿；I须全部远程，需按本人有据技能做独立方向派生或辅助。形态专属技不混用，本轮来源核验不等于姿势、美术或听审完成；核验为 `root_delegated_by_user`。
+
 本文件只记当前实际装机内容。赛罗默认形态 47 招全部有 `content/fighters/ultraman-zero/moves/*.json`、`assets/fighters/ultraman-zero/animations/` 图集与 `definition.json`，不再有“美术已交付未安装”的旧状态。
 
 ## 身份锚与落格
