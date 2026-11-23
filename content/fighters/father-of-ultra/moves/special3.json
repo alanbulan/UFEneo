@@ -4,29 +4,29 @@
  "startup": 32,
  "active": 48,
  "recovery": 16,
- "damage": 120,
+ "damage": 0,
  "chip_damage": 0,
- "hitstun": 28,
- "blockstun": 20,
- "pushback": 9,
- "stun": 55,
+ "hitstun": 0,
+ "blockstun": 0,
+ "pushback": 0,
+ "stun": 0,
  "stamina_cost": 45,
  "energy_cost": 3000,
- "kind": "strike",
+ "kind": "support",
  "level": "mid",
- "unblockable": true,
+ "unblockable": false,
  "launch": false,
  "bounce": false,
- "knockdown": true,
+ "knockdown": false,
  "super_level": 3,
  "air_allowed": false,
  "feedback": {
   "spark": "impact_heavy",
   "block_spark": "impact_guard",
-  "hitstop": 10,
-  "blockstop": 5,
-  "shake": 4,
-  "flash": 2,
+  "hitstop": 0,
+  "blockstop": 0,
+  "shake": 0,
+  "flash": 0,
   "color": [
    1.0,
    0.88,
@@ -45,8 +45,8 @@
   "hit": "hit_heavy",
   "block": "guard"
  },
- "data_source": "能量充填（Ultra Charge/Energy Beam）：从彩色计时器或右手释放能源，为奥特战士补充能量；艾斯第38话右手红色能量光线治愈艾斯。本作改编为自身蓄能后向周身释放金色能源、震开近身对手，并计划回复自身150体力；原剧不是攻击技，回复与判定为游戏改编，回复字段需运行时另接。",
- "production_note": "内容数据；美术已交付未安装，未启动 Godot、未提交。",
+ "data_source": "讲谈社《艾斯27》官方授权叙事 https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/rNeiV?page=2 ：奥父从计时器分出光给艾斯补能。原著为支援，撤回周身120伤攻击化。1v1暂作t42回复自身150生命的补给编排，不声称原剧有自疗镜头；真实复活与给队友补能未实现。",
+ "production_note": "支援机制整改：全帧无攻击框、无伤害/削血/推退/击倒；维持原96tick人物时间线，回复在原发力图t42结算。现有动作与特效仍待官方姿势复核，不以机制通过当作美术定稿。",
  "frames": [
   {
    "sprite": 0,
@@ -1417,14 +1417,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1455,14 +1448,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1493,14 +1479,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1531,14 +1510,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1569,14 +1541,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1607,14 +1572,7 @@
    "sprite": 7,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -83,
@@ -1645,14 +1603,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1682,14 +1633,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1719,14 +1663,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1756,14 +1693,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1793,14 +1723,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1830,14 +1753,7 @@
    "sprite": 8,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -1867,14 +1783,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -1904,14 +1813,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -1941,14 +1843,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -1978,14 +1873,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -2015,14 +1903,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -2052,14 +1933,7 @@
    "sprite": 9,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -79,
@@ -2089,14 +1963,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -2126,14 +1993,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -2163,14 +2023,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -2200,14 +2053,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -2237,14 +2083,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -2274,14 +2113,7 @@
    "sprite": 10,
    "dx": 0,
    "dy": 0,
-   "hitboxes": [
-    [
-     -105,
-     0,
-     210,
-     175
-    ]
-   ],
+   "hitboxes": [],
    "hurtboxes": [
     [
      -54,
@@ -3207,5 +3039,10 @@
    "impact_effect": "impact_light",
    "block_effect": "impact_guard"
   }
- ]
+ ],
+ "self_heal": {
+  "frame": 42,
+  "amount": 150,
+  "cleanse": false
+ }
 }

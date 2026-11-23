@@ -44,7 +44,7 @@ MOVE_IDS = [
     "crouch_sweep", "bounce_sweep", "bounce_crush",
 ]
 
-THROW_IDS = {"throw_forward", "throw_back", "air_throw", "dash_throw", "motion_41236"}
+THROW_IDS = {"throw_forward", "throw_back", "air_throw", "dash_throw"}
 POSE_STATES = {"grabbed", "thrown_forward", "thrown_back", "thrown_air", "thrown_dash"}
 AIR_STATE_CLIPS = {"vertical_air": "vertical_jump", "backward_air": "flip_back", "diagonal_air": "flip_forward"}
 
@@ -302,24 +302,18 @@ DONOR_ALIAS = {
 
 
 def donor_for(fighter: str, move_id: str) -> dict | None:
-    """规则来源：赛罗同 id > 泰罗同 id > 模板同 id > 明确登记的同构招。
+    """规则来源：赛罗同 id > 模板同 id > 明确登记的同构招。
 
     不读本角色刚生成的 moves/：否则第二次运行会把上次吸附框当来源，逐轮漂移。
-    motion_41236 是投技，必须带逐帧 target（抱持/受投姿势）才有完整动作；
-    模板这一条是旧的 strike 草案、无 target，因此跳过模板，改用泰罗的完整投技。
+    方向技能的类型由本人制作配置决定，不按技能 ID 强制改成投技。
     """
     lookup = DONOR_ALIAS.get(move_id, move_id)
     paths = [ROOT / f"content/fighters/ultraman-zero/moves/{lookup}.json",
-             ROOT / f"content/fighters/ultraman-taro/moves/{lookup}.json",
              ROOT / f"content/templates/humanoid/moves/{lookup}.json"]
-    if lookup != "motion_41236":
-        paths.pop(1)
     for p in paths:
         if not p.is_file():
             continue
         data = json.loads(p.read_text(encoding="utf-8"))
-        if lookup == "motion_41236" and not any("target" in f for f in data.get("frames", [])):
-            continue
         return data
     return None
 
@@ -352,6 +346,9 @@ def scale_fields(donor: dict, n: int, cfg: dict) -> dict:
             d[key] = cfg[key]
     if cfg.get("feedback_color"):
         d.setdefault("feedback", {})["color"] = cfg["feedback_color"]
+    if cfg.get("shot"):
+        for key in ("projectile", "capture", "whiff_branch_tick", "whiff_recovery_tick"):
+            d.pop(key, None)
     d["frames"] = []
     return d
 
@@ -377,7 +374,7 @@ def build_frames(donor: dict, masks: list[np.ndarray], ax: int, ay: int, scale: 
             "impact_effect": src.get("impact_effect", "impact_light"),
             "block_effect": src.get("block_effect", "impact_guard"),
         }
-        if "target" in src:
+        if "target" in src and cfg.get("kind", donor.get("kind")) == "throw":
             frame["target"] = src["target"]
         if drop_hit:
             # 招式由 shots 生成独立弹体/光束；帧内再放攻击框会形成二次近战判定。

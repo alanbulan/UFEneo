@@ -85,6 +85,7 @@ static func emit_pose(sim: UfeMatchDirector, index: int) -> void:
 		if str(shot.get("tick_clock",""))=="pose":spawn(sim,index,shot,f.move_id)
 
 static func advance(sim: UfeMatchDirector, contacts: Array) -> void:
+	var reveal_contacts: Array=[]
 	for p in sim.projectiles:
 		if bool(p.get("capture",false)) and not UfeCaptureResolver.projectile_valid(sim,p):
 			p.life=0
@@ -184,6 +185,9 @@ static func advance(sim: UfeMatchDirector, contacts: Array) -> void:
 					if p.has("weapon_id"):contact.weapon_id=str(p.weapon_id)
 					if bool(p.get("capture",false)):
 						contact.capture=true; contact.capture_token=int(p.capture_token)
+					if int(contact_move.get("reveal_ticks",0))>0:
+						reveal_contacts.append({"projectile":p,"contact":contact})
+						break
 					contacts.append(contact)
 					if returning:UfeReturningProjectile.contact(p)
 					else:p.connected=true
@@ -192,6 +196,17 @@ static func advance(sim: UfeMatchDirector, contacts: Array) -> void:
 					p.speed=0
 				break
 	intercept_walls(sim)
+	for candidate in reveal_contacts:
+		var projectile: Dictionary=candidate.projectile
+		if int(projectile.life)<=0:continue
+		contacts.append(candidate.contact)
+		if projectile.has("integer_path"):
+			UfeReturningProjectile.contact(projectile)
+		else:
+			projectile.connected=true
+			if not bool(projectile.get("beam",false)):
+				projectile.life=int(projectile.get("impact_linger",0))
+				projectile.speed=0
 	sim.projectiles=sim.projectiles.filter(func(p):return int(p.life)>0)
 
 static func intercept_walls(sim: UfeMatchDirector) -> void:
@@ -201,6 +216,10 @@ static func intercept_walls(sim: UfeMatchDirector) -> void:
 		for p in sim.projectiles:
 			if p==wall or int(p.owner)==int(wall.owner) or bool(p.get("wall",false)):continue
 			if int(p.life)<=0 or bool(p.get("connected",false)):continue
+			if bool(wall.get("no_hit",false)):
+				var source:=sim.fighters[int(p.get("source_owner",p.owner))]
+				var move: Dictionary=p.get("source_move",source.definition.moves.get(str(p.move),{}))
+				if int(move.get("reveal_ticks",0))>0:continue
 			var blocked:=false
 			for box in world_hitboxes(wall):
 				for other in world_hitboxes(p):

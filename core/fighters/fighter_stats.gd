@@ -9,6 +9,7 @@ var stun: int = 0
 var stun_immune: int = 0
 var chill_ticks: int = 0
 var chill_percent: int = 100
+var reveal_ticks: int = 0
 
 
 func duplicate_state() -> UfeFighterStats:
@@ -20,6 +21,7 @@ func duplicate_state() -> UfeFighterStats:
 	copy.stun_immune = stun_immune
 	copy.chill_ticks = chill_ticks
 	copy.chill_percent = chill_percent
+	copy.reveal_ticks = reveal_ticks
 	return copy
 
 
@@ -32,11 +34,12 @@ static func from_dict(d: Dictionary) -> UfeFighterStats:
 	result.stun_immune = int(d.get("stun_immune", 0))
 	result.chill_ticks = int(d.get("chill_ticks", 0))
 	result.chill_percent = int(d.get("chill_percent", 100))
+	result.reveal_ticks = int(d.get("reveal_ticks", 0))
 	return result
 
 
 func to_dict() -> Dictionary:
-	return {
+	var result := {
 		"hp": hp,
 		"energy": energy,
 		"stamina": stamina,
@@ -45,3 +48,6 @@ func to_dict() -> Dictionary:
 		"chill_ticks": chill_ticks,
 		"chill_percent": chill_percent,
 	}
+	if reveal_ticks > 0:
+		result["reveal_ticks"] = reveal_ticks
+	return result

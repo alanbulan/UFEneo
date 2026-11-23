@@ -4,12 +4,12 @@
  "startup": 32,
  "active": 48,
  "recovery": 16,
- "damage": 480,
- "chip_damage": 48,
- "hitstun": 28,
- "blockstun": 20,
- "pushback": 9,
- "stun": 55,
+ "damage": 0,
+ "chip_damage": 0,
+ "hitstun": 0,
+ "blockstun": 0,
+ "pushback": 0,
+ "stun": 0,
  "stamina_cost": 45,
  "energy_cost": 3000,
  "kind": "projectile",
@@ -17,16 +17,16 @@
  "unblockable": false,
  "launch": false,
  "bounce": false,
- "knockdown": true,
+ "knockdown": false,
  "super_level": 3,
  "air_allowed": false,
  "feedback": {
   "spark": "king_fx_rebirth_hit",
   "block_spark": "impact_guard",
-  "hitstop": 10,
-  "blockstop": 5,
-  "shake": 4,
-  "flash": 2,
+  "hitstop": 0,
+  "blockstop": 0,
+  "shake": 0,
+  "flash": 0,
   "color": [
    1,
    1,
@@ -45,8 +45,13 @@
   "hit": "hit_heavy",
   "block": "guard"
  },
- "data_source": "王者再生光线（キング再生光線/King Beam）：全身泛蓝光，双臂在脸前交叉后发射蓝色再生光线；雷欧第50话复活被布纽星人分解的雷欧。原剧用于复活，本作改为攻击性终结为游戏改编；长距离、高伤与击倒为游戏编排。",
- "production_note": "特效弹链: 蓄力 attach king_fx_rebirth_start(双臂交叉聚能渐进, 帧0-56) + king_fx_rebirth_beam 蓝白最大束(668px), 命中 king_fx_rebirth_hit; 对齐原剧 King 再生光线全身泛蓝双臂交叉。全部引自制家族。",
+ "data_source": "讲谈社《雷欧50》官方授权叙事 https://cocreco.kodansha.co.jp/telemaga/news/feature/kaijubiyori/Pk8uw?page=2 ：キングビームを発射。それを受けたレオは蘇った。原著为使雷欧复活；撤回480伤攻击化。1v1暂作t32回复自身240生命的再生编排，不声称原剧有自疗镜头；真实复活未实现。",
+ "production_note": "支援机制整改：光线为no_hit纯表现，不伤害、不击倒对手，t32回复一次。现有长束与人物动作仍待重制为恢复演出；未将逻辑过门当作原著姿势或美术完成。",
+ "self_heal": {
+  "frame": 32,
+  "amount": 240,
+  "cleanse": false
+ },
  "frames": [
   {
    "sprite": 0,
@@ -1380,6 +1385,7 @@
    "shots": [
     {
      "effect": "king_fx_rebirth_beam",
+     "no_hit": true,
      "spawn": [
       65,
       89

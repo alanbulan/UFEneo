@@ -547,7 +547,7 @@ func replay_skill_trace(path: String, missing: Array) -> void:
 		if index % 180 == 0:
 			sim = UfeBattleFormCatalog.match_for(str(pair[0].fighter), str(pair[1].fighter), true)
 			var facing := 1 if section == 0 else -1
-			var gap := 72 if skill == "motion_41236" else 80 if skill == "motion_236" else 280
+			var gap := 280
 			sim.fighters[0].x = 640 - facing * (gap >> 1)
 			sim.fighters[1].x = sim.fighters[0].x + facing * gap
 			sim.fighters[0].facing = facing

@@ -148,7 +148,7 @@ func update_view() -> void:
 		var sprite := fighters[i]
 		var other := simulation.fighters[1-i]
 		sprite.visible = not bool(f.frame().get("conceal",false))
-		sprite.self_modulate.a = float(f.frame().get("opacity",1.0))
+		sprite.self_modulate.a = 1.0 if f.stats.reveal_ticks > 0 else float(f.frame().get("opacity",1.0))
 		# 登场暂停模拟，只有显式配置opacity的演出帧覆盖完整精灵透明度。
 		if intro_tick>=0 and f.definition.state_frames.has("intro"):
 			var intro_frames: Array=f.definition.state_frames["intro"]

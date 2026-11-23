@@ -18,6 +18,7 @@ static func validate(move: Dictionary) -> bool:
 		if not valid_self_heal(move.self_heal):return false
 		if int(move.self_heal.frame)>=move.frames.size():return false
 	if move.has("chill") and not valid_chill(move.chill):return false
+	if move.has("reveal_ticks") and not valid_reveal(move):return false
 	for frame_index in range(move.frames.size()):
 		var frame: Dictionary=move.frames[frame_index]
 		for key in ["sprite", "dx", "dy", "hitboxes", "hurtboxes", "cancel", "events"]:
@@ -48,6 +49,40 @@ static func validate(move: Dictionary) -> bool:
 	if bool(move.get("projectile",{}).get("capture",false)) and not move.has("capture"):return false
 	if move.has("capture") and not UfeCaptureResolver.valid_move(move):return false
 	return UfeMeleeHitGroups.validate(move)
+
+static func valid_reveal(move: Dictionary) -> bool:
+	if not explicit_weapon_integer(move.reveal_ticks) or int(move.reveal_ticks)<=0:return false
+	if str(move.get("kind",""))!="projectile":return false
+	for key in ["damage","chip_damage","hitstun","blockstun","pushback","stun","enhanced_guard_break"]:
+		var value: Variant=move.get(key,0)
+		if not explicit_weapon_integer(value) or int(value)!=0:return false
+	for key in ["unblockable","launch","bounce","knockdown"]:
+		var value: Variant=move.get(key,false)
+		if not value is bool or value:return false
+	for key in ["capture","target","hit_groups","chill","self_heal"]:
+		if move.has(key):return false
+	if not move.get("projectile",{}) is Dictionary or not move.get("projectile",{}).is_empty():return false
+	var emitted := false
+	for raw_frame in move.frames:
+		if not raw_frame is Dictionary:return false
+		var frame: Dictionary=raw_frame
+		if not frame.get("hitboxes",null) is Array or not frame.hitboxes.is_empty():return false
+		if frame.has("target") or frame.has("hit_group") or frame.has("counter_shot"):return false
+		if not frame.get("shots",[]) is Array:return false
+		for raw_shot in frame.get("shots",[]):
+			if not raw_shot is Dictionary:return false
+			var shot: Dictionary=raw_shot
+			if shot.has("hit_overrides"):return false
+			for key in ["capture","wall","no_hit"]:
+				if not shot.get(key,false) is bool or bool(shot.get(key,false)):return false
+			if not explicit_weapon_point(shot.get("spawn",null),true):return false
+			if not explicit_weapon_integer(shot.get("life",null)) or int(shot.life)<=0:return false
+			for key in ["speed","vy"]:
+				if not explicit_weapon_integer(shot.get(key,0)):return false
+			if not shot.get("effect",null) is String or str(shot.effect).strip_edges().is_empty():return false
+			if not valid_guard_box(shot.get("box",null)):return false
+			emitted=true
+	return emitted
 
 static func valid_stamina_regen(value: Variant) -> bool:
 	if not (value is int or value is float):return false

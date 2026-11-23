@@ -51,7 +51,7 @@ func remember_inputs(inputs: Array) -> void:
 func prepare_match(sim: UfeMatchDirector) -> void:
 	if profile == "fighter_skills":
 		var direction := 1 if section(review_frame)<skill_count() else -1
-		var gap := 72 if skill_id(review_frame)=="motion_41236" else 80 if skill_id(review_frame)=="motion_236" else 280
+		var gap := 280
 		sim.fighters[0].x = 640-direction*(gap/2)
 		sim.fighters[1].x = sim.fighters[0].x+direction*gap
 		sim.fighters[0].facing = direction

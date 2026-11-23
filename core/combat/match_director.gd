@@ -123,6 +123,18 @@ func _resolve_contacts(contacts: Array, inputs: Array) -> void:
 		var projectile_facing := int(contact.facing) if bool(contact.projectile) else 0
 		var facing_attack := projectile_facing * b.facing < 0 if projectile_facing != 0 else (a.x - b.x) * b.facing >= 0
 		var defending := guardable and facing_attack and (input.held(UfeInputFrame.GUARD) or input.x * b.facing < 0)
+		if bool(contact.projectile) and int(contact.move.get("reveal_ticks", 0)) > 0:
+			var blocked := UfeHitResolver.is_blocked(b, contact.move, defending)
+			if not blocked:
+				b.stats.reveal_ticks = maxi(b.stats.reveal_ticks, int(contact.move.reveal_ticks))
+			var reveal_point: Vector2i = contact.point
+			var reveal_feedback: Dictionary = contact.move.get("feedback", {})
+			events.append({"kind": "reveal_block" if blocked else "reveal", "player": index,
+				"target": 1 - index, "move": str(contact.move.id), "projectile": true,
+				"ticks": 0 if blocked else b.stats.reveal_ticks, "x": reveal_point.x, "height": reveal_point.y,
+				"effect": str(reveal_feedback.get("block_spark" if blocked else "spark", "")),
+				"effect_facing": projectile_facing})
+			continue
 		var old_power := a.combat.power
 		var feedback: Dictionary = contact.move.get("feedback", {"spark": "impact_heavy", "block_spark": "impact_guard", "hitstop": 6, "blockstop": 3, "shake": 0, "flash": 2}).duplicate(true)
 		if not bool(contact.projectile):
@@ -171,6 +183,7 @@ func _advance(index: int, input: UfeInputFrame, command: Dictionary) -> void:
 	f.combat.invulnerable = maxi(0, f.combat.invulnerable - 1)
 	f.stats.stun_immune = maxi(0, f.stats.stun_immune - 1)
 	f.stats.chill_ticks = maxi(0, f.stats.chill_ticks - 1)
+	f.stats.reveal_ticks = maxi(0, f.stats.reveal_ticks - 1)
 	if f.state in ["transform", "form_entry"]:
 		states[f.state].step(f, input, command)
 		return

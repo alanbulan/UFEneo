@@ -148,7 +148,7 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 						shake_duration=maxi(dur,1)
 					if str(e.get("move",""))=="special3" or int(sim.fighters[1-int(e.player)].stats.hp)==0:
 						finish(sim,e,fb,"hit")
-			elif kind in ["weapon_launch","weapon_return"] and e.has("effect"):
+			elif kind in ["weapon_launch","weapon_return","reveal","reveal_block"] and e.has("effect"):
 				spawn(str(e.effect),int(e.x),int(e.height),[1,1,1,1],int(e.get("effect_facing",1)))
 			elif kind=="throw_slam":
 				spawn("dust",int(e.x),0)
