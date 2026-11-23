@@ -112,6 +112,7 @@ func decide(sim: UfeMatchDirector,seen: Dictionary) -> UfeInputFrame:
 			var cancels: Array=f.frame().cancel
 			if "light2" in cancels or "light3" in cancels or "light4" in cancels or "light5" in cancels or "chase_light2" in cancels:note("combo");return tap(UfeInputFrame.LIGHT)
 			if "chase_end" in cancels:note("air_end");return tap(UfeInputFrame.HEAVY)
+			if "heavy2" in cancels or "heavy3" in cancels or "sweep" in cancels:note("combo_heavy");return tap(UfeInputFrame.HEAVY)
 		return emit()
 	combo_move="";combo_age=-1
 	if f.height>0:

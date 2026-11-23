@@ -52,7 +52,7 @@ static func category(entry: Dictionary) -> int:
 		if "air" in str(state):return 2
 	if "crouch" in entry.states and not "idle" in entry.states:return 1
 	if id.begins_with("crouch_") or id in ["sweep","slide","low_pulse"]:return 1
-	if not "idle" in entry.states and not "light" in id:return 4
+	if not "idle" in entry.states and not "light" in id and not id in ["heavy2","heavy3"]:return 4
 	return 0
 func set_match_fighters(fighters: Array) -> void:
 	match_fighters.clear()

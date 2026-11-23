@@ -50,7 +50,8 @@ static func _ensure() -> void:
 		"light1": _LIGHT, "light2": _LIGHT, "crouch_light": _LIGHT, "crouch_light2": _LIGHT,
 		"dash_light": _LIGHT, "diagonal_light": _LIGHT, "vertical_light": _LIGHT, "chase_light1": _LIGHT,
 		"light3": _MEDIUM, "light4": _MEDIUM, "sweep": _MEDIUM,
-		"heavy": _HEAVY, "light5": _HEAVY, "spin_heavy": _HEAVY, "launcher": _HEAVY, "dash_heavy": _HEAVY,
+		"heavy": _HEAVY, "heavy2": _HEAVY, "heavy3": _HEAVY, "axe_kick": _HEAVY,
+		"light5": _HEAVY, "spin_heavy": _HEAVY, "launcher": _HEAVY, "dash_heavy": _HEAVY,
 		"crush": _HEAVY, "slide": _HEAVY, "tackle": _HEAVY, "diagonal_heavy": _HEAVY,
 		"vertical_heavy": _HEAVY, "dive": _HEAVY, "wake_mid": _HEAVY, "wake_low": _HEAVY,
 		"back_counter": _HEAVY, "guard_counter": _HEAVY, "dodge_counter": _HEAVY,
@@ -62,7 +63,7 @@ static func _ensure() -> void:
 		"special3": _SUPER,
 	}
 	_tiers = groups
-	for id in ["light1", "light2", "light3", "light4", "light5", "heavy", "crouch_light", "crouch_light2", "sweep", "spin_heavy", "launcher", "dash_light", "dash_heavy", "crush", "slide", "tackle", "wake_low", "wake_mid", "diagonal_light", "vertical_light", "diagonal_heavy", "vertical_heavy"]:
+	for id in ["light1", "light2", "light3", "light4", "light5", "heavy", "heavy2", "heavy3", "axe_kick", "crouch_light", "crouch_light2", "sweep", "spin_heavy", "launcher", "dash_light", "dash_heavy", "crush", "slide", "tackle", "wake_low", "wake_mid", "diagonal_light", "vertical_light", "diagonal_heavy", "vertical_heavy"]:
 		_normals[id] = true
 
 static func tier(move_id: String) -> Dictionary:
