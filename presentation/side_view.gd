@@ -35,6 +35,7 @@ var projectile_history:=UfeProjectileHistory.new()
 var attachment_trail_records:Dictionary={}
 var attached_effects: Array[Sprite2D] = []
 var attached_slots: Array = [[],[]]
+var status_overlays: Array[Sprite2D] = []
 var intro_tick: int = -1
 var ending_tick: int = 0
 var capture_view := UfeCaptureView.new()
@@ -91,6 +92,14 @@ func _ready() -> void:
 		add_child(held_effect)
 		attached_effects.append(held_effect)
 		attached_slots[fighters.size()-1].append(held_effect)
+		var status_fx := Sprite2D.new()
+		status_fx.z_index = 2
+		status_fx.visible = false
+		var status_mat := ShaderMaterial.new()
+		status_mat.shader = preload("res://presentation/effect_palette.gdshader")
+		status_fx.material = status_mat
+		add_child(status_fx)
+		status_overlays.append(status_fx)
 	debug_overlay = Node2D.new()
 	debug_overlay.z_index = 10
 	add_child(debug_overlay)
@@ -148,7 +157,12 @@ func update_view() -> void:
 				if intro_frame.has("opacity"):sprite.self_modulate.a=float(intro_frame["opacity"])
 		# 抱持者整张图在前，两个操作方向使用同一规则，不拆肢体做遮挡。
 		sprite.z_index = 3 if (other.state=="thrown" and int(other.combat.thrower)==i) or (other.state=="captured" and int(other.motion.capture_victim.get("owner",-1))==i) else 2
-		(sprite.material as ShaderMaterial).set_shader_parameter("red_timer",f.definition.id == "ultraman" and int(f.stats.hp)>0 and int(f.stats.hp)<=300 and simulation.tick%30<15)
+		var fighter_mat := sprite.material as ShaderMaterial
+		fighter_mat.set_shader_parameter("red_timer",f.definition.id == "ultraman" and int(f.stats.hp)>0 and int(f.stats.hp)<=300 and simulation.tick%30<15)
+		var chill_ticks: int = int(f.stats.chill_ticks)
+		var chill_amount: float = clampf(float(chill_ticks) / 24.0, 0.0, 1.0)
+		fighter_mat.set_shader_parameter("chill_amount", chill_amount)
+		fighter_mat.set_shader_parameter("effect_time", float(simulation.tick) / 60.0)
 		var animation := _animation(f, manifests[i])
 		if not animation.is_empty():
 			var path: String = animation.texture
@@ -179,6 +193,25 @@ func update_view() -> void:
 		if simulation.hitstop>0 and f.state in ["hit","blockstun","crouch_blockstun","launch"]:
 			hit_jitter = 2 if simulation.tick%2==0 else -2
 		sprite.position = Vector2(f.x-camera_x+320+hit_jitter,GROUND-f.height)+capture_view.render_offset(self,i)
+		if i < status_overlays.size():
+			var status_fx := status_overlays[i]
+			var show_chill := chill_ticks > 0 and not bool(f.frame().get("conceal", false)) and projectile_clips.has("fx_status_chill")
+			status_fx.visible = show_chill
+			if show_chill:
+				var s_clip: Dictionary = projectile_clips["fx_status_chill"]
+				var s_path: String = s_clip.texture
+				if not textures.has(s_path): textures[s_path] = load(s_path)
+				status_fx.texture = textures[s_path]
+				status_fx.region_enabled = true
+				var s_idx := UfeEffectTimeline.phase(s_clip, simulation.tick, bool(s_clip.get("loop", true)))
+				var s_rect: Array = s_clip.rects[s_idx]
+				status_fx.region_rect = Rect2(s_rect[0], s_rect[1], s_rect[2], s_rect[3])
+				UfeEffectGeometry.apply_anchor(status_fx, s_clip, s_rect, f.facing)
+				status_fx.scale = UfeEffectGeometry.scale_for(s_clip)
+				status_fx.position = Vector2(f.x - camera_x + 320 + hit_jitter, GROUND - f.height + camera_y)
+				status_fx.z_index = sprite.z_index + 1
+				status_fx.modulate.a = chill_amount
+				(status_fx.material as ShaderMaterial).set_shader_parameter("palette_tint", Color.WHITE)
 	# 抬高镜头时世界向下平移；各背景层沿用原有视差比例。
 	backdrop.position.y = 0 # 最远背景沿用原来的零视差；不露出纹理上缘。
 	for layer in stage_layers:

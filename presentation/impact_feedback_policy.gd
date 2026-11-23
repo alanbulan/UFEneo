@@ -3,8 +3,8 @@ extends RefCounted
 ## 普通拳脚默认火花只按矩阵输入档分级；只读事件，不改伤害或命中停顿。
 ## 档位与 core/combat/feel_rules.gd 一致：light3、扫腿是「中」档，不是轻档。
 const LIGHT := ["light1", "light2", "crouch_light", "crouch_light2", "vertical_light", "diagonal_light", "chase_light1", "chase_light2", "dash_light", "dodge_counter", "wake_low"]
-const MEDIUM := ["light3", "sweep"]
-const HEAVY := ["heavy", "launcher", "spin_heavy", "crouch_chain_sweep", "vertical_heavy", "diagonal_heavy", "dive", "chase_end", "dash_heavy", "back_counter", "wake_mid", "guard_counter", "bounce_follow_sweep"]
+const MEDIUM := ["light3", "light4", "sweep"]
+const HEAVY := ["heavy", "light5", "launcher", "spin_heavy", "crouch_chain_sweep", "vertical_heavy", "diagonal_heavy", "dive", "chase_end", "dash_heavy", "back_counter", "wake_mid", "guard_counter", "bounce_follow_sweep"]
 const CRUSH := ["crush", "tackle", "slide", "air_crush", "bounce_follow_crush"]
 
 ## 档名共用；共享名册没有中档图，中档按重档火花播放。

@@ -16,7 +16,11 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { loadEffect, renderFrames } from '../../third_party/pixelfx/tools/lib/fxlib.mjs';
+import {
+  Rng, TAU, WHITE, bolt, clearFrame, composite, createFrame, crystal, fit, flare, forks, hex,
+  painterFor, sparkle,
+} from '../../third_party/pixelfx/src/core/index.js';
+import { edgeFade, loadEffect, renderFrames } from '../../third_party/pixelfx/tools/lib/fxlib.mjs';
 import { encodePNG } from '../../third_party/pixelfx/tools/lib/png.mjs';
 
 const TOOL = fileURLToPath(import.meta.url);
@@ -26,15 +30,50 @@ const OUTPUT = join(ROOT, 'assets/fx/phase3');
 const ICE = ['#102e47', '#225574', '#397d9b', '#62adc6', '#a1dce6', '#d9f5f3', '#ffffff'];
 const ZAP = ['#09294b', '#145585', '#237faa', '#50bdd6', '#9beaf2', '#dbfbfa', '#ffffff'];
 const RECIPES = {
+  fx_status_chill: {
+    kind: 'status_chill', folder: 'shared', dedicated_to: null, seed: 605160,
+    cell: [112, 156], anchor: [56, 148], frames: 8, ticks: 4, loop: true, palette: ICE,
+    description: 'Looping pixel frost crystals at the ankles plus drifting ice shards and cold vapor around chilled fighters.',
+  },
+  zoffy_fx_pulse_flight: {
+    kind: 'pulse_bolt', seed: 605161, cell: [64, 40], anchor: [18, 20],
+    frames: 6, ticks: 2, loop: true, palette: ZAP, length: 28,
+    description: 'Compact forward-projecting Tokusatsu energy bolt; nose sits well ahead of spawn anchor so the wake never pierces back through Zoffy arm.',
+  },
+  zoffy_fx_pulse_start: {
+    kind: 'muzzle_flare', seed: 605162, cell: [48, 48], anchor: [24, 24],
+    frames: 4, ticks: 1, loop: false, palette: ZAP, radius: 14, rays: 6,
+    description: 'Brief palm muzzle ring and ray burst on palm-shot launch.',
+  },
+  zoffy_fx_specium_start: {
+    kind: 'muzzle_flare', seed: 605163, cell: [64, 64], anchor: [32, 32],
+    frames: 4, ticks: 1, loop: false, palette: ZAP, radius: 22, rays: 8, cross: true,
+    description: 'Sharp vertical-horizontal Tokusatsu Specium cross-star flare aligned with the upright right palm edge.',
+  },
+  zoffy_fx_specium_ray: {
+    kind: 'specium_beam', seed: 605164, cell: [384, 88], anchor: [14, 44],
+    frames: 10, ticks: 1, loop: false, palette: ZAP, length: 340,
+    description: 'Tokusatsu Specium Ray: dazzling white core, ice-blue rim, cross flare at hand blade, and dense crackling vertical/diagonal Specium spark shower.',
+  },
+  zoffy_fx_zap_beam: {
+    kind: 'zap_lightning_beam', seed: 605165, cell: [384, 112], anchor: [14, 56],
+    frames: 26, ticks: 1, loop: false, palette: ZAP, length: 360,
+    description: 'High-voltage Z-Ray branching electric arcs and spark discharge from dual forward palms; exact 26 pose-clock phases.',
+  },
   zoffy_fx_frost_flight: {
-    kind: 'mist_projectile', seed: 605152, cell: [88, 64], anchor: [44, 32],
+    kind: 'mist_projectile', seed: 605166, cell: [112, 80], anchor: [56, 40],
     frames: 8, ticks: 3, loop: true, palette: ICE,
-    description: 'Compact cold mist and suspended crystal chips; no laser core or three parallel rays.',
+    description: 'Dense swirling cryogenic blizzard vortex embedded with faceted diamond ice crystals and frost motes.',
   },
   zoffy_fx_frost_cone: {
-    kind: 'mist_cone', seed: 605153, cell: [64, 56], anchor: [6, 28],
-    frames: 12, ticks: 2, loop: true, palette: ICE, max_reach: 44,
-    description: 'Near-hand cold mist only (at most 44 native pixels); the separate travelling cloud carries damage.',
+    kind: 'dual_frost_cone', seed: 605167, cell: [160, 96], anchor: [10, 42],
+    frames: 12, ticks: 2, loop: false, palette: ICE, max_reach: 146,
+    description: 'Twin-stream cryogenic frost blast erupting simultaneously from Zoffy upper and lower palms, billowing forward with ice crystals.',
+  },
+  zoffy_fx_frost_hit: {
+    kind: 'frost_impact', seed: 605168, cell: [96, 96], anchor: [48, 48],
+    frames: 8, ticks: 2, loop: false, palette: ICE,
+    description: 'Shattering cryogenic crystal burst and freezing cold vapor on Ultra Frost hit.',
   },
   zoffy_fx_air_zap_beam: {
     kind: 'diagonal_beam', seed: 605154, cell: [272, 168], anchor: [16, 24],
@@ -149,49 +188,310 @@ function placeMist(target, rendered, seconds, at, scale, opacity, mask) {
   }
 }
 
-async function mistFrame(recipe, index) {
-  const target = blank(...recipe.cell), [ax, ay] = recipe.anchor;
-  const phase = index / recipe.frames;
-  if (recipe.kind === 'mist_projectile') {
-    // Several distinct seeded puffs form one compact, irregular cloud.
-    const layers = [
-      [-29, -5, 1.15, 1.2], [-24, 3, 1.1, 1.3], [-16, -1, 0.95, 1.1],
-      [-9, 2, 0.9, 0.95], [-20, -6, 1.0, 1.15],
-    ];
-    for (let i = 0; i < layers.length; i++) {
-      const [x, y, sx, sy] = layers[i];
-      const cloud = await source('impacts/bullet-impact', recipe.seed + i, recipe.palette, true);
-      const age = 0.14 + ((phase + i * 0.173) % 1) * 0.27;
-      placeMist(target, cloud, age, [ax + x, ay + y], [sx, sy], 1.9,
-        (px, py) => clamp((1 - Math.max(0, Math.abs(px - ax) - 18) / 16) * (1 - Math.max(0, Math.abs(py - ay) - 14) / 12), 0, 1));
-    }
-    const chips = await source('impacts/bullet-impact', recipe.seed + 29, recipe.palette);
-    placeMist(target, chips, 0.17 + phase * 0.10, [ax - 17, ay + 1], [0.63, 0.64], 0.75,
-      (x, y) => Math.abs(x - ax) <= 25 && Math.abs(y - ay) <= 21 ? 1 : 0);
-  } else {
-    // Expanding layers of the module's dust/smoke, not copies of a beam body.
-    const mask = (x, y) => {
-      const dx = x - ax, dy = Math.abs(y - ay);
-      if (dx < 0 || dx > recipe.max_reach || dy > 3 + dx * 0.29) return 0;
-      return clamp((1 - Math.max(0, dx - 35) / 10) * (1 - Math.max(0, dy - (1 + dx * 0.23)) / 5), 0, 1);
-    };
-    for (let band = 0; band < 5; band++) {
-      for (let lane = -1; lane <= 1; lane++) {
-        const i = band * 3 + lane + 1;
-        const cloud = await source('impacts/bullet-impact', recipe.seed + i, recipe.palette, true);
-        const age = 0.14 + ((phase + i * 0.137) % 1) * 0.26;
-        const x = ax + band * 7 - 4 + phase * 2;
-        const y = ay + lane * (1 + band * 2);
-        placeMist(target, cloud, age, [x, y], [0.75, 0.75 + band * 0.06], 1.65, mask);
+function renderCanvas(width, height, fn) {
+  const frame = createFrame(width, height);
+  clearFrame(frame);
+  const painter = painterFor(frame);
+  fn(painter, frame);
+  edgeFade(frame, 4);
+  return { width, height, data: composite(frame, new Uint8ClampedArray(width * height * 4), null) };
+}
+
+function drawArcPoly(p, pts, colors, width = 1) {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    if (width >= 2) p.line(x0, y0 + 1, x1, y1 + 1, colors[1], 0.85);
+    p.line(x0, y0, x1, y1, colors[0], 1);
+  }
+}
+
+function diamondCrystal(p, cx, cy, rx, ry, ramp, phase = 0) {
+  const R = ramp.map(hex), n = R.length;
+  for (let py = Math.floor(-ry - 1); py <= Math.ceil(ry + 1); py++) {
+    for (let px = Math.floor(-rx - 1); px <= Math.ceil(rx + 1); px++) {
+      const d = Math.abs(px) / rx + Math.abs(py) / ry;
+      if (d > 1.25) continue;
+      if (d > 1.0) {
+        p.dot(cx + px, cy + py, R[0], 0.9);
+      } else {
+        const lit = px <= 0 && py <= 0 ? WHITE : (px <= 0 || py <= 0) ? R[Math.max(0, n - 2)] : R[Math.max(1, n - 4)];
+        const glint = Math.abs(d - phase) < 0.18 ? WHITE : lit;
+        p.dot(cx + px, cy + py, glint, 1);
       }
     }
-    for (let i = 0; i < 3; i++) {
-      const chips = await source('impacts/bullet-impact', recipe.seed + 37 + i, recipe.palette);
-      placeMist(target, chips, 0.16 + ((phase + i * 0.31) % 1) * 0.15,
-        [ax + 4 + i * 11, ay + (i - 1) * 3], [0.35, 0.4], 0.7, mask);
+  }
+}
+
+async function statusChillFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const phase = index / recipe.frames;
+  const target = blank(w, h);
+  const layer = renderCanvas(w, h, p => {
+    const C = fit(recipe.palette, 7);
+    const R = new Rng(recipe.seed);
+    // Soft continuous cold vapor hugging feet & lower legs
+    for (let m = 0; m < 10; m++) {
+      const a = phase * TAU + m * 0.7;
+      const mx = ax + Math.cos(a) * R.range(6, 22);
+      const my = ay - 8 + Math.sin(a * 2) * 3 - (m % 3) * 4;
+      p.disc(clamp(mx, 16, w - 17), clamp(my, 20, ay - 5), R.range(5, 9), C[3 + (m % 2)], (dd) => 0.34 * (1 - dd * dd));
+    }
+    const spikes = [
+      [ax - 24, ay - 4, 15, 5, -4], [ax - 12, ay - 3, 21, 6, -2],
+      [ax + 12, ay - 3, 22, 6, 2], [ax + 24, ay - 4, 14, 5, 4],
+    ];
+    spikes.forEach(([sx, sy, sh, sw, lean], i) => {
+      crystal(p, sx, sy, sh, sw, lean, recipe.palette, { a: 0.94, glint: (phase + i * 0.23) % 1 });
+    });
+    for (let k = 0; k < 12; k++) {
+      const baseA = R.range(0, TAU), radX = R.range(15, 29);
+      const ang = baseA + phase * TAU, rise = ((phase + k * 0.11) % 1) * 32;
+      const sx = clamp(ax + Math.cos(ang) * radX, 14, w - 15);
+      const sy = clamp(ay - 20 - (k % 6) * 19 - rise * 0.4, 16, ay - 12);
+      const arm = k % 3 === 0 ? 3 : 2;
+      sparkle(p, sx, sy, arm, k % 2 === 0 ? WHITE : C[5], C[3], 0.75);
+    }
+  });
+  for (let y = 5; y < h - 5; y++) {
+    for (let x = 5; x < w - 5; x++) {
+      const i = (y * w + x) * 4;
+      if (layer.data[i + 3]) over(target, x, y, layer.data.subarray(i, i + 4), 1);
     }
   }
   return target;
+}
+
+function pulseBoltFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const phase = index / recipe.frames;
+  const C = fit(recipe.palette, 7);
+  const R = new Rng(recipe.seed + index * 19);
+  return renderCanvas(w, h, p => {
+    // Crisp forward-facing energy core (nose around ax+24, compact flickering tail stopping near ax-10)
+    p.ellipse(ax + 12, ay, 18, 7.5, C[2], 0.7);
+    p.ellipse(ax + 14, ay, 15, 6.0, C[4], 0.92);
+    p.ellipse(ax + 17, ay, 11, 4.2, C[5], 0.98);
+    p.ellipse(ax + 19, ay, 7, 2.6, WHITE, 1);
+    p.beam(ax - 7, ay, ax + 16, ay, 4.5, (u, v) => v < 0.35 ? WHITE : C[4], u => 0.35 + 0.65 * u);
+    // Shimmering wake streaks tapering backward without blocky right-side edge artifacts
+    for (let k = 0; k < 5; k++) {
+      const frac = (phase + k * 0.23) % 1;
+      const tx = ax + 6 - frac * 14;
+      const ty = ay + (k - 2) * 2.2;
+      const len = 4 + R.range(0, 4);
+      p.line(tx - len, ty, tx, ty, k % 2 === 0 ? C[5] : C[3], 1 - frac * 0.7);
+    }
+    sparkle(p, ax + 22, ay, 3 + (index % 2), WHITE, C[4], 0.85);
+  });
+}
+
+function muzzleFlareFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const k = 1 - index / recipe.frames;
+  return renderCanvas(w, h, p => {
+    const r = recipe.radius * (0.45 + 0.55 * (index / Math.max(1, recipe.frames - 1)));
+    p.ring(ax, ay, r, Math.max(1.5, 3 * k), index === 0 ? WHITE : C[4], k * 0.95);
+    flare(p, ax, ay, recipe.radius * (0.65 + 0.45 * k), k, recipe.palette);
+    if (recipe.cross) {
+      const arm = recipe.radius * (0.75 + 0.25 * Math.sin(index * 1.1));
+      p.line(ax - arm * 0.8, ay, ax + arm * 1.25, ay, u => Math.abs(u - 0.4) < 0.3 ? WHITE : C[5], k);
+      p.line(ax, ay - arm * 1.15, ax, ay + arm * 1.15, u => Math.abs(u - 0.5) < 0.35 ? WHITE : C[5], k);
+      p.line(ax - arm * 0.55, ay - arm * 0.55, ax + arm * 0.55, ay + arm * 0.55, C[4], k * 0.7);
+      p.line(ax - arm * 0.55, ay + arm * 0.55, ax + arm * 0.55, ay - arm * 0.55, C[4], k * 0.7);
+    }
+    p.circle(ax, ay, Math.max(1.5, 5.5 * k), WHITE, 1);
+    sparkle(p, ax, ay, Math.max(2, Math.round(6 * k)), WHITE, C[4], 0.8 * k);
+  });
+}
+
+async function speciumBeamFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const beam = await source('arcane/arcane-beam', recipe.seed, recipe.palette);
+  const pixels = frameAt(beam, (index / recipe.frames) * 1.1);
+  const env = [0.75, 1.0, 1.05, 1.0, 1.0, 0.96, 0.92, 0.84, 0.58, 0.32][index] ?? 0.5;
+  const reach = index === 0 ? 195 : recipe.length;
+  const target = blank(w, h);
+  for (let y = 6; y < h - 6; y++) {
+    for (let x = ax - 8; x <= ax + reach + 10 && x < w - 5; x++) {
+      const dx = x - ax, dy = y - ay;
+      if (Math.abs(dy) > 10 * env + 3) continue;
+      let u = dx < 12 ? dx : dx > reach - 12 ? 168 - (reach - dx) : 12 + ((dx - 12) % 144);
+      const sx = clamp(Math.round(41 + u), 0, beam.w - 1);
+      const sy = clamp(Math.round(60 + dy / Math.max(0.35, 0.95 * env)), 0, beam.h - 1);
+      const i = (sy * beam.w + sx) * 4;
+      if (pixels[i + 3]) over(target, x, y, pixels.subarray(i, i + 4), env);
+    }
+  }
+  const tokusatsu = renderCanvas(w, h, p => {
+    const coreH = Math.max(2, 9.5 * env);
+    p.beam(ax, ay, ax + reach, ay, coreH, (u, v) => {
+      if (v < 0.34) return WHITE;
+      if (v < 0.62) return C[5];
+      if (v < 0.86) return C[4];
+      return C[3];
+    }, env);
+    // Dazzling Tokusatsu vertical/diagonal Specium crackling sparks & cross-stars along shaft
+    const r = new Rng(recipe.seed + index * 97);
+    const sparkCount = Math.round(32 * env);
+    for (let s = 0; s < sparkCount; s++) {
+      const sx = ax + r.range(4, reach - 6);
+      const side = r.chance(0.5) ? 1 : -1;
+      const baseY = ay + side * r.range(2, 6 * env);
+      const dx = r.range(-3, 5);
+      const dy = side * r.range(7, 22 * env + 4);
+      p.line(sx, baseY, sx + dx, clamp(ay + dy, 8, h - 9), s % 3 === 0 ? WHITE : C[5], 0.95);
+      if (s % 5 === 0) sparkle(p, sx + dx * 0.4, clamp(ay + dy * 0.65, 10, h - 11), 2, WHITE, C[4], 0.65);
+    }
+    // Signature vertical Specium cross-star at the upright knife-edge hand
+    flare(p, ax + 1, ay, 16 * env + 4, env, recipe.palette);
+    p.line(ax + 1, ay - 24 * env, ax + 1, ay + 24 * env, u => Math.abs(u - 0.5) < 0.3 ? WHITE : C[5], env);
+    p.circle(ax + 1, ay, 4.5 * env, WHITE, 1);
+    sparkle(p, ax + reach, ay, Math.max(2, Math.round(6 * env)), WHITE, C[4], 0.8 * env);
+  });
+  for (let y = 4; y < h - 4; y++) {
+    for (let x = 4; x < w - 4; x++) {
+      const i = (y * w + x) * 4;
+      if (tokusatsu.data[i + 3]) over(target, x, y, tokusatsu.data.subarray(i, i + 4), 1);
+    }
+  }
+  return target;
+}
+
+function zapLightningBeamFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const fade = index < 2 ? 0.9 : index > 21 ? clamp((26 - index) / 4.5, 0.25, 1) : 1.0;
+  const reach = index === 0 ? 190 : index === 1 ? 315 : recipe.length;
+  const r = new Rng(recipe.seed + Math.floor(index / 2) * 131 + (index % 2) * 17);
+  return renderCanvas(w, h, p => {
+    // Punchy high-voltage plasma spine (visible weight matching M87 scale tier)
+    p.beam(ax, ay, ax + reach, ay, 9.5 * fade, (u, v) => {
+      const taper = 1 - Math.max(0, u - 0.92) * 8;
+      if (v > taper) return 0;
+      return v < 0.36 ? WHITE : v < 0.65 ? C[5] : v < 0.86 ? C[4] : C[3];
+    }, fade);
+    // Bold braided jagged lightning paths with sharp high-voltage forks
+    for (const off of [-8, 0, 8]) {
+      const mainPts = bolt(r, ax + 2, ay + off * 0.5, ax + reach, ay + off * 0.35, { jag: 0.055, depth: 5 })
+        .map(([px, py]) => [clamp(px, 6, w - 7), clamp(py, 10, h - 11)]);
+      drawArcPoly(p, mainPts, [off === 0 ? WHITE : C[5], C[3]], 2);
+      const branchPaths = forks(r, mainPts, { count: 5, len: 28, jag: 0.3, spread: 0.9 })
+        .map(path => path.map(([px, py]) => [clamp(px, 6, w - 7), clamp(py, 8, h - 9)]));
+      for (const br of branchPaths) drawArcPoly(p, br, [C[5], C[3]], 1);
+    }
+    // Electric discharge bursts along the beam and twin-palm root flare
+    for (let s = 0; s < 18; s++) {
+      const sx = ax + r.range(10, reach - 8);
+      const sy = clamp(ay + r.range(-20, 20), 10, h - 11);
+      sparkle(p, sx, sy, r.chance(0.4) ? 3 : 2, s % 2 === 0 ? WHITE : C[5], C[3], 0.85 * fade);
+    }
+    flare(p, ax + 2, ay, 10 * fade + 3, fade, recipe.palette);
+    p.circle(ax + 2, ay, 4.5 * fade, WHITE, 1);
+  });
+}
+
+function mistFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const phase = index / recipe.frames;
+  if (recipe.kind === 'mist_projectile') {
+    const C = fit(recipe.palette, 7);
+    const R = new Rng(recipe.seed);
+    return renderCanvas(w, h, p => {
+      // Swirling dense cryogenic blizzard vortex + diamond ice crystals (zero stripes, zero grounded tents)
+      for (let i = 0; i < 22; i++) {
+        const ang = (i / 22) * TAU + phase * TAU * (i % 2 === 0 ? 1 : -0.5);
+        const rx = 10 + (i % 4) * 6, ry = 7 + (i % 3) * 4;
+        const cx = ax - 2 + Math.cos(ang) * rx;
+        const cy = ay + Math.sin(ang) * ry;
+        const rad = 7 + (i % 3) * 3.5;
+        p.disc(cx, cy, rad, i % 3 === 0 ? C[5] : i % 3 === 1 ? C[4] : C[3], (dd) => 0.42 * (1 - dd * dd));
+      }
+      p.disc(ax + 3, ay, 14, WHITE, (dd) => 0.48 * (1 - dd * dd));
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * TAU + phase * TAU;
+        const cx = clamp(ax + Math.cos(a) * R.range(9, 25), 14, w - 15);
+        const cy = clamp(ay + Math.sin(a) * R.range(7, 17), 12, h - 13);
+        diamondCrystal(p, cx, cy, 4 + (k % 2), 6 + (k % 2), recipe.palette, (phase + k * 0.2) % 1);
+        sparkle(p, cx - 2, cy - 2, 2, WHITE, C[4], 0.8);
+      }
+    });
+  }
+  // Dual-palm Ultra Frost billowing cryogenic jet pouring smoothly from upper (ax, ay-12) and lower (ax+8, ay+15) palms
+  const C = fit(recipe.palette, 7);
+  const env = [0.48, 0.78, 1.0, 1.0, 1.0, 1.0, 1.0, 0.96, 0.88, 0.72, 0.54, 0.36][index] ?? 0.5;
+  const maxDx = Math.min(recipe.max_reach - 22, 118 * env + 8);
+  return renderCanvas(w, h, p => {
+    const streams = [
+      { ox: 0, oy: -12, tilt: 0.08 },
+      { ox: 7, oy: 15, tilt: -0.04 },
+    ];
+    // Continuous dense overlapping cloud plumes (26 steps along jet) eliminating vertical striping
+    const plumes = 26;
+    for (const st of streams) {
+      for (let i = 0; i < plumes; i++) {
+        const u = ((i / plumes) + phase) % 1;
+        const dx = st.ox + u * maxDx;
+        const spreadY = 3.5 + u * 16;
+        const wobble = Math.sin(u * TAU * 2 + st.oy) * 3.5;
+        const cy = ay + st.oy * (1 - u * 0.45) + u * st.tilt * 24 + wobble;
+        const cx = clamp(ax + dx, 10, w - 12);
+        const rad = 6 + u * 13 * env;
+        const fadeU = clamp((1 - Math.max(0, u - 0.78) / 0.22) * (0.65 + 0.35 * Math.min(1, u * 5)), 0, 1);
+        for (const laneOff of [-0.55, 0, 0.55]) {
+          const py = clamp(cy + laneOff * spreadY, 10, h - 11);
+          const col = u < 0.28 ? C[5] : laneOff === 0 ? C[4] : C[3];
+          p.disc(cx, py, rad * (laneOff === 0 ? 1.05 : 0.8), col, (dd) => 0.36 * fadeU * env * (1 - dd * dd));
+        }
+      }
+      // Bright cryogenic jet core from each palm
+      p.beam(ax + st.ox, ay + st.oy, ax + Math.min(maxDx, 52 * env), ay + st.oy * 0.7, 7.5 * env,
+        (u, v) => v < 0.4 ? WHITE : v < 0.75 ? C[5] : C[4],
+        u => (1 - u * 0.65) * env);
+    }
+    // Streaming ice shards, freezing needles & sparkles surging forward from both palms
+    const R = new Rng(recipe.seed + index * 43);
+    for (let s = 0; s < 24; s++) {
+      const isUpper = s % 2 === 0;
+      const frac = ((s * 0.13 + phase) % 1);
+      const sx = clamp(ax + 4 + frac * Math.max(20, maxDx - 10), 10, w - 14);
+      const startY = isUpper ? ay - 12 : ay + 15;
+      const spreadY = (isUpper ? -1 : 1) * frac * 14 + R.range(-10, 10) * frac;
+      const sy = clamp(startY * (1 - frac * 0.45) + ay * frac * 0.45 + spreadY, 10, h - 11);
+      if (s % 4 === 0) {
+        diamondCrystal(p, sx, sy, 4.5, 2.8, recipe.palette, (frac + phase) % 1);
+      } else {
+        const len = R.range(5, 11);
+        p.line(sx, sy, Math.min(w - 10, sx + len), sy + R.range(-1.5, 1.5), s % 3 === 0 ? WHITE : C[5], 0.95 * env);
+        if (s % 3 === 0) sparkle(p, sx + len * 0.4, sy, 2, WHITE, C[4], 0.75 * env);
+      }
+    }
+  });
+}
+
+function frostImpactFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const k = 1 - index / recipe.frames;
+  const C = fit(recipe.palette, 7);
+  const R = new Rng(recipe.seed);
+  return renderCanvas(w, h, p => {
+    const prog = index / Math.max(1, recipe.frames - 1);
+    for (let m = 0; m < 8; m++) {
+      const a = (m / 8) * TAU + prog * 1.4;
+      const dist = 4 + prog * 18;
+      p.disc(clamp(ax + Math.cos(a) * dist, 14, w - 15), clamp(ay + Math.sin(a) * dist, 14, h - 15), 11 * k + 4, m % 2 ? C[4] : C[3], (dd) => 0.42 * k * (1 - dd * dd));
+    }
+    if (index < 5) p.ring(ax, ay, 8 + prog * 28, Math.max(1.5, 3.2 * k), index < 2 ? WHITE : C[4], k);
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * TAU + R.range(-0.12, 0.12);
+      const dist = 5 + prog * R.range(18, 30);
+      const cx = clamp(ax + Math.cos(ang) * dist, 12, w - 13);
+      const cy = clamp(ay + Math.sin(ang) * dist, 12, h - 13);
+      if (i % 2 === 0) diamondCrystal(p, cx, cy, 4 * k + 2, 5 * k + 2, recipe.palette, prog);
+      else sparkle(p, cx, cy, Math.max(1, Math.round(3 * k)), WHITE, C[5], k);
+    }
+  });
 }
 
 async function beamFrame(recipe, index) {
@@ -368,7 +668,18 @@ function sourcesFor(recipe) {
   if (recipe.kind === 'native_reach') {
     return [{ path: recipe.source_atlas, sha256: recipe.source_sha256, operation: 'Lossless reflow of existing offline-baked PixelFX material; no palette remap.' }];
   }
-  const ids = ['diagonal_beam', 'barrier'].includes(recipe.kind) ? ['arcane/arcane-beam'] : ['impacts/bullet-impact'];
+  const map = {
+    diagonal_beam: ['arcane/arcane-beam'],
+    barrier: ['arcane/arcane-beam'],
+    specium_beam: ['arcane/arcane-beam', 'impacts/bullet-impact'],
+    zap_lightning_beam: ['arcane/arcane-beam'],
+    muzzle_flare: ['impacts/bullet-impact'],
+    pulse_bolt: ['projectiles/laser-bolt'],
+    status_chill: ['impacts/bullet-impact'],
+    dual_frost_cone: ['impacts/bullet-impact'],
+    frost_impact: ['impacts/bullet-impact'],
+  };
+  const ids = map[recipe.kind] ?? ['impacts/bullet-impact'];
   return ids.map(id => ({
     id,
     path: `res://third_party/pixelfx/src/fx/${id}.js`,
@@ -376,16 +687,26 @@ function sourcesFor(recipe) {
   }));
 }
 
+async function renderRecipeFrame(recipe, index) {
+  switch (recipe.kind) {
+    case 'diagonal_beam': return beamFrame(recipe, index);
+    case 'barrier': return barrierFrame(recipe, index);
+    case 'status_chill': return statusChillFrame(recipe, index);
+    case 'pulse_bolt': return pulseBoltFrame(recipe, index);
+    case 'muzzle_flare': return muzzleFlareFrame(recipe, index);
+    case 'specium_beam': return speciumBeamFrame(recipe, index);
+    case 'zap_lightning_beam': return zapLightningBeamFrame(recipe, index);
+    case 'frost_impact': return frostImpactFrame(recipe, index);
+    default: return mistFrame(recipe, index);
+  }
+}
+
 async function bake(id) {
   const recipe = RECIPES[id];
   const frames = [];
   for (let index = 0; index < recipe.frames; index++) {
     if (recipe.kind === 'native_reach') frames.push(nativeFrame(recipe, index));
-    else {
-      const frame = await (recipe.kind === 'diagonal_beam' ? beamFrame(recipe, index)
-        : recipe.kind === 'barrier' ? barrierFrame(recipe, index) : mistFrame(recipe, index));
-      frames.push(quantize(frame, recipe.palette));
-    }
+    else frames.push(quantize(await renderRecipeFrame(recipe, index), recipe.palette));
   }
   const boxes = frames.map(frame => bounds(frame, recipe.anchor, recipe.kind === 'native_reach'));
   if (recipe.max_reach && boxes.some(value => value.box[0] + value.box[2] - 1 > recipe.max_reach)) {
@@ -396,7 +717,9 @@ async function bake(id) {
   }
   const { atlas, rects } = atlasFor(frames);
   const png = encodePNG(atlas.width, atlas.height, atlas.data);
-  const path = insideRoot(join(OUTPUT, 'zoffy', `${id.replace(/^zoffy_fx_/, '')}.png`));
+  const folder = recipe.folder ?? 'zoffy';
+  const fileBase = id.replace(/^(?:zoffy_)?fx_/, '');
+  const path = insideRoot(join(OUTPUT, folder, `${fileBase}.png`));
   return {
     path, png,
     entry: {
@@ -404,8 +727,9 @@ async function bake(id) {
       anchor: recipe.anchor, ticks: recipe.ticks, loop: recipe.loop,
       visual_scale: 1, display_scale: [1, 1], alpha_binary: true,
       color_parameter: true, source_kind: 'pixelfx_code_baked', license: 'MIT',
-      dedicated_to: 'zoffy', orientation: 'authored',
-      ...(['diagonal_beam', 'native_reach'].includes(recipe.kind) ? { full_frame: true, emission_anchor: true } : {}),
+      ...(recipe.dedicated_to !== null ? { dedicated_to: recipe.dedicated_to ?? 'zoffy' } : {}),
+      orientation: 'authored',
+      ...(['diagonal_beam', 'native_reach', 'specium_beam', 'zap_lightning_beam'].includes(recipe.kind) ? { full_frame: true, emission_anchor: true } : {}),
       atlas_sha256: hash(png), frame_boxes: boxes.map(value => value.box),
       bake: {
         tool: 'res://tools/art/bake_pixelfx.mjs', tool_sha256: hash(readFileSync(TOOL)),

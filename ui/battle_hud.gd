@@ -19,6 +19,7 @@ var portraits: Array[PortraitFrame]=[]
 var primary_display_id: String=""
 var primary_display_form: String=""
 var transform_hints: Array[Label]=[]
+var status_badges: Array[Label]=[]
 var health: Array[PixelGauge]=[]
 var stamina: Array[PixelGauge]=[]
 var energy: Array=[[],[]]
@@ -174,8 +175,26 @@ func _player_top(parent: Node, player: int) -> void:
 	var gauge:=PixelGauge.new("health",player==1)
 	data.add_child(gauge)
 	health.append(gauge)
-	var sub:=text(data,"1P" if player==0 else "2P",12)
-	sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT if player==0 else HORIZONTAL_ALIGNMENT_RIGHT
+	var sub_row:=HBoxContainer.new()
+	sub_row.add_theme_constant_override("separation",6)
+	ignore(sub_row)
+	data.add_child(sub_row)
+	var sub:=text(sub_row,"1P" if player==0 else "2P",12)
+	var badge:=text(sub_row,"",11)
+	badge.add_theme_color_override("font_color",Color(0.55,0.92,1.0))
+	badge.visible=false
+	status_badges.append(badge)
+	var sub_spacer:=Control.new()
+	sub_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	ignore(sub_spacer)
+	if player==0:
+		sub_row.add_child(sub_spacer)
+	else:
+		badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+		sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+		sub_row.move_child(badge,0)
+		sub_row.add_child(sub_spacer)
+		sub_row.move_child(sub_spacer,0)
 
 func _player_bottom(parent: Node, player: int) -> void:
 	var column:=VBoxContainer.new()
@@ -280,6 +299,12 @@ func update_match(sim: UfeMatchDirector, message: String, intro: int, training: 
 			primary_display_form=f.form_id
 		portraits[i].set_fighter(f.definition.id,f.form_id)
 		transform_hints[i].visible=UfeBattleTransform.can_transform(f, "") and not sim.finished
+		var chill_ticks: int = int(f.stats.chill_ticks)
+		if i < status_badges.size():
+			status_badges[i].visible = chill_ticks > 0 and not sim.finished
+			if status_badges[i].visible:
+				var slow_pct: int = 100 - int(f.stats.chill_percent)
+				status_badges[i].text = "冰霜 减速%d%% %.1fs" % [slow_pct, float(chill_ticks) / 60.0]
 		health[i].update_value(float(f.stats.hp)/f.definition.max_health,1.0/60,sim.tick)
 		stamina[i].update_value(float(f.stats.stamina)/1000,1.0/60,sim.tick)
 		for j in range(3): energy[i][j].update_value((float(f.stats.energy)-j*1000)/1000,1.0/60,sim.tick)

@@ -108,8 +108,41 @@ func test_validation() -> void:
 	# 佐菲超级冻霜是当前唯一使用该字段的招式，必须通过校验。
 	check(UfeMoveData.validate(UfeContentDatabase.fighter("zoffy").moves.special2), "佐菲 special2 减速字段合法")
 
+func test_chill_presentation_and_hud() -> void:
+	var sim := UfeContentDatabase.match_for("zoffy", "ultraman")
+	sim.fighters[0].x = 460; sim.fighters[0].facing = 1
+	sim.fighters[1].x = 580; sim.fighters[1].facing = -1
+	var view := UfeSideView.new()
+	view.bind_match(sim)
+	root.add_child(view)
+	var hud := UfeBattleHUD.new()
+	root.add_child(hud)
+	await process_frame
+
+	var special2: Dictionary = sim.fighters[0].definition.moves.special2
+	check(UfeHitResolver.apply(sim.fighters[0], sim.fighters[1], special2, false, sim.rules) == "hit", "表现为冻霜命中")
+	var before := sim.state_hash()
+	view.update_view()
+	hud.update_match(sim, "", 0, false)
+	check(sim.state_hash() == before, "冰霜表现与HUD严格只读模拟")
+
+	var mat := view.fighters[1].material as ShaderMaterial
+	check(is_equal_approx(float(mat.get_shader_parameter("chill_amount")), 1.0), "受击角色启用冰霜着色")
+	check(view.status_overlays.size() == 2 and view.status_overlays[1].visible and view.status_overlays[1].texture != null, "受击角色显示体表冰霜覆盖层")
+	check(hud.status_badges.size() == 2 and hud.status_badges[1].visible and hud.status_badges[1].text.contains("冰霜"), "HUD显示2P冰霜状态徽章")
+
+	sim.fighters[1].stats.chill_ticks = 0
+	sim.fighters[1].stats.chill_percent = 100
+	view.update_view()
+	hud.update_match(sim, "", 0, false)
+	check(is_equal_approx(float(mat.get_shader_parameter("chill_amount")), 0.0), "冰霜归零关闭着色")
+	check(not view.status_overlays[1].visible and not hud.status_badges[1].visible, "冰霜到期隐藏覆盖层与徽章")
+	view.free()
+	hud.free()
+
 func run() -> void:
 	test_hit_applies_chill(); test_block_does_not_chill(); test_stronger_and_longer_wins()
 	test_walk_and_dash_speed(); test_expiry_restores_speed(); test_validation()
+	await test_chill_presentation_and_hud()
 	print("CHILL_EFFECT " + ("PASS" if errors.is_empty() else str(errors)))
 	quit(0 if errors.is_empty() else 1)

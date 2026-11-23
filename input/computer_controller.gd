@@ -110,7 +110,7 @@ func decide(sim: UfeMatchDirector,seen: Dictionary) -> UfeInputFrame:
 		if f.combat.confirmed and complete_combo:
 			if f.move_id=="launcher" and int(f.motion.chase_window)>0:note("chase");return tap(UfeInputFrame.JUMP,f.facing,1)
 			var cancels: Array=f.frame().cancel
-			if "light2" in cancels or "light3" in cancels or "chase_light2" in cancels:note("combo");return tap(UfeInputFrame.LIGHT)
+			if "light2" in cancels or "light3" in cancels or "light4" in cancels or "light5" in cancels or "chase_light2" in cancels:note("combo");return tap(UfeInputFrame.LIGHT)
 			if "chase_end" in cancels:note("air_end");return tap(UfeInputFrame.HEAVY)
 		return emit()
 	combo_move="";combo_age=-1

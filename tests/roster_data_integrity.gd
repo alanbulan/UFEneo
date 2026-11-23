@@ -205,8 +205,21 @@ func check_zoffy_data(definition: UfeFighterDefinition, clips: Dictionary) -> vo
 	check_zoffy_normals(definition, clips)
 
 func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) -> void:
-	# 重设计只重排真实 sprite，锁住本轮修复前的总时长、有效窗与伤害。
-	for baseline in [["light1", 10, 3, 7, 65], ["light2", 10, 3, 7, 65], ["light3", 11, 3, 6, 65], ["heavy", 14, 4, 10, 100]]:
+	# 2026-11-23 五段轻连段重制：锁住轻一至轻五与重击时长、有效窗、伤害、取消分支与逐 tick 图索引。
+	var cancel_windows := {
+		"light1": [10, 18, ["light2", "heavy", "launcher"]],
+		"light2": [10, 18, ["light3", "heavy", "launcher"]],
+		"light3": [11, 19, ["light4", "heavy", "launcher", "spin_heavy", "crush"]],
+		"light4": [10, 19, ["light5", "heavy", "launcher", "spin_heavy", "crush"]],
+	}
+	for baseline in [
+		["light1", 10, 3, 7, 65],
+		["light2", 10, 3, 7, 65],
+		["light3", 11, 3, 6, 70],
+		["light4", 10, 3, 9, 75],
+		["light5", 12, 4, 10, 95],
+		["heavy", 14, 4, 10, 100],
+	]:
 		var key := str(baseline[0])
 		var move: Dictionary = definition.moves[key]
 		var clip: Dictionary = clips.get(key, {})
@@ -215,14 +228,81 @@ func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) ->
 		check(clip.get("ticks", []).size() == sprite_count, "zoffy/%s 图片与时长一一对应" % key)
 		for duration in clip.get("ticks", []):
 			check(int(duration) > 0, "zoffy/%s 每张攻击图均可达" % key)
-		check([int(move.startup), int(move.active), int(move.recovery), int(move.damage)] == baseline.slice(1), "zoffy/%s 帧数据与伤害不变" % key)
-		check(move.frames.size() == int(baseline[1]) + int(baseline[2]) + int(baseline[3]), "zoffy/%s 总时长不变" % key)
+		check([int(move.startup), int(move.active), int(move.recovery), int(move.damage)] == baseline.slice(1), "zoffy/%s 帧数据与伤害" % key)
+		check(move.frames.size() == int(baseline[1]) + int(baseline[2]) + int(baseline[3]), "zoffy/%s 总时长" % key)
+		if key == "light5":
+			check(bool(move.get("knockdown", false)), "zoffy/light5 为倒地收尾技")
 		var sprites: Array[int] = []
 		for tick in range(move.frames.size()):
 			var row: Dictionary = move.frames[tick]
 			sprites.append(int(row.sprite))
-			check((not row.hitboxes.is_empty()) == (tick >= int(baseline[1]) and tick < int(baseline[1]) + int(baseline[2])), "zoffy/%s/%d active 窗口不变" % [key, tick])
-			var expected_cancel: Array = ["light2"] if key == "light1" and tick >= 10 and tick <= 18 else ["light3", "launcher"] if key == "light2" and tick >= 10 and tick <= 18 else []
+			check((not row.hitboxes.is_empty()) == (tick >= int(baseline[1]) and tick < int(baseline[1]) + int(baseline[2])), "zoffy/%s/%d active 窗口" % [key, tick])
+			var expected_cancel: Array = []
+			if cancel_windows.has(key):
+				var spec: Array = cancel_windows[key]
+				if tick >= int(spec[0]) and tick <= int(spec[1]):
+					expected_cancel = spec[2]
 			var cancel: Array = row.cancel
-			check(cancel.size() == expected_cancel.size() and expected_cancel.all(func(target: String) -> bool: return cancel.has(target)), "zoffy/%s/%d 仅在原取消窗添加 launcher" % [key, tick])
+			check(cancel.size() == expected_cancel.size() and expected_cancel.all(func(target: String) -> bool: return cancel.has(target)), "zoffy/%s/%d 取消列表完整" % [key, tick])
 		check(sprites == zoffy_clip_sprites(clip), "zoffy/%s 招式 sprite 与真实图时长逐 tick 对应" % key)
+	check_zoffy_five_hit_combo()
+
+func check_zoffy_five_hit_combo() -> void:
+	var sim := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var zoffy: UfeFighter = sim.fighters[0]
+	var defender: UfeFighter = sim.fighters[1]
+	zoffy.x = 500
+	defender.x = 568
+	zoffy.facing = 1
+	defender.facing = -1
+	var hits: Array[String] = []
+	var sent := {"light1": false, "light2": false, "light3": false, "light4": false, "light5": false}
+	var downed := false
+	for tick in range(220):
+		var btn := 0
+		if tick == 0 and not sent["light1"]:
+			btn = UfeInputFrame.LIGHT
+			sent["light1"] = true
+		elif zoffy.combat.confirmed and sim.hitstop == 0:
+			var cur := zoffy.move_id
+			var next_map := {"light1": "light2", "light2": "light3", "light3": "light4", "light4": "light5"}
+			if next_map.has(cur) and not bool(sent[str(next_map[cur])]):
+				btn = UfeInputFrame.LIGHT
+				sent[str(next_map[cur])] = true
+		sim.step([UfeInputFrame.make(0, 0, btn), UfeInputFrame.make()])
+		for ev in sim.events:
+			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
+				hits.append(str(ev.get("move", "")))
+		if defender.state == "down":
+			downed = true
+	check(hits == ["light1", "light2", "light3", "light4", "light5"], "zoffy 五段轻连段实机全命中：" + str(hits))
+	check(downed, "zoffy light5 收尾触发倒地 down 状态")
+	# 验证 light5 命中后可按 P 取消接一级必杀 special
+	var sim2 := UfeContentDatabase.match_for("zoffy", "ultraman")
+	var z2: UfeFighter = sim2.fighters[0]
+	var d2: UfeFighter = sim2.fighters[1]
+	z2.x = 500
+	d2.x = 568
+	z2.facing = 1
+	d2.facing = -1
+	z2.stats.energy = 1000
+	var s2 := {"light1": false, "light2": false, "light3": false, "light4": false, "light5": false, "special": false}
+	var cancelled_to_special := false
+	for tick in range(220):
+		var btn := 0
+		if tick == 0 and not s2["light1"]:
+			btn = UfeInputFrame.LIGHT
+			s2["light1"] = true
+		elif z2.combat.confirmed and sim2.hitstop == 0:
+			var cur := z2.move_id
+			var next_map := {"light1": "light2", "light2": "light3", "light3": "light4", "light4": "light5"}
+			if next_map.has(cur) and not bool(s2[str(next_map[cur])]):
+				btn = UfeInputFrame.LIGHT
+				s2[str(next_map[cur])] = true
+			elif cur == "light5" and not s2["special"]:
+				btn = UfeInputFrame.SPECIAL
+				s2["special"] = true
+		sim2.step([UfeInputFrame.make(0, 0, btn), UfeInputFrame.make()])
+		if z2.move_id == "special":
+			cancelled_to_special = true
+	check(cancelled_to_special, "zoffy light5 命中可取消接 special 必杀")
