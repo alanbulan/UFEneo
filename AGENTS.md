@@ -51,11 +51,8 @@
 先定帧数据和手感档，在训练模式验手感，再按该帧时长生图落格。流水线见 [docs/HANDBOOK.md](docs/HANDBOOK.md)「角色与特效美术流水线」。美术帧数和每帧时长服从帧数据，不用拉长单帧去填逻辑时长。
 
 - 固定侧视、2D 像素整帧。禁止切肢、骨骼拼片、IK、旋转贴肢，以及静止人物加特效冒充动作。持武器时人物与武器一起生成。
-- 生图双通道择优：支持 MCP `magpie-image.generate_image`（如 `cpa/gpt-image-2.6-sunburst` 等；调用时留空 `model` 可跟随 Magpie 设置）与 Antigravity 内置 `image-generator` 子代理同题对比择优，角色立项先择优定待机像素锚点。输出 `path` 用本仓库绝对路径，核实际路径、尺寸和 Alpha 后再落格。
-- 动作生产双模（均以定稿的 1 张侧视像素待机整帧为唯一身份锚）：
-  - **模式 A（I2V 图生视频抽帧，优先用于连贯动作/循环）**：以待机像素锚点为首帧，经 `magpie-image.generate_video` 生成 1–3 秒固定侧视机位、纯色背景短片，再经 `tools/art/character_pipeline.py extract-video` 抽帧去背、二值化 Alpha 并按锚统一比例缩放、量化到本人 ≤32 色。
-  - **模式 B（整帧静态图/条带生成）**：以同一张待机像素锚点为参考出单帧或条带（每条 ≤8 帧），经 `tools/art/character_pipeline.py` 统一比例落格。
-  - 两条路线统一通过 `tools/art/character_pipeline.py` 与 `tools/check/sprite_quality.py` 硬门验收；走路循环帧 `ticks` 方差必须为 0，每一帧相对前一帧要有可见手、臂或腿位移。
+- 生图、生视频统一走 Google Flow（经 `chrome-devtools` MCP 操控本机 Chrome），图片用 Nano Banana，视频用 Flow 内视频模型并做 A/B 择优；禁止内置 `image-generator` 子代理和 `magpie-image`。下载后立即移入 `art/fighters/<id>/flow-<日期>/`，登记 SHA、模型、提示词；提示词不写作品名、角色名、技能专名。
+- 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作。流程是：定稿待机像素锚 → `sprite-gen video-canvas` 绿幕首帧 → Flow 出片 → `sprite-gen video-frames` 去背 → 循环用 `video-loop` → `tools/art/character_pipeline.py stage` 统一比例落格、量化到本人 ≤32 色 → `tools/check/sprite_quality.py` 硬门。美术帧数和每帧 tick 仍服从帧数据，走路循环帧 `ticks` 方差必须为 0，每一帧相对前一帧要有可见手、臂或腿位移。`extract-video` 仅作备用维护路径。
 - 动作帧只引用一张身份锚：官方皮套照定格斗待机，再转成待机像素整帧。4× 锚只保证配色和像素块；原生宽 <60 px 不得单独作动作参考。待机是格斗架势：脚外缘间距约为站高的 0.65–0.80，前后脚屈膝，双拳在胸前。定架势最多再借 1 张已装机成品的站姿和画风。
 - 侧视必须用来自真实侧视的参考。标志结构的前后朝向先按官方来源写死，再按同一视角、同一地标核验。提示词约 150–250 字，只写该帧动作，并要求四肢粗细与锚一致。角色没有的部件不得写入。
 - 动作帧只画人物本体，不烘焙光束、光晕、颗粒、蓄气圈；飞行道具与打击光效统一由 `third_party/pixelfx` 离线烘焙进 `assets/fx/phase3`。投射类招式手里不画能量球或飞行物。

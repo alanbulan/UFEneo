@@ -166,13 +166,10 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 
 1. **定帧数据与体感**：按 [REBUILD_2D_PLAN.md](../REBUILD_2D_PLAN.md) 2.5 节与 `core/combat/feel_rules.gd` 写定帧数据与手感档，在训练模式实测双向帧差、取消与滑动推退。
 2. **官方皮套照定待机架势**：以 `art/fighters/<id>/sources/` 官方非玩具侧视参考定格斗待机架势（两脚外缘间距 ÷ 站高 = `0.65–0.80`，前后脚屈膝，双拳胸前护架，视线朝前）。`tools/art/identity_anchor.py` 产出的 4× 图鉴锚若原生宽 `<60 px` 则仅保证配色与像素块，不得单独作身材参考。
-3. **双生图通道 A/B 择优定待机身份锚**：支持 **MCP `magpie-image.generate_image`**（如 `cpa/gpt-image-2.6-sunburst` 等，留空 `model` 跟随 Magpie 设置）与 **Antigravity 内置 `image-generator` 子代理**同题出图，输出 `path` 使用本仓库绝对路径；经 `tools/art/character_pipeline.py anchor` 对比分辨率、色数、连通块与轮廓比例后，定稿 **唯一 1 张侧视像素待机整帧** 作为后续全部动作的唯一身份锚。
-4. **动作生产双模（只引用同一张待机像素锚）**：
-   - **模式 A（图生视频 I2V 抽帧，优先推荐用于连贯/循环动作）**：
-     - 以定稿待机像素整帧为首帧锚点，经 `magpie-image.generate_video` 生成 1–3 秒固定侧视机位、纯色背景连续动作短片；
-     - 经 `tools/art/character_pipeline.py extract-video`（底层 `tools/art/video_frames.py` 调用 `ffmpeg`/`ffprobe` 抽帧、自动色键/Alpha 去背与二值化 + 内聚自 `third_party/sprite_gen_grid_range` 的 `tools/art/sprite_extract.py` 网格还原与 k-centroid 降采样）按待机锚唯一比例缩放，并映射到本人 `≤ 32` 色调色板（输出含 `stage_cells_frames` 参数的 `video_manifest.json`）。
-   - **模式 B（整帧静态图/条带生成）**：
-     - 以同一张待机像素锚为参考出单帧或条带（条带 `≤ 8` 帧），提示词约 `150–250` 字只写本帧动作并要求四肢粗细与锚一致、不写入角色没有的部件，经 `sprite_extract.py` 与 `stage_cells.py` 落格。
+3. **Google Flow（Nano Banana）定待机身份锚**：统一走 Google Flow（经 `chrome-devtools` MCP 操控本机 Chrome）出图并选出待机锚，提示词不写作品名、角色名、技能专名；禁止内置 `image-generator` 子代理和 `magpie-image`。下载后立即移入 `art/fighters/<id>/flow-<日期>/` 并登记 SHA、模型与提示词；经 `tools/art/character_pipeline.py anchor` 对比分辨率、色数、连通块与轮廓比例后，定稿 **唯一 1 张侧视像素待机整帧** 作为后续全部动作的唯一身份锚。
+4. **Google Flow 图生视频 + `sprite-gen` 生产动作（只引用同一张待机像素锚）**：
+   - 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作，并通过 Flow 内视频模型做 A/B 择优。标准流程：`sprite-gen video-canvas` 制作纯绿幕首帧 → Flow 出片 → 下载并移入 `art/fighters/<id>/flow-<日期>/` → `sprite-gen video-frames` 去背 → 循环剪辑用 `sprite-gen video-loop` → `character_pipeline.py stage` 统一比例落格、量化到本人 `≤ 32` 色调色板 → `sprite_quality.py` 硬门。提示词约 `150–250` 字，不出现作品名、角色名与技能专名，只写外观和动作，并要求四肢粗细与锚一致、不写入角色没有的部件。
+   - `tools/art/character_pipeline.py extract-video`（`video_frames.py`）仅保留作备用维护路径；主游戏真实短录屏是验证材料，审阅或废弃后及时永久删除，保留必要的小型数值记录。
 5. **同比例落格、装配与数据派生**：
    ```bash
    .venv/bin/python tools/art/stage_cells.py --fighter <id> \
@@ -249,8 +246,8 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 
 | 工具 | 命令与子命令 | 说明 |
 | --- | --- | --- |
-| 角色锚点择优 | `.venv/bin/python tools/art/character_pipeline.py anchor --fighter <id> --magpie <a.png> --builtin <b.png> [--select <label>]` | 对比双通道分辨率/色数/连通块/头身与站距比并定标待机锚 |
-| I2V 视频抽帧 | `.venv/bin/python tools/art/character_pipeline.py extract-video --fighter <id> --video <mp4> --clip <name> --anchor <idle.png>` | 调用 `video_frames.py` + `sprite_extract.py` 抽帧去背与 32 色像素化 |
+| 角色锚点择优 | `.venv/bin/python tools/art/character_pipeline.py anchor --fighter <id> --candidate <label=path> [--select <label>]` | 对比 Flow 候选分辨率/色数/连通块/头身与站距比并定标待机锚 |
+| 备用视频抽帧维护 | `.venv/bin/python tools/art/character_pipeline.py extract-video --fighter <id> --video <mp4> --clip <name> --anchor <idle.png>` | 备用维护路径；正式 Flow 视频抽帧与去背走 `sprite-gen video-canvas / video-frames / video-loop` |
 | 落格与拼装 | `.venv/bin/python tools/art/character_pipeline.py stage --fighter <id> --scale-source <idle.png> --target-standing <H> --frame <name=path>` | 统一比例落格（可选 `--compose-clip` / `--ticks` 直接拼剪辑） |
 | 派生与安装 | `.venv/bin/python tools/art/character_pipeline.py derive --fighter <id> --write` / `install --fighter <id>` | 派生受击框与 `state_frames.json`，安装 `atlas.png` 与 `manifest.json` |
 | 质检与缺口 | `.venv/bin/python tools/art/character_pipeline.py check --fighter <id>` | 串联 `sprite_quality.py` 硬门与 `parity_matrix.py` 完整度检查 |

@@ -41,6 +41,7 @@ TOOLS_ENTRIES = {
 }
 ALLOWED_ROOT_MARKDOWN = {'README.md', 'AGENTS.md', 'REBUILD_2D_PLAN.md'}
 ALLOWED_FIGHTER_MARKDOWN = {'MOVES.md', 'SOUNDS.md'}
+FLOW_VIDEO_SOURCE_RE = re.compile(r'^art/fighters/[^/]+/flow-\d{8}/.*\.mp4$')
 ROOT_PARENTS_RE = re.compile(
     r'^\s*ROOT\s*=\s*(?:pathlib\.)?Path\(__file__\)\.resolve\(\)\.parents\[(\d+)\]',
     re.M,
@@ -270,7 +271,7 @@ def main():
             errors.append({'path': rel, 'reason': 'file larger than the clean repository limit'})
         if p.name == '.gitattributes' and p.parent != ROOT:
             errors.append({'path': rel, 'reason': 'nested attributes override'})
-        if p.suffix in ('.avi', '.mp4', '.mkv', '.zip', '.7z', '.dpapi') or p.name.startswith('.env'):
+        if (p.suffix in ('.avi', '.mp4', '.mkv', '.zip', '.7z', '.dpapi') and not (p.suffix == '.mp4' and FLOW_VIDEO_SOURCE_RE.match(rel))) or p.name.startswith('.env'):
             errors.append({'path': rel, 'reason': 'local/generated/private artifact'})
         if p.suffix not in TEXT or p.stat().st_size > 16 * 1024 * 1024:
             continue
