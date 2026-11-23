@@ -401,6 +401,9 @@ func _complete_review_draw(app: Control, tick: int) -> void:
 	review_pending_tick = -1
 	if tick + 1 == int(app.review_capture_frames):
 		_save_review_render_trace(app)
+		if RenderingServer.frame_post_draw.is_connected(_on_review_draw):
+			RenderingServer.frame_post_draw.disconnect(_on_review_draw)
+		app._release_audio_sync()
 
 
 func _review_image_sha256(image: Image) -> String:

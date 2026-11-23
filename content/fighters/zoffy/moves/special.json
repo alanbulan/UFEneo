@@ -1,2740 +1,2740 @@
 {
- "id": "special",
- "display_name": "Z光线",
- "startup": 24,
- "active": 32,
- "recovery": 16,
- "damage": 180,
- "chip_damage": 18,
- "hitstun": 28,
- "blockstun": 20,
- "pushback": 4,
- "stun": 27,
- "stamina_cost": 45,
- "energy_cost": 1000,
- "kind": "projectile",
- "level": "mid",
- "unblockable": false,
- "launch": false,
- "bounce": false,
- "knockdown": false,
- "super_level": 1,
- "air_allowed": false,
- "feedback": {
-  "spark": "zoffy_fx_zap_hit",
-  "block_spark": "zoffy_hit_guard",
-  "hitstop": 10,
-  "blockstop": 5,
-  "shake": 4,
-  "flash": 2,
-  "color": [
-   1,
-   1,
-   1,
-   1
-  ],
-  "block_color": [
-   1,
-   1,
-   1,
-   1
-  ]
- },
- "cancel_rule": "完整收势后恢复行动，无招式取消",
- "audio": {
-  "hit": "hit_heavy",
-  "block": "guard"
- },
- "data_source": "Z光线：双掌在胸前合拢后一并前推，从双掌前缘发出短程电流束，光色蓝白；射程与持续短于M87，命中造成电流短硬直。原剧技能名与电流型描述见 MOVES.md 原剧考证 §1.4；帧序、射程、判定与颜色为游戏编排。",
- "production_note": "特效弹链: 蓄力 attach zoffy_fx_zray_start(双掌合拢电流汇聚渐进, 帧0-23) + zoffy_fx_zray_beam 蓝白锯齿电流束(324px, 分叉支流+电火花), 命中 zoffy_fx_zray_hit 电流爆; 对齐原剧 Z光线短程电流束。全部引自制家族。",
- "frames": [
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [
-    {
-     "kind": "sound",
-     "id": "beam_start"
-    }
-   ],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 0,
-     "color": [
+  "id": "special",
+  "display_name": "Z光线",
+  "startup": 24,
+  "active": 32,
+  "recovery": 16,
+  "damage": 180,
+  "chip_damage": 18,
+  "hitstun": 28,
+  "blockstun": 20,
+  "pushback": 4,
+  "stun": 27,
+  "stamina_cost": 45,
+  "energy_cost": 1000,
+  "kind": "projectile",
+  "level": "mid",
+  "unblockable": false,
+  "launch": false,
+  "bounce": false,
+  "knockdown": false,
+  "super_level": 1,
+  "air_allowed": false,
+  "feedback": {
+    "spark": "zoffy_fx_zap_hit",
+    "block_spark": "zoffy_hit_guard",
+    "hitstop": 10,
+    "blockstop": 5,
+    "shake": 4,
+    "flash": 2,
+    "color": [
       1,
       1,
       1,
       1
-     ]
-    }
-   ]
+    ],
+    "block_color": [
+      1,
+      1,
+      1,
+      1
+    ]
   },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 0,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
+  "cancel_rule": "完整收势后恢复行动，无招式取消",
+  "audio": {
+    "hit": "hit_heavy",
+    "block": "guard"
   },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
+  "data_source": "Z光线：双掌在胸前合拢后一并前推，从双掌前缘发出短程电流束，光色蓝白；射程与持续短于M87，命中造成电流短硬直。原剧技能名与电流型描述见 MOVES.md 原剧考证 §1.4；帧序、射程、判定与颜色为游戏编排。",
+  "production_note": "特效弹链: 蓄力 attach zoffy_fx_zray_start(双掌合拢电流汇聚渐进, 帧0-23) + zoffy_fx_zray_beam 蓝白锯齿电流束(324px, 分叉支流+电火花), 命中 zoffy_fx_zray_hit 电流爆; 对齐原剧 Z光线短程电流束。全部引自制家族。",
+  "frames": [
     {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 1,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 1,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     50
-    ],
-    [
-     -37,
-     96,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 2,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     50
-    ],
-    [
-     -37,
-     96,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 2,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     50
-    ],
-    [
-     -37,
-     96,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 3,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     50
-    ],
-    [
-     -37,
-     96,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 3,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 4,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 4,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 5,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 5,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 6,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 6,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 7,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 7,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 0,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 0,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 1,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 1,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 2,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 2,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 3,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "attachments": [
-    {
-     "effect": "zoffy_fx_zap_charge_start",
-     "anchor": [
-      24,
-      108
-     ],
-     "sprite": 3,
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ]
-    }
-   ]
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard",
-   "shots": [
-    {
-     "effect": "zoffy_fx_zap_beam",
-     "spawn": [
-      44,
-      117
-     ],
-     "anchor": [
-      44,
-      117
-     ],
-     "speed": 0,
-     "life": 26,
-     "box": [
-      0,
-      -18,
-      360,
-      36
-     ],
-     "color": [
-      1,
-      1,
-      1,
-      1
-     ],
-     "beam": true,
-     "length": 360,
-     "thickness": 28,
-     "level": 1,
-     "origin_by_frame": {
-      "24": [
-       44,
-       117
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -24,
+          97,
+          70,
+          51
+        ]
       ],
-      "25": [
-       44,
-       117
+      "cancel": [],
+      "events": [
+        {
+          "kind": "sound",
+          "id": "beam_start"
+        }
       ],
-      "26": [
-       44,
-       117
-      ],
-      "27": [
-       44,
-       117
-      ],
-      "28": [
-       44,
-       117
-      ],
-      "29": [
-       44,
-       117
-      ],
-      "30": [
-       44,
-       117
-      ],
-      "31": [
-       44,
-       117
-      ],
-      "32": [
-       44,
-       117
-      ],
-      "33": [
-       44,
-       117
-      ],
-      "34": [
-       44,
-       117
-      ],
-      "35": [
-       44,
-       117
-      ],
-      "36": [
-       44,
-       117
-      ],
-      "37": [
-       44,
-       117
-      ],
-      "38": [
-       44,
-       117
-      ],
-      "39": [
-       44,
-       117
-      ],
-      "40": [
-       44,
-       117
-      ],
-      "41": [
-       44,
-       117
-      ],
-      "42": [
-       44,
-       117
-      ],
-      "43": [
-       44,
-       117
-      ],
-      "44": [
-       44,
-       117
-      ],
-      "45": [
-       44,
-       117
-      ],
-      "46": [
-       44,
-       117
-      ],
-      "47": [
-       44,
-       117
-      ],
-      "48": [
-       44,
-       117
-      ],
-      "49": [
-       44,
-       117
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            43,
+            106
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
       ]
-     },
-     "tick_clock": "pose"
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -24,
+          97,
+          70,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            43,
+            106
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -24,
+          97,
+          70,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            43,
+            106
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -24,
+          97,
+          70,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            43,
+            106
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          64,
+          51
+        ],
+        [
+          -23,
+          97,
+          67,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            41,
+            110
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          64,
+          51
+        ],
+        [
+          -23,
+          97,
+          67,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            41,
+            110
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          64,
+          51
+        ],
+        [
+          -23,
+          97,
+          67,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            41,
+            110
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          64,
+          51
+        ],
+        [
+          -23,
+          97,
+          67,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            41,
+            110
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            29,
+            99
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            29,
+            99
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            29,
+            99
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            29,
+            99
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            28,
+            100
+          ],
+          "sprite": 6,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            28,
+            100
+          ],
+          "sprite": 6,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            28,
+            100
+          ],
+          "sprite": 7,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -22,
+          97,
+          52,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            28,
+            100
+          ],
+          "sprite": 7,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          63,
+          51
+        ],
+        [
+          -21,
+          97,
+          60,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            36,
+            108
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          63,
+          51
+        ],
+        [
+          -21,
+          97,
+          60,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            36,
+            108
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          63,
+          51
+        ],
+        [
+          -21,
+          97,
+          60,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            36,
+            108
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          63,
+          51
+        ],
+        [
+          -21,
+          97,
+          60,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            36,
+            108
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          68,
+          51
+        ],
+        [
+          -21,
+          97,
+          68,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            44,
+            111
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          68,
+          51
+        ],
+        [
+          -21,
+          97,
+          68,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            44,
+            111
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          68,
+          51
+        ],
+        [
+          -21,
+          97,
+          68,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            44,
+            111
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          68,
+          51
+        ],
+        [
+          -21,
+          97,
+          68,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_zap_charge_start",
+          "anchor": [
+            44,
+            111
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          78,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "shots": [
+        {
+          "effect": "zoffy_fx_zap_beam",
+          "spawn": [
+            54,
+            112
+          ],
+          "anchor": [
+            54,
+            112
+          ],
+          "speed": 0,
+          "life": 26,
+          "box": [
+            0,
+            -18,
+            360,
+            36
+          ],
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "beam": true,
+          "length": 360,
+          "thickness": 28,
+          "level": 1,
+          "origin_by_frame": {
+            "24": [
+              54,
+              112
+            ],
+            "25": [
+              54,
+              112
+            ],
+            "26": [
+              54,
+              112
+            ],
+            "27": [
+              54,
+              112
+            ],
+            "28": [
+              54,
+              112
+            ],
+            "29": [
+              57,
+              113
+            ],
+            "30": [
+              57,
+              113
+            ],
+            "31": [
+              57,
+              113
+            ],
+            "32": [
+              57,
+              113
+            ],
+            "33": [
+              57,
+              113
+            ],
+            "34": [
+              57,
+              113
+            ],
+            "35": [
+              57,
+              113
+            ],
+            "36": [
+              57,
+              113
+            ],
+            "37": [
+              57,
+              113
+            ],
+            "38": [
+              57,
+              113
+            ],
+            "39": [
+              57,
+              113
+            ],
+            "40": [
+              57,
+              113
+            ],
+            "41": [
+              57,
+              113
+            ],
+            "42": [
+              57,
+              113
+            ],
+            "43": [
+              57,
+              113
+            ],
+            "44": [
+              57,
+              113
+            ],
+            "45": [
+              57,
+              113
+            ],
+            "46": [
+              57,
+              113
+            ],
+            "47": [
+              57,
+              113
+            ],
+            "48": [
+              57,
+              113
+            ],
+            "49": [
+              57,
+              113
+            ]
+          },
+          "tick_clock": "pose"
+        }
+      ]
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          78,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          78,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          78,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          78,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 8,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 8,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 8,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 8,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 9,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 9,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 9,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 9,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          60,
+          51
+        ],
+        [
+          -21,
+          97,
+          81,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          67,
+          51
+        ],
+        [
+          -21,
+          97,
+          85,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          71,
+          51
+        ],
+        [
+          -23,
+          97,
+          76,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          71,
+          51
+        ],
+        [
+          -23,
+          97,
+          76,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          71,
+          51
+        ],
+        [
+          -23,
+          97,
+          76,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          71,
+          51
+        ],
+        [
+          -23,
+          97,
+          76,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -28,
+          48,
+          71,
+          51
+        ],
+        [
+          -23,
+          97,
+          76,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -51,
+          0,
+          103,
+          50
+        ],
+        [
+          -32,
+          48,
+          70,
+          51
+        ],
+        [
+          -29,
+          97,
+          74,
+          51
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
     }
-   ]
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 8,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 8,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 8,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 8,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 9,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 9,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 9,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 9,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 10,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 10,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 10,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 10,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 11,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 11,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 11,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 11,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -67,
-     0,
-     104,
-     51
-    ],
-    [
-     -42,
-     49,
-     61,
-     51
-    ],
-    [
-     -31,
-     98,
-     78,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 12,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     101,
-     50
-    ],
-    [
-     -41,
-     48,
-     58,
-     51
-    ],
-    [
-     -37,
-     97,
-     51,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 13,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     0,
-     103,
-     51
-    ],
-    [
-     -45,
-     49,
-     69,
-     51
-    ],
-    [
-     -43,
-     98,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 13,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     0,
-     103,
-     51
-    ],
-    [
-     -45,
-     49,
-     69,
-     51
-    ],
-    [
-     -43,
-     98,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 13,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     0,
-     103,
-     51
-    ],
-    [
-     -45,
-     49,
-     69,
-     51
-    ],
-    [
-     -43,
-     98,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 13,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     0,
-     103,
-     51
-    ],
-    [
-     -45,
-     49,
-     69,
-     51
-    ],
-    [
-     -43,
-     98,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 13,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -65,
-     0,
-     103,
-     51
-    ],
-    [
-     -45,
-     49,
-     69,
-     51
-    ],
-    [
-     -43,
-     98,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 14,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 14,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 14,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 14,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 14,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  },
-  {
-   "sprite": 15,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -78,
-     0,
-     102,
-     50
-    ],
-    [
-     -59,
-     48,
-     70,
-     51
-    ],
-    [
-     -57,
-     97,
-     75,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_light",
-   "block_effect": "impact_guard"
-  }
- ],
- "manual_projectiles": true
+  ],
+  "manual_projectiles": true
 }
