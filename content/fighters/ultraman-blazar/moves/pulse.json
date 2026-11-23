@@ -433,20 +433,38 @@
           "sprite": 0
         }
       ],
-      "audio_loop": "blazar_original_pulse_charge_window"
+      "audio_loop": "blazar_original_pulse_charge_window",
+      "shots": [
+        {
+          "effect": "blazar_pulse_flight",
+          "speed": 8,
+          "life": 90,
+          "spawn": [
+            64,
+            103
+          ],
+          "box": [
+            0,
+            -8,
+            120,
+            16
+          ],
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "trail_effect": "blazar_pulse_trail",
+          "visual_scale": 1
+        }
+      ]
     },
     {
       "sprite": 3,
       "dx": 0,
       "dy": 0,
-      "hitboxes": [
-        [
-          12,
-          65,
-          75,
-          35
-        ]
-      ],
+      "hitboxes": [],
       "hurtboxes": [
         [
           -47,
@@ -486,14 +504,7 @@
       "sprite": 3,
       "dx": 0,
       "dy": 0,
-      "hitboxes": [
-        [
-          12,
-          65,
-          75,
-          35
-        ]
-      ],
+      "hitboxes": [],
       "hurtboxes": [
         [
           -47,
@@ -533,14 +544,7 @@
       "sprite": 3,
       "dx": 0,
       "dy": 0,
-      "hitboxes": [
-        [
-          12,
-          65,
-          75,
-          35
-        ]
-      ],
+      "hitboxes": [],
       "hurtboxes": [
         [
           -47,
@@ -977,5 +981,6 @@
   "production_note": "现选独立整帧训练暂装；姿势/内部比例/晶冠仍阻塞，非阶段验收；普通光弹23tick/伤害消耗沿通用规则，发射相改为近左掌松指。",
   "audio": {
     "hit": "blazar_original_spear_hit"
-  }
+  },
+  "manual_projectiles": true
 }

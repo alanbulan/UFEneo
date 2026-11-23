@@ -26,6 +26,10 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	if "--i-ranged-contract" in OS.get_cmdline_user_args():
+		check_i_ranged_contract()
+		quit(0 if failures.is_empty() else 1)
+		return
 	# 已实装形态各自有独立定义与动作清单，必须与本体的七角色同口径核对。
 	for row in UfeContentDatabase.read_json("res://content/roster/selection.json").entries:
 		for form in row.get("forms",[]):
@@ -88,9 +92,276 @@ func run() -> void:
 				missing_states.append(key)
 		if not missing_states.is_empty():
 			print("  %s 缺运行时状态 clip(%d): %s" % [id, missing_states.size(), ", ".join(missing_states)])
+	check_zoffy_i_ranged_hit()
 	print("ROSTER_DATA_INTEGRITY " + ("PASS" if failures.is_empty() else str(failures)))
 	print("  checked " + str(fighters.size()) + " fighters / " + str(required_moves.size()) + " required moves")
 	quit(0 if failures.is_empty() else 1)
+
+func check_i_ranged_contract() -> void:
+	var requested_fighters: Array[String] = []
+	var want_templates := false
+	for argument in OS.get_cmdline_user_args():
+		if argument == "--templates":
+			want_templates = true
+		elif argument.begins_with("--fighter="):
+			for part in argument.trim_prefix("--fighter=").split(",", false):
+				var entry_id := part.strip_edges()
+				if not entry_id.is_empty() and entry_id not in requested_fighters:
+					requested_fighters.append(entry_id)
+	var filtered := not requested_fighters.is_empty() or want_templates
+	var effects: Dictionary = UfeContentDatabase.read_json("res://content/presentation/phase3_projectiles.json")
+	var target_fighters: Array[String] = []
+	if not filtered:
+		for candidate_id: String in DirAccess.get_directories_at("res://content/fighters"):
+			var candidate_path := "res://content/fighters/%s/definition.json" % candidate_id
+			if not FileAccess.file_exists(candidate_path):continue
+			var data: Dictionary = UfeContentDatabase.read_json(candidate_path)
+			if not bool(data.get("playable", true)) and not bool(data.get("pilot_playable", false)):continue
+			target_fighters.append(candidate_id)
+	else:
+		for requested_id in requested_fighters:
+			var requested_path := "res://content/fighters/%s/definition.json" % requested_id
+			check(FileAccess.file_exists(requested_path), "fighter/" + requested_id + " 角色定义不存在")
+			if FileAccess.file_exists(requested_path):target_fighters.append(requested_id)
+	var checked_fighters: Array[String] = []
+	var fighter_moves := 0
+	for fighter_id in target_fighters:
+		var definition := UfeContentDatabase.fighter(fighter_id, true)
+		checked_fighters.append(fighter_id)
+		fighter_moves += check_i_ranged_table("fighter/" + fighter_id, definition.command_table, definition.moves, effects, fighter_id)
+	var checked_templates: Array[String] = []
+	var template_moves := 0
+	if not filtered or want_templates:
+		for template_id: String in DirAccess.get_directories_at("res://content/templates"):
+			if not FileAccess.file_exists("res://content/templates/%s/command_table.json" % template_id):continue
+			checked_templates.append(template_id)
+			var table := UfeContentDatabase.template_commands(template_id)
+			var paths := UfeContentDatabase.template_moves(template_id)
+			var moves: Dictionary = {}
+			for entry in table:
+				var move_id := str(entry.move)
+				if (int(entry.buttons) & UfeInputFrame.RANGED) == 0 or moves.has(move_id):continue
+				if paths.has(move_id) and FileAccess.file_exists(str(paths[move_id])):
+					moves[move_id] = UfeContentDatabase.read_json(str(paths[move_id]))
+			template_moves += check_i_ranged_table("template/" + template_id, table, moves, effects)
+	if not filtered or not requested_fighters.is_empty():
+		check(not checked_fighters.is_empty(), "I远程契约必须覆盖开放角色")
+	if not filtered or want_templates:
+		check(not checked_templates.is_empty(), "I远程契约必须覆盖模板")
+	check_i_ranged_negative_cases(effects)
+	if not filtered or "zoffy" in checked_fighters:
+		check_zoffy_i_ranged_hit()
+	print("I_RANGED_CONTRACT " + JSON.stringify({"fighters": checked_fighters, "fighter_moves": fighter_moves, "templates": checked_templates, "template_moves": template_moves, "failures": failures}))
+
+func check_i_ranged_table(scope: String, table: Array, moves: Dictionary, effects: Dictionary, fighter_id: String = "") -> int:
+	var seen: Dictionary = {}
+	for entry in table:
+		if (int(entry.buttons) & UfeInputFrame.RANGED) == 0:continue
+		var move_id := str(entry.move)
+		if seen.has(move_id):continue
+		seen[move_id] = true
+		var label := "%s/%s" % [scope, move_id]
+		check(moves.has(move_id), label + " I绑定没有实际招式")
+		if not moves.has(move_id):continue
+		var move: Dictionary = moves[move_id]
+		var issues := i_ranged_move_issues(move, effects)
+		for issue in issues:check(false, label + " " + issue)
+		if not fighter_id.is_empty() and issues.is_empty():
+			var pure_guard: bool = str(move.get("kind", "")) == "guard" and move.frames.any(func(frame): return str(frame.get("projectile_guard", "")) in ["block", "reflect"])
+			var defensive: bool = pure_guard or move.frames.any(func(frame): return not frame.get("counter_shot", {}).is_empty() or frame.get("shots", []).any(func(shot): return bool(shot.get("wall", false))))
+			if defensive:check_i_ranged_defense(fighter_id, move_id, table)
+	check(not seen.is_empty(), scope + " 不能以空I命令集合通过")
+	return seen.size()
+
+func i_ranged_move_issues(move: Dictionary, effects: Dictionary) -> Array[String]:
+	var issues: Array[String] = []
+	if not UfeMoveData.validate(move):
+		issues.append("基础招式协议无效")
+		return issues
+	if str(move.get("kind", "")) not in ["projectile", "guard"]:
+		issues.append("kind不是远程或远程防护：" + str(move.get("kind", "")))
+	var hit_ticks: Array[int] = []
+	var target_ticks: Array[int] = []
+	var emissions := 0
+	var absorb_available := false
+	for tick in range(move.frames.size()):
+		var frame: Dictionary = move.frames[tick]
+		if not frame.hitboxes.is_empty():hit_ticks.append(tick)
+		if not frame.get("target", {}).is_empty():target_ticks.append(tick)
+		for shot in frame.get("shots", []):
+			if i_ranged_shot_valid(shot, tick, move.frames.size(), effects):emissions += 1
+			elif not bool(shot.get("no_hit", false)):issues.append("shots[%d]不能产生可交互远程" % tick)
+		var counter: Dictionary = frame.get("counter_shot", {})
+		if not counter.is_empty():
+			if absorb_available and i_ranged_shot_valid(counter, tick, move.frames.size(), effects):emissions += 1
+			else:issues.append("counter_shot[%d]没有在前有效吸收窗口或真实回射" % tick)
+		var guard_mode := str(frame.get("projectile_guard", ""))
+		if guard_mode == "absorb" and UfeMoveData.valid_guard_box(frame.get("guard_box", [])):
+			absorb_available = true
+		elif str(move.get("kind", "")) == "guard" and guard_mode in ["block", "reflect"] and UfeMoveData.valid_guard_box(frame.get("guard_box", [])):
+			emissions += 1
+	if not hit_ticks.is_empty():issues.append("近战hitboxes必须为空，现用tick=" + str(hit_ticks))
+	if not target_ticks.is_empty():issues.append("不得保留贴身投技target，现用tick=" + str(target_ticks))
+	if emissions == 0:issues.append("缺少显式可交互shots/counter_shot/wall，kind或纯表现不能代替发射")
+	return issues
+
+func i_ranged_shot_valid(shot: Dictionary, tick: int, frame_count: int, effects: Dictionary) -> bool:
+	if shot.is_empty() or bool(shot.get("no_hit", false)) or not UfeMoveData.valid_projectile(shot, frame_count):return false
+	if not UfeMoveData.explicit_weapon_point(shot.get("spawn", null), true) or not UfeMoveData.valid_guard_box(shot.get("box", null)):return false
+	var pose_clock := str(shot.get("tick_clock", "")) == "pose"
+	if int(shot.get("life", 0)) < (1 if pose_clock else 2):return false
+	if bool(shot.get("beam", false)) and ((not pose_clock and tick >= frame_count - 1) or int(shot.get("length", 260)) <= 0):return false
+	if pose_clock and tick == 0:return false
+	var clip: Dictionary = effects.get(str(shot.get("effect", "")), {})
+	if not FileAccess.file_exists(str(clip.get("texture", ""))):return false
+	var moving := int(shot.get("speed", 8)) != 0 or int(shot.get("vy", 0)) != 0
+	var path: Array = shot.get("integer_path", [])
+	if not path.is_empty():moving = path.any(func(point): return point is Array and point.size() == 2 and (int(point[0]) != 0 or int(point[1]) != 0))
+	var expanding: bool = not shot.get("frame_boxes", []).is_empty() or not shot.get("frame_hitboxes", []).is_empty()
+	return moving or expanding or bool(shot.get("beam", false)) or bool(shot.get("wall", false))
+
+func check_i_ranged_negative_cases(effects: Dictionary) -> void:
+	var source: Dictionary = UfeContentDatabase.read_json("res://content/fighters/zoffy/moves/pulse.json")
+	check(i_ranged_move_issues(source, effects).is_empty(), "I远程门正例：已装显式掌弹")
+	var shot: Dictionary = {}
+	var shot_tick := -1
+	for tick in range(source.frames.size()):
+		if not source.frames[tick].get("shots", []).is_empty():
+			shot = source.frames[tick].shots[0].duplicate(true)
+			shot_tick = tick
+			break
+	check(shot_tick >= 0, "I远程门夹具必须有真实shots")
+	if shot_tick < 0:return
+	for mutation in ["kind_only", "legacy_only", "melee", "throw", "no_hit", "expired", "missing_effect", "counter_without_absorb", "guard_without_box"]:
+		var changed := source.duplicate(true)
+		if mutation in ["kind_only", "legacy_only", "counter_without_absorb", "guard_without_box"]:
+			for frame in changed.frames:frame.erase("shots")
+		if mutation == "legacy_only":changed.projectile = shot.duplicate(true)
+		elif mutation == "melee":changed.frames[shot_tick].hitboxes = [[20, 60, 20, 20]]
+		elif mutation == "throw":changed.kind = "throw"
+		elif mutation == "no_hit":changed.frames[shot_tick].shots[0].no_hit = true
+		elif mutation == "expired":changed.frames[shot_tick].shots[0].life = 0
+		elif mutation == "missing_effect":changed.frames[shot_tick].shots[0].effect = "__missing_i_ranged_effect__"
+		elif mutation == "counter_without_absorb":changed.frames[shot_tick].counter_shot = shot.duplicate(true)
+		elif mutation == "guard_without_box":changed.kind = "guard"
+		check(not i_ranged_move_issues(changed, effects).is_empty(), "I远程门必须拒绝反例：" + mutation)
+
+func i_ranged_ground_input(table: Array, move_id: String, facing: int) -> UfeInputFrame:
+	for entry in table:
+		if str(entry.move) != move_id or (int(entry.buttons) & UfeInputFrame.RANGED) == 0 or "idle" not in entry.states:continue
+		var direction := int(entry.directions[0])
+		if direction == 0:direction = 5
+		return UfeInputFrame.make(((direction - 1) % 3 - 1) * facing, floori(float(direction - 1) / 3.0) - 1, int(entry.buttons))
+	return null
+
+func check_i_ranged_defense(fighter_id: String, move_id: String, table: Array) -> void:
+	for facing in [1, -1]:
+		var command := i_ranged_ground_input(table, move_id, facing)
+		var label := "%s/%s/%d/远程防护" % [fighter_id, move_id, facing]
+		check(command != null, label + " 必须有可达的真实地面I输入")
+		if command == null:continue
+		for incoming in [false, true]:
+			var sim := UfeContentDatabase.match_for(fighter_id, "ultraman", true)
+			var actor := sim.fighters[0]
+			var opponent := sim.fighters[1]
+			actor.x = 640 - facing * 140
+			opponent.x = actor.x + facing * 280
+			actor.facing = facing
+			opponent.facing = -facing
+			actor.stats.energy = 3000
+			var move: Dictionary = actor.definition.moves[move_id]
+			var has_counter: bool = move.frames.any(func(frame): return not frame.get("counter_shot", {}).is_empty())
+			var has_wall: bool = move.frames.any(func(frame): return frame.get("shots", []).any(func(shot): return bool(shot.get("wall", false))))
+			var has_reflect: bool = move.frames.any(func(frame): return str(frame.get("projectile_guard", "")) == "reflect")
+			var defense_mode := "counter" if has_counter else ("wall" if has_wall else ("reflect" if has_reflect else "block"))
+			var started := false
+			var injected := false
+			var intercepted := 0
+			var absorbed := 0
+			var returned := 0
+			var blocked := 0
+			var reflected := 0
+			var remote_hits := 0
+			for tick in range(240):
+				if incoming and not injected and actor.move_id == move_id:
+					var point: Variant = null
+					if defense_mode == "counter" and str(actor.frame().get("projectile_guard", "")) == "absorb":
+						point = UfeHitResolver.world_box(actor, actor.frame().guard_box).get_center()
+					elif defense_mode in ["reflect", "block"] and str(actor.frame().get("projectile_guard", "")) == defense_mode:
+						point = UfeHitResolver.world_box(actor, actor.frame().guard_box).get_center()
+					elif defense_mode == "wall":
+						for projectile in sim.projectiles:
+							if int(projectile.owner) != 0 or str(projectile.move) != move_id or not bool(projectile.get("wall", false)):continue
+							var boxes := UfeProjectileResolver.world_hitboxes(projectile)
+							if not boxes.is_empty():
+								var wall_box: Rect2i = boxes[0]
+								point = Vector2i(wall_box.end.x - 2 if facing > 0 else wall_box.position.x + 1, wall_box.get_center().y)
+					if point != null:
+						UfeProjectileResolver.spawn(sim, 1, {"effect": "pulse", "spawn": [(int(point.x) - opponent.x) * opponent.facing, int(point.y)], "speed": 0, "life": 12, "box": [-1, -1, 2, 2]}, "pulse")
+						injected = true
+				sim.step([command if tick == 0 else UfeInputFrame.make(), UfeInputFrame.make()])
+				started = started or actor.move_id == move_id
+				for event in sim.events:
+					if int(event.get("player", -1)) != 0 or str(event.get("move", "")) != move_id:continue
+					if event.kind == "wall_intercept":intercepted += 1
+					if event.kind == "projectile_absorb":absorbed += 1
+					if event.kind == "absorb_counter":returned += 1
+					if event.kind == "projectile_block":blocked += 1
+					if event.kind == "projectile_reflect":reflected += 1
+					if event.kind in ["hit", "block"]:
+						check(bool(event.get("projectile", false)), label + " 防护不能偷偷结算近战")
+						if event.kind == "hit" and bool(event.get("projectile", false)):remote_hits += 1
+			check(started and actor.stats.hp == actor.definition.max_health, label + " 真实输入进入防护且未被来弹打中")
+			if not incoming:
+				check(returned == 0 and remote_hits == 0 and opponent.stats.hp == opponent.definition.max_health, label + " 无来弹不得凭空反击")
+			elif defense_mode == "counter":
+				check(injected and absorbed == 1 and returned == 1 and remote_hits == 1 and opponent.stats.hp < opponent.definition.max_health, label + " 吸收一次后回射并命中280px对手")
+			elif defense_mode == "reflect":
+				check(injected and reflected == 1 and remote_hits == 0 and opponent.stats.hp == opponent.definition.max_health, label + " 实际光壁反射一次来弹且不近战伤人")
+			elif defense_mode == "block":
+				check(injected and blocked == 1 and remote_hits == 0 and opponent.stats.hp == opponent.definition.max_health, label + " 实际光壁阻挡一次来弹且不伤人")
+			else:
+				check(injected and intercepted == 1 and remote_hits == 0 and opponent.stats.hp == opponent.definition.max_health, label + " 实际光壁仅拦截一次来弹且不伤人")
+
+func check_zoffy_i_ranged_hit() -> void:
+	var results: Dictionary = {}
+	var effects: Dictionary = UfeContentDatabase.read_json("res://content/presentation/phase3_projectiles.json")
+	for facing in [1, -1]:
+		var sim := UfeContentDatabase.match_for("zoffy", "ultraman", true)
+		var actor := sim.fighters[0]
+		var victim := sim.fighters[1]
+		actor.x = 640 - facing * 140
+		victim.x = actor.x + facing * 280
+		actor.facing = facing
+		victim.facing = -facing
+		actor.stats.energy = 3000
+		var starts := 0
+		var emitted := false
+		var separated := false
+		var hits := 0
+		var label := "zoffy/motion_236/%d/280px" % facing
+		check(i_ranged_move_issues(actor.definition.moves.motion_236, effects).is_empty(), label + " 必须保持无近战框的显式远程协议")
+		for tick in range(180):
+			var input := UfeInputFrame.make(facing, 1, UfeInputFrame.RANGED) if tick == 0 else UfeInputFrame.make()
+			var previous_move := actor.move_id
+			sim.step([input, UfeInputFrame.make()])
+			if actor.move_id == "motion_236" and previous_move != actor.move_id:starts += 1
+			for projectile in sim.projectiles:
+				if int(projectile.owner) != 0 or str(projectile.move) != "motion_236":continue
+				emitted = true
+				check(int(projectile.facing) == facing, label + " 实际弹体朝向与输入一致")
+				for box in UfeProjectileResolver.world_hitboxes(projectile):
+					var far_x: int = box.end.x - actor.x if facing > 0 else actor.x - box.position.x
+					separated = separated or far_x >= 160
+			for event in sim.events:
+				if int(event.get("player", -1)) != 0 or str(event.get("move", "")) != "motion_236" or event.kind not in ["hit", "block"]:continue
+				check(bool(event.get("projectile", false)), label + " 禁止实体打击替代远程接触")
+				check(facing * (int(event.get("x", actor.x)) - actor.x) >= 160, label + " 命中点仍在人物前方远处")
+				if event.kind == "hit" and bool(event.get("projectile", false)):hits += 1
+		var damage := victim.definition.max_health - victim.stats.hp
+		check(starts == 1 and emitted and separated and hits == 1 and damage > 0, label + " 真实I+前上只启动一次远程并命中分离对手")
+		results[facing] = {"hits": hits, "damage": damage}
+	check(results[1] == results[-1], "zoffy/motion_236 双朝向远程命中与伤害一致")
 
 func check_air_runtime(id: String, definition: UfeFighterDefinition, manifest: Dictionary) -> void:
 	var clips: Dictionary = manifest.clips

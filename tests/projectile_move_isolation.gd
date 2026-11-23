@@ -79,7 +79,7 @@ func test_case(shooter: int, mode: String, second_tick: int = 36) -> void:
 		for projectile in sim.projectiles:
 			if int(projectile.owner)==shooter and str(projectile.move)=="pulse" and int(projectile.age)==1:
 				births.append({"tick":tick,"move_tick":actor.move_tick,"projectile":projectile.duplicate(true)})
-		if tick>=second_tick and str(actor.move)=="pulse" and not source.frame().hitboxes.is_empty():
+		if tick>=second_tick and str(actor.move)=="pulse" and (not source.frame().hitboxes.is_empty() or not source.frame().get("shots",[]).is_empty()):
 			second_active_frames.append({"tick":tick,"move_tick":actor.move_tick,"connected":actor.connected,"births":births.size()})
 		for event in sim.events:
 			if event.kind not in ["hit","block"] or int(event.player)!=shooter or str(event.move)!="pulse":continue
