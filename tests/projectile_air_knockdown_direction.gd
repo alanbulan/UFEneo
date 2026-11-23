@@ -86,7 +86,7 @@ func case_run(direction: int, gap: int, rock_fighter: String, attack_tick: int, 
 			check(sim.fighters[1].state=="dodge",label+"/真实N进入闪避")
 		if second.held(UfeInputFrame.RANGED) and second.x!=0:
 			command_evidence.rock={"tick":sim.tick,"before":before.pair[1],"after":after.pair[1]}
-			check(sim.fighters[1].move_id=="motion_214" and int(before.pair[1].stamina)-int(after.pair[1].stamina)==50,label+"/真实↙I投岩扣50体力")
+			check(sim.fighters[1].move_id=="motion_214" and int(before.pair[1].stamina)-int(after.pair[1].stamina)==int(sim.fighters[1].definition.moves.motion_214.stamina_cost),label+"/真实↙I投岩扣体力")
 		rows.append(after)
 		for event in sim.events:
 			if event.kind in ["hit","block","teleport","move_denied"]:
@@ -116,7 +116,7 @@ func case_run(direction: int, gap: int, rock_fighter: String, attack_tick: int, 
 		if shots.is_empty():continue
 		var shot_direction:=int(shots[0].facing)
 		check(shot_direction==direction,label+"/岩块保持发射方向")
-		check(str(contact.after.pair[0].state)=="launch" and int(contact.after.pair[0].vy)<=-6 and int(contact.before.pair[0].hp)-int(contact.after.pair[0].hp)==100,label+"/正式100伤空中击倒分支")
+		check(str(contact.after.pair[0].state)=="launch" and int(contact.after.pair[0].vy)<=-6 and int(contact.before.pair[0].hp)-int(contact.after.pair[0].hp)==int(sim.fighters[1].definition.moves.motion_214.damage),label+"/正式空中击倒分支")
 		check(int(contact.after.pair[0].facing)==-direction,label+"/受方朝向真实来弹侧")
 		if jump_tick==107:
 			var hit_events: Array=contact.after.events.filter(func(e):return e.kind=="hit")

@@ -9,7 +9,7 @@ var rules: UfeRuleSet
 var fighters: Array[UfeFighter] = []
 var states: Dictionary
 var tick: int = 0
-var remaining: int = 5400
+var remaining: int = 10800
 var hitstop: int = 0
 var finished: bool = false
 var winner: int = -1
@@ -174,6 +174,10 @@ func _advance(index: int, input: UfeInputFrame, command: Dictionary) -> void:
 	var other := fighters[1 - index]
 	var stamina_regen: int = -1
 	var previous_state := f.state
+	if f.state in ["hit", "launch", "bounce", "stun"]:
+		f.combat.hit_lock_ticks += 1
+	else:
+		f.combat.hit_lock_ticks = 0
 	var land_allowed := f.motion.land_window > 0
 	command.jump = bool(command.jump) or f.motion.jump_buffer > 0
 	f.motion.jump_buffer = maxi(0, f.motion.jump_buffer - 1)
@@ -353,8 +357,9 @@ func _start(f: UfeFighter, id: String) -> void:
 	f.stats.energy -= cost
 	UfeStaminaRules.spend(f, stamina_cost)
 	var from_state := f.state
-	# 主动攻击结束侧闪来源的无敌；招式自己逐帧声明的特殊无敌照常读取。
-	if f.state == "dodge": f.combat.invulnerable = 0
+	# 主动出招结束防御性无敌（侧闪、起身喘气或脱身保护），避免无敌白打；招式逐帧声明的无敌照常读取。
+	if id != "burst" and f.state in ["dodge", "wake", "idle", "walk", "crouch", "turn", "crouch_turn", "air", "land"]:
+		f.combat.invulnerable = 0
 	f.clear_move()
 	f.combat.power = power
 	f.combat.absorbed = 0

@@ -167,17 +167,25 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			var hold: int = charger.motion.crush_hold
 			var trigger := false
 			if hold >= 32:
-				trigger = (hold == 32) or (charger.state_tick % 4 == 0)
+				trigger = (hold == 32) or (charger.state_tick % 6 == 0)
 			elif hold >= 20:
-				trigger = (hold == 20) or (charger.state_tick % 6 == 0)
+				trigger = (hold == 20) or (charger.state_tick % 8 == 0)
 			else:
-				trigger = (hold == 4) or (charger.state_tick % 8 == 0)
+				trigger = (hold == 4) or (charger.state_tick % 10 == 0)
 			if not trigger:
 				continue
+			for existing_variant: Variant in particles:
+				var existing: Dictionary = existing_variant as Dictionary
+				if int(existing.get("track_crush_player", -1)) == i:
+					existing["age"] = UfeEffectTimeline.length(existing["clip"] as Dictionary)
+					if existing.has("node") and existing["node"] is Sprite2D:
+						(existing["node"] as Sprite2D).visible = false
 			var fx_id := _crush_charge_effect(sim, i)
 			var point := _crush_charge_power_point(charger, i, animation_manifests)
 			var tint: Array = [1.0, 0.82, 0.35, 1.0] if fx_id == "crush_charge_pulse" else ([1.0, 0.96, 0.88, 1.0] if hold >= 32 else [1.0, 1.0, 1.0, 1.0])
 			spawn(fx_id, charger.x + charger.facing * point.x, charger.height + point.y, tint, charger.facing)
+			if not particles.is_empty():
+				particles.back()["track_crush_player"] = i
 		for i in range(2):
 			var f:=sim.fighters[i]
 			if previous.size()==2:
@@ -192,6 +200,16 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 		projectile_observations=sim.projectiles.duplicate()
 	for p in particles:
 		var clip: Dictionary=p.clip
+		var track_owner: int = int(p.get("track_crush_player", -1))
+		if track_owner >= 0 and track_owner < sim.fighters.size():
+			var tracked_fighter: UfeFighter = sim.fighters[track_owner]
+			if tracked_fighter.state != "crush_charge":
+				p.age = UfeEffectTimeline.length(clip)
+			else:
+				var tracked_pt := _crush_charge_power_point(tracked_fighter, track_owner, animation_manifests)
+				p.x = tracked_fighter.x + tracked_fighter.facing * tracked_pt.x
+				p.height = tracked_fighter.height + tracked_pt.y
+				p.node.flip_h = tracked_fighter.facing < 0
 		if int(p.age)>=UfeEffectTimeline.length(clip):
 			p.node.queue_free()
 			continue

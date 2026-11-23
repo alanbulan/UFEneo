@@ -3,14 +3,14 @@ extends RefCounted
 ## 体力是发力与防守的预算：普通拳脚、投技和受身不收费，远程、必杀、
 ## 闪避和格挡收费；体力不足时这些招式不启动，但角色不会失去基本行动。
 const MAXIMUM := 1000
-const RECOVERY_DELAY := 30
-const WALK_REGEN := 8
-const REST_REGEN := 8
-const CHARGE_REGEN := 4
-const DODGE_COST := 120
+const RECOVERY_DELAY := 50
+const WALK_REGEN := 4
+const REST_REGEN := 5
+const CHARGE_REGEN := 2
+const DODGE_COST := 180
 const TIRED_DODGE_INVULNERABLE := 4
 const GUARD_BREAK_RECOVERY := 350
-const RULE_REVISION := 3
+const RULE_REVISION := 4
 
 static func simulation_data() -> Array:
 	return [MAXIMUM,RECOVERY_DELAY,WALK_REGEN,REST_REGEN,CHARGE_REGEN,DODGE_COST,TIRED_DODGE_INVULNERABLE,GUARD_BREAK_RECOVERY,RULE_REVISION]

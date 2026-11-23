@@ -78,7 +78,7 @@ func test_natural_air_start() -> void:
 			trace.append(row(sim))
 			if tick == 2:
 				check(f.height > 0 and f.state == "air_attack" and f.move_id == "air_pulse", "natural_Space_then_I_starts_air_%s" % facing)
-				check(int(f.stats.energy) == 777 and int(f.stats.stamina) == 965, "natural_I_pays_35_stamina_no_energy_%s" % facing)
+				check(int(f.stats.energy) == 777 and int(f.stats.stamina) == 1000 - int(f.definition.moves.air_pulse.stamina_cost), "natural_I_pays_stamina_no_energy_%s" % facing)
 			for projectile in sim.projectiles:
 				if str(projectile.get("move", "")) == "air_pulse": seen_projectile = true
 			for event in sim.events:

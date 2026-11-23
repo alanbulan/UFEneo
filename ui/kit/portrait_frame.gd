@@ -4,7 +4,7 @@ var picture := TextureRect.new()
 var fighter_id: String=""
 func _init() -> void:
 	theme = PixelPanel.NEO_THEME
-	custom_minimum_size = Vector2(44,44)
+	custom_minimum_size = Vector2(48,48)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _ready() -> void:
 	var inset := MarginContainer.new()

@@ -515,7 +515,7 @@ func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) ->
 		check(clip.get("ticks", []).size() == sprite_count, "zoffy/%s 图片与时长一一对应" % key)
 		for duration in clip.get("ticks", []):
 			check(int(duration) > 0, "zoffy/%s 每张攻击图均可达" % key)
-		check([int(move.startup), int(move.active), int(move.recovery), int(move.damage)] == baseline.slice(1), "zoffy/%s 帧数据与伤害" % key)
+		check([int(move.startup), int(move.active), int(move.recovery), int(move.damage)] == [int(baseline[1]), int(baseline[2]), int(baseline[3]), UfeFeelRules.scaled_damage(int(baseline[4]))], "zoffy/%s 帧数据与伤害" % key)
 		check(move.frames.size() == int(baseline[1]) + int(baseline[2]) + int(baseline[3]), "zoffy/%s 总时长" % key)
 		if key in ["light5", "heavy3", "sweep"]:
 			check(bool(move.get("knockdown", false)), "zoffy/%s 为倒地收尾技" % key)

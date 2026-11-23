@@ -20,6 +20,7 @@ var power: int = 1
 var absorbed: int = 0
 var stamina_delay: int = 0
 var round_score: int = 0
+var hit_lock_ticks: int = 0
 var hit_groups: Dictionary = {}
 
 
@@ -63,6 +64,7 @@ func duplicate_state() -> UfeFighterCombat:
 	copy.absorbed = absorbed
 	copy.stamina_delay = stamina_delay
 	copy.round_score = round_score
+	copy.hit_lock_ticks = hit_lock_ticks
 	copy.hit_groups = hit_groups.duplicate(true)
 	return copy
 
@@ -87,6 +89,7 @@ static func from_dict(d: Dictionary) -> UfeFighterCombat:
 	result.absorbed = int(d.get("absorbed", 0))
 	result.stamina_delay = int(d.get("stamina_delay", 0))
 	result.round_score = int(d.get("round_score", 0))
+	result.hit_lock_ticks = int(d.get("hit_lock_ticks", 0))
 	var groups_raw: Variant = d.get("hit_groups", {})
 	result.hit_groups = (groups_raw as Dictionary).duplicate(true) if groups_raw is Dictionary else {}
 	return result
@@ -113,6 +116,8 @@ func to_dict() -> Dictionary:
 		"stamina_delay": stamina_delay,
 		"round_score": round_score,
 	}
+	if hit_lock_ticks > 0:
+		result["hit_lock_ticks"] = hit_lock_ticks
 	if not hit_groups.is_empty():
 		result["hit_groups"] = hit_groups.duplicate(true)
 	return result

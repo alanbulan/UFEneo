@@ -2,7 +2,15 @@ class_name UfeFeelRules
 extends RefCounted
 ## 全角色共用的手感分档。招式 JSON 仍是逐帧真源；这里只改模板复制出来的
 ## 硬直/推退/停顿，并给出普通技接必杀的取消路线。不按角色名分支。
-const REVISION := 3
+const REVISION := 4
+const GLOBAL_DAMAGE_PERCENT := 55
+const WAKE_INVULNERABLE_TICKS := 28
+const AIR_TECH_INVULNERABLE_TICKS := 18
+const COMBO_ESCAPE_HITS := 8
+const HIT_LOCK_ESCAPE_TICKS := 140
+const ESCAPE_BLOWBACK_VX := 5
+const ESCAPE_BLOWBACK_VY := 13
+const ESCAPE_BLOWBACK_INVULNERABLE_TICKS := 36
 ## 站立 O（crush）点按不足 4 tick：按下的同一 tick 出原招，不延迟。
 ## 连续按住满 4 tick 才离开已走出的起手，进入蓄力。
 const CRUSH_TAP_TICKS := 4
@@ -13,6 +21,24 @@ const CRUSH_BREAK_TICKS := 50
 const SCALE_START := 3
 const SCALE_NUMERATOR := 90
 const SCALE_FLOOR := 30
+
+static func simulation_data() -> Array:
+	return [REVISION, GLOBAL_DAMAGE_PERCENT, WAKE_INVULNERABLE_TICKS, AIR_TECH_INVULNERABLE_TICKS, COMBO_ESCAPE_HITS, HIT_LOCK_ESCAPE_TICKS, ESCAPE_BLOWBACK_VX, ESCAPE_BLOWBACK_VY, ESCAPE_BLOWBACK_INVULNERABLE_TICKS]
+
+static func scaled_damage(raw: int) -> int:
+	if raw <= 0:
+		return 0
+	@warning_ignore("integer_division") # 全局伤害统一按百分比整数下取整，最低保留 1 点。
+	return maxi(1, raw * GLOBAL_DAMAGE_PERCENT / 100)
+
+static func scaled_stamina_cost(move_id: String, raw: int) -> int:
+	if raw <= 0 or move_id in ["burst", "taunt"]:
+		return raw
+	if move_id in ["special", "special2", "special3", "super_special3", "air_special"]:
+		return clampi(raw * 5, 160, 320)
+	if move_id.begins_with("motion_") or move_id in ["pulse", "low_pulse", "air_pulse", "ranged_forward"]:
+		return clampi(raw * 5, 140, 240)
+	return clampi(raw * 3, 75, 140)
 
 # 初速按本游戏尺度取：走路 2px/tick、轻击打距约 70px。
 # 报告里的 6/10 滑完是 21/55px，会把轻击连段和防反带出判定，所以改成 4/5/6。
@@ -104,6 +130,45 @@ static func apply_move(move: Dictionary) -> void:
 		return
 	move["_feel_applied"] = true
 	var id := str(move.get("id", ""))
+	if int(move.get("damage", 0)) > 0:
+		move["damage"] = scaled_damage(int(move["damage"]))
+	if int(move.get("chip_damage", 0)) > 0:
+		move["chip_damage"] = scaled_damage(int(move["chip_damage"]))
+	var hit_groups_raw: Variant = move.get("hit_groups", null)
+	if hit_groups_raw is Dictionary and not (hit_groups_raw as Dictionary).is_empty():
+		var hit_groups: Dictionary = (hit_groups_raw as Dictionary).duplicate(true)
+		for group_key: Variant in hit_groups:
+			var group_entry: Variant = hit_groups[group_key]
+			if group_entry is Dictionary:
+				var gdict: Dictionary = group_entry as Dictionary
+				if int(gdict.get("damage", 0)) > 0:
+					gdict["damage"] = scaled_damage(int(gdict["damage"]))
+				if int(gdict.get("chip_damage", 0)) > 0:
+					gdict["chip_damage"] = scaled_damage(int(gdict["chip_damage"]))
+		move["hit_groups"] = hit_groups
+	var frames_raw: Variant = move.get("frames", null)
+	if frames_raw is Array:
+		var frames: Array = frames_raw as Array
+		for f_var: Variant in frames:
+			if not (f_var is Dictionary):
+				continue
+			var fdict: Dictionary = f_var as Dictionary
+			var shots_raw: Variant = fdict.get("shots", null)
+			if not (shots_raw is Array):
+				continue
+			for s_var: Variant in (shots_raw as Array):
+				if not (s_var is Dictionary):
+					continue
+				var sdict: Dictionary = s_var as Dictionary
+				var ov_raw: Variant = sdict.get("hit_overrides", null)
+				if ov_raw is Dictionary:
+					var ov: Dictionary = ov_raw as Dictionary
+					if int(ov.get("damage", 0)) > 0:
+						ov["damage"] = scaled_damage(int(ov["damage"]))
+					if int(ov.get("chip_damage", 0)) > 0:
+						ov["chip_damage"] = scaled_damage(int(ov["chip_damage"]))
+	if move.has("stamina_cost") and int(move["stamina_cost"]) > 0:
+		move["stamina_cost"] = scaled_stamina_cost(id, int(move["stamina_cost"]))
 	var row := tier(id)
 	if not row.is_empty():
 		var feedback: Dictionary = move.get("feedback", {}).duplicate(true)

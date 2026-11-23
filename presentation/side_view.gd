@@ -155,6 +155,10 @@ func update_view() -> void:
 			if not intro_frames.is_empty():
 				var intro_frame: Dictionary=intro_frames[clampi(intro_tick,0,intro_frames.size()-1)]
 				if intro_frame.has("opacity"):sprite.self_modulate.a=float(intro_frame["opacity"])
+		if int(f.combat.invulnerable) > 0 and f.state not in ["transform", "form_entry", "captured", "burst"]:
+			@warning_ignore("integer_division") # 3 tick 节奏半透明闪烁指示保护无敌。
+			if (simulation.tick / 3) % 2 == 0:
+				sprite.self_modulate.a = minf(sprite.self_modulate.a, 0.55)
 		# 抱持者整张图在前，两个操作方向使用同一规则，不拆肢体做遮挡。
 		sprite.z_index = 3 if (other.state=="thrown" and int(other.combat.thrower)==i) or (other.state=="captured" and int(other.motion.capture_victim.get("owner",-1))==i) else 2
 		var fighter_mat := sprite.material as ShaderMaterial

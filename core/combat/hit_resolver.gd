@@ -106,6 +106,18 @@ static func apply(a: UfeFighter, b: UfeFighter, move: Dictionary, defending: boo
 	b.stats.energy = mini(3000, b.stats.energy + 40)
 	a.combat.combo += 1
 	a.combat.combo_ticks = 90
+	var move_id := str(move.get("id", ""))
+	var is_super := move_id in ["special", "special2", "special3", "super_special3", "air_special"]
+	var is_multi_group := move.has("hit_groups")
+	var is_guard_break := int(move.get("enhanced_guard_break", 0)) > 0 and defending and not airborne
+	if b.stats.hp > 0 and not is_super and not is_multi_group and not is_guard_break and (a.combat.combo >= UfeFeelRules.COMBO_ESCAPE_HITS or b.combat.hit_lock_ticks >= UfeFeelRules.HIT_LOCK_ESCAPE_TICKS):
+		b.motion.push_vx = 0
+		b.vx = impact_facing * UfeFeelRules.ESCAPE_BLOWBACK_VX
+		b.vy = UfeFeelRules.ESCAPE_BLOWBACK_VY
+		b.combat.invulnerable = maxi(b.combat.invulnerable, UfeFeelRules.ESCAPE_BLOWBACK_INVULNERABLE_TICKS)
+		b.combat.hit_lock_ticks = 0
+		b.enter("launch")
+		return "hit"
 	var hit_speed := int(move.get("pushback", 0))
 	if hit_speed > 0:
 		b.motion.push_vx = slide(b, a, impact_facing * hit_speed)

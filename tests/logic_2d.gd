@@ -162,6 +162,50 @@ func run() -> void:
 	sim.step([UfeInputFrame.make(0,0,32),neutral()])
 	check(sim.fighters[0].move_id=="special3" and sim.fighters[0].stats.energy==0 and sim.fighters[0].combat.power==1,"三级必杀使用独立数据并消耗三格")
 	sim = UfeContentDatabase.match_for()
+	check(sim.remaining == 10800,"默认对局时长为 3 分钟 (10800 tick)")
+	check(int(sim.fighters[0].definition.moves.light1.damage) == UfeFeelRules.scaled_damage(65),"普通技伤害按 55% 下调")
+	check(int(sim.fighters[0].definition.moves.special3.damage) == UfeFeelRules.scaled_damage(480),"三格必杀伤害按 55% 下调")
+	# 倒地起身获无敌保护；期间不可被命中，且主动出手立即清零无敌。
+	sim = UfeContentDatabase.match_for()
+	sim.fighters[0].x = 540
+	sim.fighters[1].x = 600
+	sim.fighters[1].enter("down", 2)
+	advance(sim, 2)
+	check(sim.fighters[1].state == "wake" and int(sim.fighters[1].combat.invulnerable) == UfeFeelRules.WAKE_INVULNERABLE_TICKS,"倒地起身进入无敌窗口")
+	sim.step([UfeInputFrame.make(0,0,UfeInputFrame.LIGHT),neutral()])
+	advance(sim, 8)
+	check(sim.fighters[1].stats.hp == 1000,"起身喘气无敌期内不可被命中")
+	sim = UfeContentDatabase.match_for()
+	sim.fighters[1].enter("down", 1)
+	advance(sim, 1)
+	sim.step([neutral(),UfeInputFrame.make(0,0,UfeInputFrame.LIGHT)])
+	check(sim.fighters[1].move_id == "wake_low" and int(sim.fighters[1].combat.invulnerable) == 0,"起身主动出招取消防御无敌")
+	# 空中受身无敌延展至 18 tick。
+	sim = UfeContentDatabase.match_for()
+	sim.fighters[1].height = 80
+	sim.fighters[1].vy = -2
+	sim.fighters[1].enter("launch")
+	sim.fighters[1].state_tick = 12
+	sim.step([neutral(),UfeInputFrame.make(0,0,UfeInputFrame.GUARD)])
+	check(sim.fighters[1].state == "air_tech" and int(sim.fighters[1].combat.invulnerable) == UfeFeelRules.AIR_TECH_INVULNERABLE_TICKS,"空中受身授予 18 tick 无敌")
+	# 防黏死脱身吹飞（连段 8 击与受击锁定 140 tick 均触发）。
+	sim = UfeContentDatabase.match_for()
+	var combo_att := sim.fighters[0]
+	var combo_def := sim.fighters[1]
+	combo_att.x = 540
+	combo_def.x = 600
+	var light_move: Dictionary = combo_att.definition.moves.light1
+	for hit_index in range(UfeFeelRules.COMBO_ESCAPE_HITS):
+		UfeHitResolver.apply(combo_att, combo_def, light_move, false, sim.rules)
+		if hit_index < UfeFeelRules.COMBO_ESCAPE_HITS - 1:
+			combo_def.combat.invulnerable = 0
+	check(combo_def.state == "launch" and combo_def.vx == combo_att.facing * UfeFeelRules.ESCAPE_BLOWBACK_VX and combo_def.vy == UfeFeelRules.ESCAPE_BLOWBACK_VY,"连段满 8 击触发保护吹飞")
+	check(int(combo_def.combat.invulnerable) == UfeFeelRules.ESCAPE_BLOWBACK_INVULNERABLE_TICKS and int(combo_def.combat.hit_lock_ticks) == 0 and int(combo_att.motion.chase_window) == 0,"保护吹飞附带 36 tick 无敌且不可追击")
+	sim = UfeContentDatabase.match_for()
+	sim.fighters[1].combat.hit_lock_ticks = UfeFeelRules.HIT_LOCK_ESCAPE_TICKS
+	UfeHitResolver.apply(sim.fighters[0], sim.fighters[1], sim.fighters[0].definition.moves.light1, false, sim.rules)
+	check(sim.fighters[1].state == "launch" and int(sim.fighters[1].combat.invulnerable) == UfeFeelRules.ESCAPE_BLOWBACK_INVULNERABLE_TICKS and int(sim.fighters[1].combat.hit_lock_ticks) == 0,"受击锁定满 140 tick 触发保护吹飞")
+	sim = UfeContentDatabase.match_for()
 	sim.remaining = 1
 	sim.step([neutral(),neutral()])
 	check(sim.finished and sim.winner==-1,"时间到平局流程")

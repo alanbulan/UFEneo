@@ -26,11 +26,13 @@ func run() -> void:
 	# 体力正好够时启动并扣费；差一点时明确拒绝且不启动。
 	var sim := UfeContentDatabase.match_for("ultraman","zetton")
 	var p1 := sim.fighters[0]
-	p1.stats.stamina = 29
+	var pulse_cost := int(p1.definition.moves.pulse.stamina_cost)
+	check(pulse_cost >= 140,"远程缩放后体力消耗显著提高")
+	p1.stats.stamina = pulse_cost - 1
 	sim.step([UfeInputFrame.make(0,0,UfeInputFrame.RANGED),UfeInputFrame.make()])
 	check(p1.move_id.is_empty() and denied(sim,"stamina")==1,"体力不足远程不启动")
 	sim.step([UfeInputFrame.make(),UfeInputFrame.make()])
-	p1.stats.stamina = 30
+	p1.stats.stamina = pulse_cost
 	sim.step([UfeInputFrame.make(0,0,UfeInputFrame.RANGED),UfeInputFrame.make()])
 	check(p1.move_id=="pulse" and int(p1.stats.stamina)==0,"体力恰好够时正常启动并扣费")
 	# 0 体力仍可出普通拳脚，不会失去基本行动。

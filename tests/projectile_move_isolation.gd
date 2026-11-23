@@ -50,7 +50,7 @@ func test_case(shooter: int, mode: String, second_tick: int = 36) -> void:
 	var move: Dictionary = source.definition.moves.pulse
 	check(sim.fighters[0].x==470 and sim.fighters[1].x==750,label+"/正式默认站位")
 	check(source.stats.energy==0 and source.stats.stamina==1000,label+"/零能量正常开局")
-	check(int(move.energy_cost)==0 and int(move.stamina_cost)==30 and move.frames.size()==35,label+"/正式火球成本与总帧")
+	check(int(move.energy_cost)==0 and int(move.stamina_cost)==UfeFeelRules.scaled_stamina_cost("pulse", 30) and move.frames.size()==35,label+"/正式火球成本与总帧")
 	check(str(move.kind)=="projectile" and int(move.startup)==12,label+"/正式自动发射起手")
 	var record := UfeReplayRecorder.new()
 	var rows: Array = []
@@ -103,7 +103,7 @@ func test_case(shooter: int, mode: String, second_tick: int = 36) -> void:
 		check(contacts.size()==2,label+"/两颗火球均到达并真实接触")
 		for contact in contacts:
 			check(str(contact.event.kind)==("block" if mode=="guard" else "hit"),label+"/站立或持U结果")
-		check(int(sim.fighters[1-shooter].stats.hp)==(1000 if mode=="guard" else 870),label+"/维持正式65伤害或格挡无伤")
+		check(int(sim.fighters[1-shooter].stats.hp)==(1000 if mode=="guard" else 1000 - 2 * int(move.damage)),label+"/维持正式双发伤害或格挡无伤")
 		if second_tick==36:check(old_contact_during_startup.size()==1,label+"/旧弹确在第二招发射前接触")
 		else:check(old_contact_during_startup.is_empty(),label+"/延后起手排除跨招重叠")
 	var replay_path := out+label+"-replay.json"

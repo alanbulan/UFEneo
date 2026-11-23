@@ -183,7 +183,7 @@ func test_replay_format6() -> void:
 	var hit_count := 0
 	var transform_tick := -1
 	var cosmo_tick := -1
-	for tick in range(1700):
+	for tick in range(2800):
 		var input := neutral(); var other := neutral()
 		var f := sim.fighters[0]
 		if not f.transformed_this_round:

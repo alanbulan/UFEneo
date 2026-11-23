@@ -83,15 +83,16 @@ func test_case(shooter: int, shield: bool, fireball: bool = false) -> void:
 			check(int(before.pair[1-shooter].energy)-int(target.stats.energy)==150,label+"/屏障真实支付150能量")
 		if tick==fire_tick:
 			check(sim.fighters[shooter].move_id=="pulse",label+"/真实I启动短束")
-			check(int(before.pair[shooter].stamina)-int(sim.fighters[shooter].stats.stamina)==30,label+"/短束真实支付30体力")
+			check(int(before.pair[shooter].stamina)-int(sim.fighters[shooter].stats.stamina)==int(sim.fighters[shooter].definition.moves.pulse.stamina_cost),label+"/短束真实支付体力")
 		for event in sim.events:
 			if event.kind=="projectile_reflect":reflections.append({"tick":tick,"before":before,"after":after})
 			if event.kind in ["hit","block"]:contacts.append({"tick":tick,"event":event.duplicate(true),"before":before,"after":after})
 	check(charge_ticks>0 and shield_tick>0 and fire_tick>0,label+"/完整真实Q松Q与发射路径")
+	var expected_hp := 1000 - int(sim.fighters[shooter].definition.moves.pulse.damage)
 	if shield:
 		check(reflections.size()==1,label+"/持续束确实接触正式反射屏障一次")
 		check(contacts.size()==1,label+"/反射之后仍须真实接触原发射者")
-		check(sim.fighters[shooter].stats.hp==935 and sim.fighters[1-shooter].stats.hp==1000,label+"/反射归属应让原发射者承受正式65伤害")
+		check(sim.fighters[shooter].stats.hp==expected_hp and sim.fighters[1-shooter].stats.hp==1000,label+"/反射归属应让原发射者承受正式伤害")
 		if contacts.size()==1:check(int(contacts[0].event.player)==1-shooter and contacts[0].event.projectile,label+"/反射伤害属于屏障方")
 		if not fireball and reflections.size()==1 and contacts.size()==1:
 			var reflected: Dictionary=reflections[0].after.projectiles[0]
@@ -110,7 +111,7 @@ func test_case(shooter: int, shield: bool, fireball: bool = false) -> void:
 			check(cleared,label+"/确实覆盖命中停顿后的撤束时刻")
 	else:
 		check(reflections.is_empty(),label+"/无屏障对照不反射")
-		check(contacts.size()==1 and sim.fighters[1-shooter].stats.hp==935 and sim.fighters[shooter].stats.hp==1000,label+"/正常短束仍真实造成65伤害")
+		check(contacts.size()==1 and sim.fighters[1-shooter].stats.hp==expected_hp and sim.fighters[shooter].stats.hp==1000,label+"/正常短束仍真实造成伤害")
 	var replay_path := out+label+"-replay.json"
 	check(record.save_file(replay_path)==OK,label+"/保存真实原始输入")
 	var loaded := UfeReplayRecorder.load_file(replay_path,sim.content_fingerprint)

@@ -117,7 +117,8 @@ func run_case(target: String,direction: int,kind: String) -> void:
 	for contact in contacts:
 		check(int(contact.event.player)==0 and str(contact.event.kind)==("hit" if kind=="overhead" else "block"),"official_high_low_result",{"case":id,"contact":contact})
 	check(returns.size()==(0 if kind.begins_with("initial_") or kind=="overhead" else expected_contacts),"natural_stun_return_count",{"case":id})
-	check(int(sim.fighters[1].stats.hp)==(900 if kind=="overhead" else 1000),"official_damage_unchanged",{"case":id})
+	var expected_overhead_hp := 1000 - int(sim.fighters[0].definition.moves.spin_heavy.damage)
+	check(int(sim.fighters[1].stats.hp)==(expected_overhead_hp if kind=="overhead" else 1000),"official_damage_unchanged",{"case":id})
 	var expected_final: String="crouch" if kind=="release_guard" else "guard" if kind=="release_down" else "idle" if kind=="release_all" else "crouch_guard"
 	check(sim.fighters[1].state==expected_final,"current_input_controls_recovery",{"case":id})
 	# 新实例仅吃原始输入，不能重新执行基于接触的自适应采样。

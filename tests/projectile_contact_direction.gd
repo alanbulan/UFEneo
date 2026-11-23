@@ -97,7 +97,7 @@ func test_case(facing: int, crossing: bool, guard: bool) -> void:
 			var push_speed := int(sim.fighters[0].definition.moves.pulse.pushback)
 			check(int(after.pair[1].x)-int(before.pair[1].x)==facing*push_speed,label+"/击退沿火球方向滑出初速")
 			check(int(after.pair[1].facing)==-facing,label+"/受击朝向真实来弹侧")
-			check(int(before.pair[1].hp)-int(after.pair[1].hp)==65,label+"/保持正式65伤害")
+			check(int(before.pair[1].hp)-int(after.pair[1].hp)==int(sim.fighters[0].definition.moves.pulse.damage),label+"/保持正式火球伤害")
 		elif expected_block:
 			check(int(before.pair[1].hp)==int(after.pair[1].hp),label+"/正常前防无伤害")
 	var replay_path:=out+label+"-replay.json"

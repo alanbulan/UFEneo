@@ -825,11 +825,11 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_q_charge_start",
             texture="res://assets/effects/zoffy/q_charge_192_start/atlas.png",
-            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=48,
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
-            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
             frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0],
             frame_transforms=[
                 {"scale": 0.86, "fade_keep": 0.45},
@@ -846,11 +846,11 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_q_charge",
             texture="res://assets/effects/zoffy/q_charge_192/atlas.png",
-            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=48,
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
-            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
             frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3],
             frame_transforms=[
                 {"scale": 0.97, "shift_y": 0},
@@ -870,11 +870,11 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_q_charge_stop",
             texture="res://assets/effects/zoffy/q_charge_192_stop/atlas.png",
-            flow_key="q_charge_ring", layout="2x2", cell=(384, 256), anchor=(192, 246),
+            flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=48,
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
-            exclude_clearance_px=14, exclude_policy_offset=(-25, 0),
+            exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
             frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0],
             frame_transforms=[
                 {"scale": 1.00, "fade_keep": 0.95},
@@ -891,10 +891,10 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_crush_charge",
             texture="res://assets/fx/phase3/zoffy/crush_charge.png",
-            flow_key="crush_charge", layout="1x4", cell=(128, 128), anchor=(64, 64),
-            fit="sequence_center", ticks=2, loop=False, scale_mult=0.74,
+            flow_key="crush_charge_v2", layout="1x4", cell=(48, 48), anchor=(24, 24),
+            fit="sequence_center", ticks=2, loop=False, scale_mult=0.72,
             frame_map=[0, 1, 2, 3],
-            frame_transforms=[{"scale": 0.92}, {"scale": 0.86}, {"scale": 0.78}, {"scale": 0.84}],
+            frame_transforms=[{"scale": 0.72}, {"scale": 0.92}, {"scale": 1.00}, {"scale": 0.80, "fade_keep": 0.65}],
         ),
         # --- Full-Frame Beams ---
         EffectSpec(
@@ -1057,17 +1057,16 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_barrier",
             texture="res://assets/fx/phase3/zoffy/barrier.png",
-            flow_key="barrier", layout="1x4", cell=(90, 128), anchor=(8, 64),
-            fit="barrier", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 2, 1, 0, 3],
-            frame_transforms=[{"flip_h": True}] * 8,
+            flow_key="barrier_v2", layout="1x4", cell=(84, 128), anchor=(6, 64),
+            fit="barrier", ticks=2, loop=True, scale_mult=0.96, frame_map=[0, 1, 2, 3, 2, 1, 0, 3],
         ),
         EffectSpec(
             id="zoffy_fx_barrier_start",
             texture="res://assets/fx/phase3/zoffy/barrier_start.png",
-            flow_key="guard_deflect", layout="1x4", cell=(88, 96), anchor=(44, 48),
-            fit="sequence_center", ticks=1, loop=False,
-            frame_map=[0, 1, 2, 2, 3, 3],
-            frame_transforms=[{"scale": 0.65}, {"scale": 0.85}, {}, {"scale": 1.04}, {"fade_keep": 0.72}, {"fade_keep": 0.42}],
+            flow_key="barrier_v2", layout="1x4", cell=(72, 112), anchor=(8, 56),
+            fit="barrier", ticks=1, loop=False,
+            frame_map=[0, 0, 1, 1, 2, 3],
+            frame_transforms=[{"scale": 0.55}, {"scale": 0.72}, {"scale": 0.88}, {"scale": 1.00}, {"fade_keep": 0.80}, {"fade_keep": 0.55}],
         ),
         EffectSpec(
             id="zoffy_fx_absorb_vortex",

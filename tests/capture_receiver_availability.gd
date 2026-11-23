@@ -77,13 +77,15 @@ func play(config: Dictionary, saved: Array = []) -> Dictionary:
 		rows.append({"inputs":pair.map(func(p):return p.pack()),"state":snapshot(sim)})
 	var supported := str(config.target) in SUPPORTED
 	var label := str(config)
+	var expected_stamina := int(own.definition.moves.motion_41236.stamina_cost)
+	var expected_hp := 1000 - int(own.definition.moves.motion_41236.damage)
 	check(starts == (0 if expect_fixed and not supported else 1),label+"启动次数")
 	check(paid == (0 if expect_fixed and not supported else 500),label+"真实费用")
-	check(stamina_paid == (0 if expect_fixed and not supported else 40),label+"真实体力费用")
+	check(stamina_paid == (0 if expect_fixed and not supported else expected_stamina),label+"真实体力费用")
 	check(denied == (1 if expect_fixed and not supported else 0),label+"不支持受方一次前置拒绝")
 	check(impacts == (1 if supported else 0),label+"真实捕获结算")
 	if supported:
-		check(failures.is_empty() and int(sim.fighters[1-owner].stats.hp) == 885,label+"原支持对手保持115伤")
+		check(failures.is_empty() and int(sim.fighters[1-owner].stats.hp) == expected_hp,label+"原支持对手保持正式捕获伤害")
 	elif expect_fixed:
 		check(failures.is_empty() and int(own.stats.energy) == 500,label+"缺相不再先施放后超时")
 	else:
