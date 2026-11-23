@@ -58863,84 +58863,84 @@
   },
   "zoffy_fx_m87_charge_start": {
     "id": "zoffy_fx_m87_charge_start",
-    "texture": "res://assets/effects/zoffy/m87_charge_start/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/m87_charge_start.png",
     "rects": [
       [
         0,
         0,
-        112,
-        112
+        144,
+        144
       ],
       [
-        112,
+        144,
         0,
-        112,
-        112
+        144,
+        144
       ],
       [
-        224,
+        288,
         0,
-        112,
-        112
+        144,
+        144
       ],
       [
-        336,
+        432,
         0,
-        112,
-        112
-      ],
-      [
-        0,
-        112,
-        112,
-        112
-      ],
-      [
-        112,
-        112,
-        112,
-        112
-      ],
-      [
-        224,
-        112,
-        112,
-        112
-      ],
-      [
-        336,
-        112,
-        112,
-        112
+        144,
+        144
       ],
       [
         0,
-        224,
-        112,
-        112
+        144,
+        144,
+        144
       ],
       [
-        112,
-        224,
-        112,
-        112
+        144,
+        144,
+        144,
+        144
       ],
       [
-        224,
-        224,
-        112,
-        112
+        288,
+        144,
+        144,
+        144
       ],
       [
-        336,
-        224,
-        112,
-        112
+        432,
+        144,
+        144,
+        144
+      ],
+      [
+        0,
+        288,
+        144,
+        144
+      ],
+      [
+        144,
+        288,
+        144,
+        144
+      ],
+      [
+        288,
+        288,
+        144,
+        144
+      ],
+      [
+        432,
+        288,
+        144,
+        144
       ]
     ],
     "anchor": [
-      56,
-      56
+      72,
+      72
     ],
     "ticks": 2,
     "loop": true,
@@ -58953,140 +58953,212 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "3314f481c3d158c1e17c386f27b7f5f335ec24449e1435919f26dd3fb5e6f34b",
+    "orientation": "authored",
+    "atlas_sha256": "8214a12930638c6a872b2fc38f749916169609527061f8a8717108f41dd86e53",
     "frame_boxes": [
       [
-        -29,
-        -20,
-        78,
-        59
-      ],
-      [
-        -27,
-        -18,
-        72,
-        54
-      ],
-      [
-        -25,
-        -24,
-        65,
-        56
-      ],
-      [
-        -26,
         -48,
-        65,
-        78
-      ],
-      [
-        -18,
-        -45,
-        54,
-        72
-      ],
-      [
-        -24,
-        -40,
-        56,
-        63
-      ],
-      [
         -48,
-        -39,
-        78,
-        60
+        97,
+        96
       ],
       [
-        -45,
-        -36,
-        72,
-        55
-      ],
-      [
-        -40,
-        -32,
-        64,
-        56
-      ],
-      [
-        -39,
-        -29,
-        60,
-        78
+        -42,
+        -42,
+        85,
+        84
       ],
       [
         -36,
-        -27,
-        55,
-        72
+        -48,
+        75,
+        84
       ],
       [
-        -32,
-        -23,
-        56,
-        63
+        -31,
+        -44,
+        66,
+        75
+      ],
+      [
+        -47,
+        -41,
+        78,
+        71
+      ],
+      [
+        -46,
+        -36,
+        76,
+        66
+      ],
+      [
+        -48,
+        -48,
+        96,
+        96
+      ],
+      [
+        -42,
+        -42,
+        84,
+        89
+      ],
+      [
+        -36,
+        -36,
+        78,
+        78
+      ],
+      [
+        -31,
+        -31,
+        78,
+        68
+      ],
+      [
+        -30,
+        -38,
+        72,
+        71
+      ],
+      [
+        -30,
+        -46,
+        68,
+        76
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "charge_vortex",
+        "variant": "solar",
+        "seed": 605177,
+        "cell": [
+          144,
+          144
+        ],
+        "anchor": [
+          72,
+          72
+        ],
+        "frames": 12,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#1b1b5e",
+          "#2649b8",
+          "#3c8cf5",
+          "#82d4ff",
+          "#d6f7ff",
+          "#fff4b8",
+          "#ffffff"
+        ],
+        "radius": 48,
+        "description": "S3 M87 Beam 870,000-degree imploding solar-sapphire thermal core with radiating shock rings."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "5ddef2d767b9bb4efee209275902cbc527e4cbeae01fca6f65c052f659e58732",
+        "376ef62249696089b65195ae28dd9defab7b0c9d065d82ebf4f4746f3678d67f",
+        "7ca80f85c20d05569bba0c889e877ef1c783cb7bef9e7e688ab4be5084c8a104",
+        "1d9eab30bc317a251a8f7caacf928d544f10aa3a0bae8a74ba7c6e879e6c12bf",
+        "eb13764875c6e5e56f5ee94e6c541dec6b33ae2007d21703b86c915005608fef",
+        "a6071fc21c87408f7477ff2c21fdccf7f64536079bf122fb3191cbc4195b398e",
+        "4c5512133f824dd5fe4cddc1e1df347776a75deb217f53cbdfe39816fa0b9719",
+        "fffb15bb19924407125b630b1f326ca9fea48fac969aab0c0f25ba7d33a816d7",
+        "45b233c33c810c9f968090f8e2ea8a5c500d4443836c7dcdafc3ef8f0e0978ab",
+        "817951e522110acb1ba6966521e6c047bf30eba5c994d1545d4c9a1723c14635",
+        "793446b783eb254e2a1832be9829c449f6689c6d86719adf0b14e97480d3ac62",
+        "667cbfe9435d083d008ea0a12ae56c891a66e85c49a7dab8c6cf151625223de8"
+      ],
+      "visible_pixels": [
+        1401,
+        1351,
+        1305,
+        1063,
+        1175,
+        1010,
+        1407,
+        1317,
+        1220,
+        973,
+        1100,
+        970
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_orb_flight": {
     "id": "zoffy_fx_orb_flight",
-    "texture": "res://assets/effects/zoffy/orb_flight/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/orb_flight.png",
     "rects": [
       [
         0,
         0,
         112,
-        64
+        72
       ],
       [
         112,
         0,
         112,
-        64
+        72
       ],
       [
         224,
         0,
         112,
-        64
+        72
       ],
       [
         336,
         0,
         112,
-        64
+        72
       ],
       [
         0,
-        64,
+        72,
         112,
-        64
+        72
       ],
       [
         112,
-        64,
+        72,
         112,
-        64
+        72
       ],
       [
         224,
-        64,
+        72,
         112,
-        64
+        72
       ],
       [
         336,
-        64,
+        72,
         112,
-        64
+        72
       ]
     ],
     "anchor": [
-      76,
-      32
+      68,
+      36
     ],
     "ticks": 2,
     "loop": true,
@@ -59099,63 +59171,127 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "bb9a43f2213c5ebc44b483c4ef6d1de91eb8c1af74c1d054bd14e7570932a4da",
+    "orientation": "authored",
+    "atlas_sha256": "76a62b725a27e51e2dc2a928f095d3a8137f61b227aced1561636311fb56f752",
     "frame_boxes": [
       [
-        -68,
+        -48,
         -18,
-        85,
-        34
-      ],
-      [
-        -61,
-        -17,
-        80,
-        33
-      ],
-      [
-        -67,
-        -16,
-        83,
+        73,
         35
       ],
       [
-        -68,
-        -16,
-        88,
-        32
+        -48,
+        -18,
+        69,
+        35
       ],
       [
-        -63,
+        -47,
         -16,
-        80,
-        32
+        70,
+        35
       ],
       [
-        -68,
-        -16,
-        85,
-        32
+        -46,
+        -18,
+        69,
+        35
       ],
       [
-        -59,
-        -16,
-        75,
-        32
+        -45,
+        -18,
+        66,
+        35
       ],
       [
-        -65,
+        -45,
         -16,
-        86,
-        32
+        68,
+        33
+      ],
+      [
+        -41,
+        -20,
+        64,
+        35
+      ],
+      [
+        -42,
+        -16,
+        63,
+        35
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "plasma_orb",
+        "seed": 605181,
+        "cell": [
+          112,
+          72
+        ],
+        "anchor": [
+          68,
+          36
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 17,
+        "comet": true,
+        "description": "Twin-palm swirling cyan-white comet plasma orb with forward corona and wake."
+      },
+      "sources": [
+        {
+          "id": "projectiles/laser-bolt",
+          "path": "res://third_party/pixelfx/src/fx/projectiles/laser-bolt.js",
+          "sha256": "f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "af927de0e161b2b4eece69b311d5285bf54494020fc7af8a7ee68f34d4cb88ab",
+        "2904118fbd2a6efdd19ba77e85972e7f3a3fff7c71ba52e2abc864623cc49765",
+        "84cc3dd50099a0444d39bca2ee79d2a8304721d78d485018ccd0b4cd8f7ffbbc",
+        "e12085e9490c90aa880a739fc8e9aec89d32c2a6b594bb7407222360b92fe8e0",
+        "cecd6dea9e88999dc903a0b10926f389f0eb8ec03ebf47caea8a2cc0ddbebfbe",
+        "84da247415ee822db2065fc8ed26c40db459571c94467434cc133a7f05f7b1a1",
+        "93e8aac2062febe007e83f81bd426464acc12f7bcd99140ac4872951c82fa5d3",
+        "f67ca138141ff3a3cf682d0b24398b425db1281d6af26e93293de1255999b2fc"
+      ],
+      "visible_pixels": [
+        689,
+        690,
+        654,
+        706,
+        662,
+        686,
+        672,
+        677
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_orb_trail": {
     "id": "zoffy_fx_orb_trail",
-    "texture": "res://assets/effects/zoffy/orb_trail/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/orb_trail.png",
     "rects": [
       [
         0,
@@ -59176,6 +59312,12 @@
         56
       ],
       [
+        264,
+        0,
+        88,
+        56
+      ],
+      [
         0,
         56,
         88,
@@ -59183,12 +59325,6 @@
       ],
       [
         88,
-        56,
-        88,
-        56
-      ],
-      [
-        176,
         56,
         88,
         56
@@ -59209,51 +59345,111 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "7e36e19145f62b49c90aecb642b65f1e8858597d6bc2ca675e720187df5c8af9",
+    "orientation": "authored",
+    "atlas_sha256": "20d7c6c670f80388904a33fe3c6f089d44fbb26b0a7f98c431b05edd9b214866",
     "frame_boxes": [
       [
-        -4,
+        -22,
         -14,
-        35,
-        28
+        31,
+        25
       ],
       [
-        -29,
-        -15,
-        54,
-        32
+        -18,
+        -14,
+        25,
+        25
       ],
       [
-        -29,
-        -16,
-        59,
-        33
-      ],
-      [
-        -21,
-        -8,
-        49,
-        23
-      ],
-      [
-        -29,
+        -18,
         -12,
-        56,
-        27
+        29,
+        23
       ],
       [
         -20,
-        -13,
-        52,
+        -12,
+        31,
         23
+      ],
+      [
+        -20,
+        -12,
+        31,
+        21
+      ],
+      [
+        -22,
+        -14,
+        31,
+        25
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "seed": 605182,
+        "cell": [
+          88,
+          56
+        ],
+        "anchor": [
+          44,
+          28
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 16,
+        "shards": 6,
+        "description": "Swirling plasma orb wake sparks."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "f579a393e9ce5016f5a651a0e12b6f2dead8dc4c4ffab07154d0309ec8df523f",
+        "26e6ced14977060ba98a0748e2076603688609f72d6edb829d0bc636803446f8",
+        "e49116124c4aedb9d58db03fed209cb4cd3d3034784dec3365e7c576e7435b42",
+        "de3e862054b5626143592b423e4995dfc5963c58641484e947a5c45d15bb2b21",
+        "42492336ee9f293bced8a7979714e4536faa22d0eccd28e983311ef8b52dc427",
+        "a88dea7166f458357b6cdaf08593964a38ed8012bf8406d6c05c10e0c25249f0"
+      ],
+      "visible_pixels": [
+        103,
+        113,
+        107,
+        109,
+        106,
+        116
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_orb_hit": {
     "id": "zoffy_fx_orb_hit",
-    "texture": "res://assets/effects/zoffy/orb_hit/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/orb_hit.png",
     "rects": [
       [
         0,
@@ -59316,119 +59512,183 @@
       1
     ],
     "alpha_binary": true,
-    "color_parameter": false,
+    "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "9008c7f13ee89523f268b769094ea360ad67d531e97e8bec0d24613ea7cefcfd",
+    "orientation": "authored",
+    "atlas_sha256": "13c792bc191b1dc24cacb86a2b3cf298e0cbc3b00eb337a83af62f5c450766cc",
     "frame_boxes": [
       [
-        -28,
-        -37,
-        58,
-        78
+        -18,
+        -16,
+        37,
+        31
+      ],
+      [
+        -16,
+        -16,
+        33,
+        33
+      ],
+      [
+        -20,
+        -18,
+        39,
+        37
       ],
       [
         -24,
-        -31,
-        49,
-        65
+        -23,
+        47,
+        46
       ],
       [
-        -32,
         -29,
-        65,
-        54
+        -29,
+        58,
+        58
       ],
       [
-        -26,
-        -25,
-        64,
-        63
-      ],
-      [
-        -28,
-        -27,
-        69,
+        -34,
+        -34,
+        68,
         68
       ],
       [
-        -28,
-        -26,
-        71,
-        69
+        -36,
+        -36,
+        73,
+        73
       ],
       [
-        -26,
-        -22,
-        69,
-        65
-      ],
-      [
-        -26,
-        -11,
-        54,
-        44
+        -37,
+        -36,
+        74,
+        73
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "seed": 605183,
+        "cell": [
+          112,
+          112
+        ],
+        "anchor": [
+          56,
+          56
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 38,
+        "rings": 2,
+        "description": "Twin-palm plasma orb radial detonation."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "419155c3ec6a7551c16bd519061efedadf6d12345efb5e4732b2f323e3569d8d",
+        "bb35149629937621f3551b995863c40ab858f1f356f5ef53f0d01913abe47d31",
+        "77418542d51d8027da9317d7dd7426a32715152d371a962250270b48bd98af00",
+        "8cc8fd5c0fa2ba7002e900ff2f5ae011aa10b76b44814fb95c527df8424d1619",
+        "955b6bddf3df9c4eaa41d3155348702e36e482f393e91ed5a08fedf0f9ad93fe",
+        "1a814442e76c8ed65d57052b6ec647b9ad03ce23d471059e3d919a5e8bba40f7",
+        "7acce5dfb92d7d426b30e8dafe4944ac33f64dd5039935f1d6402942a4e3d7c6",
+        "da32e58ab1a3e6090e3ef0954d5f81c89b643f4ff2b7b60b492dfca9dd79101f"
+      ],
+      "visible_pixels": [
+        485,
+        585,
+        626,
+        552,
+        518,
+        348,
+        241,
+        117
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_rise_ray_flight": {
     "id": "zoffy_fx_rise_ray_flight",
-    "texture": "res://assets/effects/zoffy/rise_ray_flight/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/rise_ray_flight.png",
     "rects": [
       [
         0,
         0,
-        96,
-        96
+        128,
+        112
       ],
       [
-        96,
+        128,
         0,
-        96,
-        96
+        128,
+        112
       ],
       [
-        192,
+        256,
         0,
-        96,
-        96
+        128,
+        112
       ],
       [
-        288,
+        384,
         0,
-        96,
-        96
+        128,
+        112
       ],
       [
         0,
-        96,
-        96,
-        96
+        112,
+        128,
+        112
       ],
       [
-        96,
-        96,
-        96,
-        96
+        128,
+        112,
+        128,
+        112
       ],
       [
-        192,
-        96,
-        96,
-        96
+        256,
+        112,
+        128,
+        112
       ],
       [
-        288,
-        96,
-        96,
-        96
+        384,
+        112,
+        128,
+        112
       ]
     ],
     "anchor": [
-      56,
-      40
+      72,
+      48
     ],
     "ticks": 2,
     "loop": true,
@@ -59441,60 +59701,122 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "485848168d24b21cdecf79f373dde579da5d0bbaafb9a703bd609035d083286f",
+    "orientation": "authored",
+    "atlas_sha256": "1bf59c179b3718eab4545d9c5da650b3c3a946de8bcc25bc3d13a69fe713f9ce",
     "frame_boxes": [
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -50,
+        -29,
+        92,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -32,
+        89,
+        65
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        62
       ],
       [
-        -34,
-        -24,
-        58,
-        58
+        -47,
+        -29,
+        89,
+        64
       ]
     ],
-    "orientation": "authored"
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "rise_lance",
+        "seed": 605185,
+        "cell": [
+          128,
+          112
+        ],
+        "anchor": [
+          72,
+          48
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "length": 48,
+        "description": "Upward-right piercing skyward plasma arrow with electric trailing fins."
+      },
+      "sources": [
+        {
+          "id": "projectiles/laser-bolt",
+          "path": "res://third_party/pixelfx/src/fx/projectiles/laser-bolt.js",
+          "sha256": "f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "f26b44607a3a48dd529081a739559aca7a2c682a078e3717ff18e78a0130f34f",
+        "081778913ddaa6056c71522993f4dd2931bf58819c242d8fcbf910494b796a22",
+        "1c6326544b76acf02a9d0a2d16dd8b9d23a0281f522124406e5389fa6683ae3f",
+        "72f75fd07df587c77e48504896eea533459919b4d60a71e7ccf48707260e2b62",
+        "628ff5979351eadfb009f3b03a7d041d39607ecab279ce31b0124146e5af581f",
+        "6316f485e509b44beecd26dc821e582e8453b8e1201790db4e54b6f7bd6efc1d",
+        "17600159dcbfec151886fd3e598dacfab28a750d90491530f84e064370e682e4",
+        "2f4d20a7da2656625e34868ea8e597ae3e5490a43d9969578f0a46e912a3ab0a"
+      ],
+      "visible_pixels": [
+        815,
+        802,
+        808,
+        816,
+        817,
+        818,
+        791,
+        810
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_rise_ray_trail": {
     "id": "zoffy_fx_rise_ray_trail",
@@ -59719,60 +60041,60 @@
   },
   "zoffy_fx_zap_charge_start": {
     "id": "zoffy_fx_zap_charge_start",
-    "texture": "res://assets/effects/zoffy/zap_charge_start/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/zap_charge_start.png",
     "rects": [
       [
         0,
         0,
-        96,
-        96
+        112,
+        112
       ],
       [
-        96,
+        112,
         0,
-        96,
-        96
+        112,
+        112
       ],
       [
-        192,
+        224,
         0,
-        96,
-        96
+        112,
+        112
       ],
       [
-        288,
+        336,
         0,
-        96,
-        96
+        112,
+        112
       ],
       [
         0,
-        96,
-        96,
-        96
+        112,
+        112,
+        112
       ],
       [
-        96,
-        96,
-        96,
-        96
+        112,
+        112,
+        112,
+        112
       ],
       [
-        192,
-        96,
-        96,
-        96
+        224,
+        112,
+        112,
+        112
       ],
       [
-        288,
-        96,
-        96,
-        96
+        336,
+        112,
+        112,
+        112
       ]
     ],
     "anchor": [
-      48,
-      48
+      56,
+      56
     ],
     "ticks": 2,
     "loop": true,
@@ -59785,59 +60107,123 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "38a627089d9b5277cfdf258a352ceeede9935ddbbc701b542336204aeb19b728",
+    "orientation": "authored",
+    "atlas_sha256": "2702d2e0d5030a9df66af88286a6744300e2764628fb13075d24aa6f561756d4",
     "frame_boxes": [
       [
-        -22,
-        -12,
-        33,
-        39
+        -33,
+        -33,
+        74,
+        68
       ],
       [
-        -27,
-        -10,
-        57,
-        23
+        -34,
+        -30,
+        63,
+        67
       ],
       [
-        -26,
-        -12,
-        37,
-        31
+        -40,
+        -36,
+        73,
+        69
       ],
       [
-        -19,
-        -17,
-        38,
-        42
+        -30,
+        -34,
+        63,
+        67
       ],
       [
-        -12,
-        -23,
-        37,
-        41
+        -36,
+        -33,
+        69,
+        70
       ],
       [
-        -17,
-        -17,
-        33,
-        30
+        -30,
+        -42,
+        65,
+        67
       ],
       [
-        -20,
-        -21,
-        33,
-        49
+        -33,
+        -33,
+        68,
+        68
       ],
       [
-        -28,
-        -12,
-        53,
-        25
+        -40,
+        -36,
+        67,
+        61
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "charge_vortex",
+        "variant": "lightning",
+        "seed": 605173,
+        "cell": [
+          112,
+          112
+        ],
+        "anchor": [
+          56,
+          56
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "radius": 36,
+        "description": "S1 Z-Ray startup high-voltage cobalt-gold Tesla arcs converging between both palms."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "8261cda10ea2859ea9eca9897493fca5d771be85111792d9b5db98e6a53f7ac7",
+        "62ef04ff2d646c1edecdfdef2c70d9bc635c963f7632c07ba7e045f3fe6f6732",
+        "5e9a6e8fd3017353a858bc59bc88da887a00414269d452c746a8be1aafdadf65",
+        "70f89d72a1b79c70b4e8c7e4a74ba52392a133ecfe428ca1305a6914061270e4",
+        "7f423d4a20a2e487092d44e6aee4171e81f34466cf2095571887c432b748f816",
+        "5b5e38499b49df5a8b1c4f147d106ba6e89d442e3ecbf4bde1222d6331251864",
+        "10897df801e9a9080aea9d672402b3980c343f58c83bb43960f3ecd6dc20260f",
+        "b3f32ddf303062e95444ad96b2e41e2a61002c0776d81f25b7cb8ac76123a4b3"
+      ],
+      "visible_pixels": [
+        1033,
+        1044,
+        1049,
+        1002,
+        969,
+        933,
+        900,
+        889
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_zap_beam": {
     "id": "zoffy_fx_zap_beam",
@@ -59846,162 +60232,162 @@
       [
         0,
         0,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         0,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         0,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         0,
-        384,
+        400,
         112
       ],
       [
         0,
         112,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         112,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         112,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         112,
-        384,
+        400,
         112
       ],
       [
         0,
         224,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         224,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         224,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         224,
-        384,
+        400,
         112
       ],
       [
         0,
         336,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         336,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         336,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         336,
-        384,
+        400,
         112
       ],
       [
         0,
         448,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         448,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         448,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         448,
-        384,
+        400,
         112
       ],
       [
         0,
         560,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         560,
-        384,
+        400,
         112
       ],
       [
-        768,
+        800,
         560,
-        384,
+        400,
         112
       ],
       [
-        1152,
+        1200,
         560,
-        384,
+        400,
         112
       ],
       [
         0,
         672,
-        384,
+        400,
         112
       ],
       [
-        384,
+        400,
         672,
-        384,
+        400,
         112
       ]
     ],
     "anchor": [
-      14,
+      20,
       56
     ],
     "ticks": 1,
@@ -60019,193 +60405,193 @@
     "orientation": "authored",
     "full_frame": true,
     "emission_anchor": true,
-    "atlas_sha256": "6269fa16160b3aca133eaaca74562d37419a292b3550946ec952927285c67918",
+    "atlas_sha256": "a02a03ddd3f51128e5d4b7bd5ed97bd2acb11934a5e83a58a1e8309405fa49e7",
     "frame_boxes": [
       [
         -10,
-        -24,
-        211,
-        47
-      ],
-      [
-        -10,
-        -26,
-        336,
-        56
-      ],
-      [
-        -10,
-        -21,
-        372,
-        43
-      ],
-      [
-        -10,
-        -22,
-        372,
-        48
-      ],
-      [
-        -10,
-        -24,
-        374,
-        61
-      ],
-      [
-        -10,
-        -22,
-        372,
-        52
-      ],
-      [
-        -10,
-        -26,
-        372,
+        -28,
+        210,
         57
       ],
       [
         -10,
-        -24,
-        372,
-        55
-      ],
-      [
-        -10,
-        -33,
-        374,
-        56
-      ],
-      [
-        -10,
-        -26,
-        374,
-        49
-      ],
-      [
-        -10,
-        -22,
-        372,
-        43
-      ],
-      [
-        -10,
-        -26,
-        372,
-        52
-      ],
-      [
-        -10,
         -30,
-        372,
-        55
+        336,
+        60
       ],
       [
         -10,
         -28,
-        372,
-        53
-      ],
-      [
-        -10,
-        -24,
-        374,
-        51
-      ],
-      [
-        -10,
-        -27,
-        372,
-        52
-      ],
-      [
-        -10,
-        -42,
-        372,
-        73
-      ],
-      [
-        -10,
-        -24,
-        372,
-        47
-      ],
-      [
-        -10,
-        -27,
-        372,
-        43
-      ],
-      [
-        -10,
-        -32,
-        372,
-        64
-      ],
-      [
-        -10,
-        -29,
-        372,
-        54
-      ],
-      [
-        -10,
-        -32,
-        372,
+        369,
         55
       ],
       [
         -10,
-        -24,
-        372,
-        52
+        -39,
+        373,
+        67
       ],
       [
-        -8,
-        -24,
+        -10,
+        -26,
+        377,
+        53
+      ],
+      [
+        -10,
+        -30,
+        369,
+        68
+      ],
+      [
+        -10,
+        -30,
+        369,
+        57
+      ],
+      [
+        -10,
+        -28,
+        369,
+        62
+      ],
+      [
+        -10,
+        -38,
+        373,
+        65
+      ],
+      [
+        -10,
+        -28,
+        380,
+        57
+      ],
+      [
+        -10,
+        -28,
+        369,
+        51
+      ],
+      [
+        -10,
+        -30,
+        374,
+        60
+      ],
+      [
+        -10,
+        -42,
+        383,
+        67
+      ],
+      [
+        -10,
+        -29,
+        381,
+        63
+      ],
+      [
+        -10,
+        -28,
+        382,
+        55
+      ],
+      [
+        -10,
+        -31,
         372,
-        54
+        60
+      ],
+      [
+        -10,
+        -48,
+        369,
+        82
+      ],
+      [
+        -10,
+        -30,
+        369,
+        55
+      ],
+      [
+        -10,
+        -30,
+        369,
+        55
+      ],
+      [
+        -10,
+        -37,
+        369,
+        66
+      ],
+      [
+        -10,
+        -33,
+        369,
+        62
+      ],
+      [
+        -10,
+        -37,
+        369,
+        64
+      ],
+      [
+        -10,
+        -37,
+        373,
+        64
+      ],
+      [
+        -6,
+        -24,
+        380,
+        57
       ],
       [
         -4,
-        -23,
-        365,
-        42
+        -43,
+        363,
+        79
       ],
       [
-        -4,
-        -21,
-        365,
-        43
+        0,
+        -37,
+        359,
+        70
       ]
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "zap_lightning_beam",
         "seed": 605165,
         "cell": [
-          384,
+          400,
           112
         ],
         "anchor": [
-          14,
+          20,
           56
         ],
         "frames": 26,
         "ticks": 1,
         "loop": false,
         "palette": [
-          "#09294b",
-          "#145585",
-          "#237faa",
-          "#50bdd6",
-          "#9beaf2",
-          "#dbfbfa",
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
           "#ffffff"
         ],
         "length": 360,
-        "description": "High-voltage Z-Ray branching electric arcs and spark discharge from dual forward palms; exact 26 pose-clock phases."
+        "description": "S1 Z-Ray high-voltage golden-white and cobalt-violet braided jagged lightning beam with Tesla forks and voltage rings."
       },
       "sources": [
         {
@@ -60220,67 +60606,67 @@
         255
       ],
       "frame_rgba_sha256": [
-        "1c197f80f97240044168dff8fc44b950df923df8f053d98d7fdc9fc979a7cb1f",
-        "c2e194abaebd2009fb0da50e8a809984c65bbf68df8af21c360b4ea285561f98",
-        "e81d9b7d87754a81331d173c207c10adc74d4a4cbdfa685d12a1198f08fd7aa2",
-        "62d20c9233d1cc22eb3fc9adb6da571f9112bbc660d3919398e8b02b4004f17a",
-        "31e3e537dff2bda8128acb3707f9e35d910bfda9b1b8c59a29793d9edb27c076",
-        "2a8b21e87a2beb596e696239d0acf555f141667730839ab92ad9efc1d234da64",
-        "e57ed6478e8553eb9b7d98b11e7bf8e48a952c04cf0a9603d65acc37946af7c8",
-        "83172c398aafd4dd5601ac614047a848e2d8d7453e3a7027ba8a122b05a6d7e5",
-        "80bbbd88eca3599fde74276f33fb1f776dca7ca5366ae689a44ac369c05d2d90",
-        "6bd01d43449c23a7e2a683c9cc3f196dd2166e79d79685610010fc68c62102ef",
-        "27381c9451090e26cfa75237051e9b33122eb4cc51584caed7e1ffaa2d26297b",
-        "46bf582c69aed14a097ea23799278ff34176287a4696b41215cefd8ed207650c",
-        "ff080740e282c7a4c7a747374963a7eecb57b76d72b9b2a9b3ef5725d4c42be6",
-        "23f1be201af9957a5ccf56742128b7772ef0c5ec6b0e52c40954a85e2b926cc9",
-        "644381b3bf81241663983e39ee2c5b0e7a2e1273bfbf1f2d01840a53441e9a4a",
-        "2134ed3efcf4ff0b79d32459a34cafabb734ee35643947d37df5aaabb19d7abe",
-        "c1375eab0040aa44c1f13708ff76a1bb5ab6e9d93405212931b79934040c1b2f",
-        "a87cd4731808ddb8cef488dd05ad1a594c50c9cd85db680ce20e3e71ef619374",
-        "50071293f5eb0bffee6e3d5ae47c7058503554d4938bdfb011a4b6379eac5c87",
-        "35f086c3a0addbee79676a854de7968d97cd06cafd6a0ef67d478fe5462c3321",
-        "ec91142987a6130c4c24de14ef00987271abccb396b68bf186f403fc60c118c5",
-        "63a8dc1c5b6c0664614035b272bddae6a71a541c319b6ad651a08028fd05dc96",
-        "09ddb1c87cd5b4052c31f4c955638458c74255deb15649b9b34a822f902a2f0f",
-        "a0165cf484b037055b45d56d2bc9cd83fda60dec2c1771bf0b6e0fefb38427e6",
-        "16399f08acc6d9f5cc990750f9064d38ebcd08ded3f6cd72417b56ffe097c5c4",
-        "873bb1eecc57db80cd4671aed63228206164239250a0658dfd0c90276ace9e3c"
+        "a7c18c1b4e61e4e6ff24741fea447d70f00b33bef28ed50b81e2e59416320f81",
+        "d84ef2dec691f1eed0d08df445bbc9e561eb8d66198ef64f54a5812680e3f7c4",
+        "4dc5711c94859c35d368d957c55f9dd1d52fa9c62ffbef4c48134c6e822604ab",
+        "789b17ed2da5bd2d2f9f3b4adbe25997acc4a940c75c2ffea7e973202b4e8edf",
+        "b607588022f5c2c36b7f21bc04c25e11db3a7533669db9efc9231331eb84e6c8",
+        "4a7090565d07f8fb7ffc738adf4347d1f303b6609d3dcc450371bb1f011ea7ca",
+        "44c69473bbe81c35f6df4cecf135201603cf07990b537476a13e6363ef40c4ad",
+        "219e2ec240b11288a383958a9d40817dcc03afd9cac0f4996bebf43d9a528d06",
+        "9fbbebc07855c1d0e3ec23582cdf7ddd89e123f8f6c0685778f81daae8cfddfe",
+        "651911455e362ca66ebf5724f056f87237b597ce8bc17fb3af96677ceec597b7",
+        "4a229060092c2c480b554210f004a1eba8cdea0819cfedeeced58142f690c933",
+        "67576d812b93352fd709a377609de37fe6899ce2adab012ba29e1bf5fd467e1e",
+        "3278c210c8e63bfe09770a28d95250786ca46e657e26249c8d35e0b3707b4882",
+        "c1935e315a341081f185af70e4858d8b6ca9113a0e62e1d893abcfa7ddff75aa",
+        "12251aad1ccdfecfbab7ec520a56017261f9ba97c4cff85c3fa5a01e216ae1d9",
+        "6b9d788be1b892883fcb4e490bfeb8912af26e5372584e6c3c5e287270cc0846",
+        "8a01bd46be58547c502a4d536119226c58b6843f0ab3dac69423c82208ce9f68",
+        "55102fdbc9d7e460133dda8592b8af08832fcf78b4d49288c934de89892b83b9",
+        "8ce7d9c09f76ed905df93542786f9cf15223286f40d4cc0b7d06a50cc4786892",
+        "5eac670dff832154e697d21d0f61c34765d43a4d7eaf2e466c2ce05527d53147",
+        "06e6c00f4c65e1daecfb1ed1bdde03b9fc1b6d4274b3c4350ff8d90aa307c525",
+        "f357c35e2484e2eb70b3bd4a37e2942483875370e8e3697ea74ad74f7ec40d31",
+        "51665ac8763041096eb44e33876a4e21e51f155b9cd6bf58351ce938433d22e1",
+        "8b971b73ae56546693666ae570b3b179cb68239c2c7dfc7739777427590db806",
+        "34df019979cbedbe7d1efb93bcabb93e275d825515c8610d4e92bf1a547281e6",
+        "402b27ff80cf63f1ef985bd2a37b4fe1204d5e222703a18dfd19f373b27d0e88"
       ],
       "visible_pixels": [
-        2283,
-        3657,
-        4882,
-        4888,
-        5239,
-        5223,
-        5135,
-        5463,
-        5205,
-        5129,
-        4790,
-        4852,
-        5059,
-        4788,
-        5528,
-        5327,
-        5117,
-        4991,
-        4716,
-        5403,
-        5190,
-        5221,
-        4331,
-        3651,
-        2763,
-        2568
+        2838,
+        4587,
+        5793,
+        5801,
+        5651,
+        6170,
+        5790,
+        5764,
+        5753,
+        6087,
+        5844,
+        6150,
+        5738,
+        6164,
+        5695,
+        5776,
+        6354,
+        5885,
+        5666,
+        5859,
+        6338,
+        6141,
+        5010,
+        3804,
+        2920,
+        2147
       ],
       "review_status": "pending_root_runtime_review"
     }
   },
   "zoffy_fx_zap_hit": {
     "id": "zoffy_fx_zap_hit",
-    "texture": "res://assets/effects/zoffy/zap_hit/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/zap_hit.png",
     "rects": [
       [
         0,
@@ -60343,119 +60729,185 @@
       1
     ],
     "alpha_binary": true,
-    "color_parameter": false,
+    "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "6947c35210055a924e184174af58aee26a7c27d0b1ca9012b1282c659143b450",
+    "orientation": "authored",
+    "atlas_sha256": "442655966e949a8e984ea508603219ebfab2391a41dfada5c5c46db1a014bcda",
     "frame_boxes": [
       [
-        -48,
-        -34,
-        69,
-        78
+        -22,
+        -18,
+        45,
+        37
       ],
       [
-        -39,
+        -21,
+        -20,
+        42,
+        40
+      ],
+      [
+        -25,
+        -23,
+        50,
+        45
+      ],
+      [
+        -29,
         -28,
-        60,
-        64
-      ],
-      [
-        -37,
-        -35,
         58,
-        74
+        56
       ],
       [
-        -33,
-        -16,
-        73,
-        61
+        -35,
+        -35,
+        70,
+        70
       ],
       [
-        -36,
-        -27,
-        79,
-        75
-      ],
-      [
-        -36,
-        -38,
-        80,
-        88
-      ],
-      [
-        -43,
         -41,
-        86,
-        92
+        -41,
+        82,
+        82
       ],
       [
-        -45,
-        -33,
-        82,
-        81
+        -44,
+        -44,
+        89,
+        89
+      ],
+      [
+        -46,
+        -44,
+        92,
+        89
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "variant": "lightning",
+        "seed": 605174,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "radius": 46,
+        "rings": 2,
+        "bolts": 6,
+        "description": "S1 Z-Ray jagged high-voltage electrical arc detonation."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "0c51911f3ae3181568c29e6305f9102374c852aaff5e2c998ac627854c856be6",
+        "4735b5c53705c07b61a2831e1f3e0cd0a361428464a0f7313920fa4a591472b5",
+        "a1d15409b9787c1fa6ee8b4343379ef65fc9e4f2ce6d8c6fea3b0d6d5ff12761",
+        "5d7b757ade6a2aa72daafe2e3436b6f16ac99def43a8c17544d7d19f8b3b7a75",
+        "b62d9971e0ebdcb24a8445901a2464ac4c7c05a12d04ddccd33e5186710d822b",
+        "63fa908278b432c909c20f94c5b2abeec065da0c38034d729b905e02a612c526",
+        "a92253f98d30d9315f66f41bedcf436becf8ccea60738c65f3316d2641f3dd86",
+        "5fe0fb4da17a8e4c4837e33eeec99dc752bd297170bb82240d5a0f8276cf2039"
+      ],
+      "visible_pixels": [
+        664,
+        740,
+        899,
+        770,
+        720,
+        594,
+        523,
+        391
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_frost_charge_start": {
     "id": "zoffy_fx_frost_charge_start",
-    "texture": "res://assets/effects/zoffy/frost_charge_start/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/frost_charge_start.png",
     "rects": [
       [
         0,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        112,
+        128,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        224,
+        256,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        336,
+        384,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
         0,
-        112,
-        112,
-        112
+        128,
+        128,
+        128
       ],
       [
-        112,
-        112,
-        112,
-        112
+        128,
+        128,
+        128,
+        128
       ],
       [
-        224,
-        112,
-        112,
-        112
+        256,
+        128,
+        128,
+        128
       ],
       [
-        336,
-        112,
-        112,
-        112
+        384,
+        128,
+        128,
+        128
       ]
     ],
     "anchor": [
-      56,
-      56
+      64,
+      64
     ],
     "ticks": 2,
     "loop": true,
@@ -60468,59 +60920,123 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "2df12966cfaef63b48aeabf059bea8c2594202649a5eea730905998918d8b42f",
+    "orientation": "authored",
+    "atlas_sha256": "5899010c03cc49d91d2713b955f3a006ea8f46ae4d4d4500ccc2b7c54b873aa6",
     "frame_boxes": [
       [
-        -31,
-        -24,
-        74,
-        58
+        -29,
+        -26,
+        71,
+        60
+      ],
+      [
+        -29,
+        -26,
+        57,
+        60
       ],
       [
         -28,
-        -21,
-        68,
-        53
+        -26,
+        63,
+        61
       ],
       [
-        -24,
-        -22,
-        58,
-        53
+        -27,
+        -26,
+        65,
+        62
       ],
       [
-        -20,
-        -40,
-        52,
-        68
+        -29,
+        -26,
+        71,
+        60
       ],
       [
-        -42,
-        -34,
-        73,
-        58
+        -29,
+        -26,
+        57,
+        60
       ],
       [
-        -40,
-        -32,
-        68,
-        53
-      ],
-      [
-        -34,
-        -30,
-        58,
-        52
-      ],
-      [
-        -32,
         -28,
-        53,
-        68
+        -26,
+        63,
+        61
+      ],
+      [
+        -27,
+        -26,
+        65,
+        62
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "charge_vortex",
+        "variant": "frost",
+        "seed": 605175,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
+          "#ffffff"
+        ],
+        "radius": 40,
+        "description": "S2 Ultra Frost swirling sub-zero diamond ice-crystal gathering vortex."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "8e55346c02dc83135c62ea027210aead86d3033e40eba7c76bc225d56902bfd8",
+        "71e77548e47571eb6ad81bd2f339cb29eddaafb951ecf521ccb29a69a942457d",
+        "8b67b728a0c8a339831f5233382ca105d343b970d650887f420145e7d4cb27b4",
+        "309c1c5d7e017a0c589352708359cd59efded477c6d8f72e887a2934d63351a2",
+        "82afb2296e771de48c3211187766bbe32ec249030f0cadcded665334088d45a0",
+        "d0393a820c4f91fd68b99a972fd337e1b73d934de5409223abaf093e734a05e3",
+        "e34f3dc5c74eb5d7a06af58e4afe95d5ddf6fe583cfc5c29a8e8ff658cfb83e5",
+        "947e6d28d87d45306f6c97c71e4ac34a5176433ef40b52730ee6dcb9c7a1e9f6"
+      ],
+      "visible_pixels": [
+        894,
+        926,
+        953,
+        941,
+        898,
+        858,
+        857,
+        873
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_frost_flight": {
     "id": "zoffy_fx_frost_flight",
@@ -60529,55 +61045,55 @@
       [
         0,
         0,
-        112,
-        80
+        144,
+        104
       ],
       [
-        112,
+        144,
         0,
-        112,
-        80
+        144,
+        104
       ],
       [
-        224,
+        288,
         0,
-        112,
-        80
+        144,
+        104
       ],
       [
-        336,
+        432,
         0,
-        112,
-        80
+        144,
+        104
       ],
       [
         0,
-        80,
-        112,
-        80
+        104,
+        144,
+        104
       ],
       [
-        112,
-        80,
-        112,
-        80
+        144,
+        104,
+        144,
+        104
       ],
       [
-        224,
-        80,
-        112,
-        80
+        288,
+        104,
+        144,
+        104
       ],
       [
-        336,
-        80,
-        112,
-        80
+        432,
+        104,
+        144,
+        104
       ]
     ],
     "anchor": [
-      56,
-      40
+      72,
+      52
     ],
     "ticks": 3,
     "loop": true,
@@ -60592,7 +61108,7 @@
     "license": "MIT",
     "dedicated_to": "zoffy",
     "orientation": "authored",
-    "atlas_sha256": "2bcd30456eddc52cadb253d53bd775ba3c5102bd9d9d5299e09f01dd8562b443",
+    "atlas_sha256": "7b8427dfd527dfda1eda3d5b2d2f04f29dd72035691cfed8a8e309546e6cdf84",
     "frame_boxes": [
       [
         -42,
@@ -60634,7 +61150,7 @@
         -38,
         -24,
         71,
-        46
+        47
       ],
       [
         -36,
@@ -60645,31 +61161,31 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "mist_projectile",
         "seed": 605166,
         "cell": [
-          112,
-          80
+          144,
+          104
         ],
         "anchor": [
-          56,
-          40
+          72,
+          52
         ],
         "frames": 8,
         "ticks": 3,
         "loop": true,
         "palette": [
-          "#102e47",
-          "#225574",
-          "#397d9b",
-          "#62adc6",
-          "#a1dce6",
-          "#d9f5f3",
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
           "#ffffff"
         ],
-        "description": "Dense swirling cryogenic blizzard vortex embedded with faceted diamond ice crystals and frost motes."
+        "description": "S2 Ultra Frost massive swirling cryogenic blizzard vortex embedded with faceted diamond ice spears."
       },
       "sources": [
         {
@@ -60684,72 +61200,72 @@
         255
       ],
       "frame_rgba_sha256": [
-        "58ea9a40065979ddf1687eb7415a30dac13b0f51b9ae8c3b1f5768c403385352",
-        "2e06234f79759cd0cd4be291f0b83deac0d571278cbef236a2691f7a7dfe2aeb",
-        "9a07dfd1df1615cd9754315c14bd7d414fc796a7809f03992ea73c4b3468fefb",
-        "d7a5b7e320df4d16fcd0f58096f079295d3a07c18343a9dd1e3251485736db22",
-        "9722779ef618966b2719090d48541e8304788466f418a2eca758567f32fad2d4",
-        "10d4799f9dddb8634c7261d878eaddb98ab59c0df87ecdfc2e7e9bdbcdaad639",
-        "2c86b6fd00c9295d7430ab77fe5d0721dd87123b95841d627c402c81157e268f",
-        "fa9c9df5b52d7a215e3855af7e8f3272cd0d85a651d31b7de195066038f26334"
+        "02caf7045590d6eaeafdb11dacc2e553c37b8d6dac98f20c5a542a545a391f01",
+        "66d24aede0154b750436b01a1ed8a9b4e13f6946bc6012e09664f8987763c298",
+        "69dcce7d349e2d2d1cde91afc768012d60d9498cb9ed6f39b8d39328724eb8e5",
+        "819b53909033b1808773d1b29ae558c4955a9823f020c0bdfd1d1787a85ccf2f",
+        "80ee3753199e9eff41cc0b8d3e3ac6e15da5d8d894f11920a71b1fc9010d469e",
+        "7fc3b1939393bc4497e196cbe7bff8be01eebc8ea756897933399b7a0aad515b",
+        "9be81d502cac6117ef06f1a3274c98cd4b55b53664da3288e1117fd3dd1bdcde",
+        "c49fc14aa9a58ef88e7b674bc64850088c94ba5bef2735bfb782ab8b22c9e83d"
       ],
       "visible_pixels": [
-        1491,
-        1425,
-        1491,
-        1477,
-        1434,
-        1439,
-        1502,
-        1521
+        1492,
+        1418,
+        1492,
+        1481,
+        1444,
+        1442,
+        1519,
+        1509
       ],
       "review_status": "pending_root_runtime_review"
     }
   },
   "zoffy_fx_frost_trail": {
     "id": "zoffy_fx_frost_trail",
-    "texture": "res://assets/effects/zoffy/frost_trail/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/frost_trail.png",
     "rects": [
       [
         0,
         0,
         128,
-        88
+        96
       ],
       [
         128,
         0,
         128,
-        88
+        96
       ],
       [
         256,
         0,
         128,
-        88
+        96
+      ],
+      [
+        384,
+        0,
+        128,
+        96
       ],
       [
         0,
-        88,
+        96,
         128,
-        88
+        96
       ],
       [
         128,
-        88,
+        96,
         128,
-        88
-      ],
-      [
-        256,
-        88,
-        128,
-        88
+        96
       ]
     ],
     "anchor": [
       64,
-      44
+      48
     ],
     "ticks": 3,
     "loop": true,
@@ -60762,47 +61278,108 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "400ba7c16f99993426feb845fb4cba5d3db9b51f2b5484db968f1babcb0aefb2",
+    "orientation": "authored",
+    "atlas_sha256": "aa7213c1da98b55e2f93aa176fcc35c31792cc6de6388f38432d3b0c6a5f7928",
     "frame_boxes": [
       [
-        -44,
-        -29,
-        80,
-        58
+        -22,
+        -20,
+        42,
+        41
       ],
       [
-        -36,
-        -27,
-        81,
-        54
+        -22,
+        -20,
+        41,
+        41
       ],
       [
-        -48,
-        -23,
-        87,
-        46
+        -17,
+        -20,
+        35,
+        41
       ],
       [
-        -42,
-        -26,
-        73,
-        50
+        -20,
+        -20,
+        36,
+        41
       ],
       [
-        -37,
-        -31,
-        72,
-        52
+        -20,
+        -20,
+        36,
+        41
       ],
       [
-        -46,
-        -28,
-        82,
-        58
+        -22,
+        -20,
+        42,
+        41
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "variant": "frost",
+        "seed": 605176,
+        "cell": [
+          128,
+          96
+        ],
+        "anchor": [
+          64,
+          48
+        ],
+        "frames": 6,
+        "ticks": 3,
+        "loop": true,
+        "palette": [
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
+          "#ffffff"
+        ],
+        "radius": 28,
+        "shards": 7,
+        "description": "Drifting freezing mist plumes and glittering crystal shards."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "45ac60c3e7d5342828c0abeacff9be2291166918f9513ed97065d3fb4dc3fe07",
+        "d3ba01ebab3e0e59a51751633fbffcc4ff9d3c40a87e8834ad7eb7dd8f828104",
+        "7a9996ea91f46059c3489c01fa4344056edb62d62b794c36461992cec51f2d9f",
+        "b659d5c7d148ea4dc30f42a472f11812dd1679b36201cc5d87bba558bfd13165",
+        "611f641aa2f8658fec824273836d540e5739a7ceea78a47b7c1847346c6eea1a",
+        "eaf86b1190d147f3b9e4517e137b686916a88b06876e939842d6a9c8ac92de68"
+      ],
+      "visible_pixels": [
+        251,
+        243,
+        231,
+        229,
+        241,
+        230
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_frost_hit": {
     "id": "zoffy_fx_frost_hit",
@@ -60811,55 +61388,55 @@
       [
         0,
         0,
-        96,
-        96
+        128,
+        128
       ],
       [
-        96,
+        128,
         0,
-        96,
-        96
+        128,
+        128
       ],
       [
-        192,
+        256,
         0,
-        96,
-        96
+        128,
+        128
       ],
       [
-        288,
+        384,
         0,
-        96,
-        96
+        128,
+        128
       ],
       [
         0,
-        96,
-        96,
-        96
+        128,
+        128,
+        128
       ],
       [
-        96,
-        96,
-        96,
-        96
+        128,
+        128,
+        128,
+        128
       ],
       [
-        192,
-        96,
-        96,
-        96
+        256,
+        128,
+        128,
+        128
       ],
       [
-        288,
-        96,
-        96,
-        96
+        384,
+        128,
+        128,
+        128
       ]
     ],
     "anchor": [
-      48,
-      48
+      64,
+      64
     ],
     "ticks": 2,
     "loop": false,
@@ -60874,7 +61451,7 @@
     "license": "MIT",
     "dedicated_to": "zoffy",
     "orientation": "authored",
-    "atlas_sha256": "2715b5ce0994f9ca78d46ddf0512da0a1e7022e881f251d3dcd8e711b19e11c7",
+    "atlas_sha256": "5c64021915354ba433828aaa2928531463455210db773c97302ce645e5fd9cdc",
     "frame_boxes": [
       [
         -16,
@@ -60927,31 +61504,31 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "frost_impact",
         "seed": 605168,
         "cell": [
-          96,
-          96
+          128,
+          128
         ],
         "anchor": [
-          48,
-          48
+          64,
+          64
         ],
         "frames": 8,
         "ticks": 2,
         "loop": false,
         "palette": [
-          "#102e47",
-          "#225574",
-          "#397d9b",
-          "#62adc6",
-          "#a1dce6",
-          "#d9f5f3",
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
           "#ffffff"
         ],
-        "description": "Shattering cryogenic crystal burst and freezing cold vapor on Ultra Frost hit."
+        "description": "S2 Ultra Frost shattering glacier crystal nova and sub-zero vapor cloud."
       },
       "sources": [
         {
@@ -60966,14 +61543,14 @@
         255
       ],
       "frame_rgba_sha256": [
-        "73db0ead957b9b49e2c436ca6c0b6dd0c1a9efddb58fdd002b7aabe211c8ffef",
-        "6ea3ba8a153872a210ace7d27457f7feabbe6eba5d967691f67959b9b19231de",
-        "4e1501ba9f4eda09b24245fb7e9a74402b858a2f70e91c8cb1aee9fbfe829372",
-        "8858d829bda8892303a0dbfa96ce8224a1457f1d51cabfbdf24c8f2d71b168ce",
-        "e9df4d8db3e78c3d6fdb6a06b767b819fc7ed9006e391b042c7ab639d91bef81",
-        "e58fc0daa107647cd269906f76afdbd3e2b085b8c1562752bb9c028f9d23ac4e",
-        "de93de376d694c6a5854e4ab1d9a4cb7125e0fe583a2c9e88c8a74c052006841",
-        "0073941faf1103334b4ca1e4d3827e9617d50707d6968f071a411a2d8a63175a"
+        "ebd677cb05b6e47c9642dbe75168d821445e854a531d6240a2e078a0ec64f374",
+        "7d22b9e621f500cb9bfdf7fb6ec96d5a2824e67b6078bdf8e16b6c20f80c51c7",
+        "905285ac049168504d594998848b15cb2a357a28af00c289e704a7c5e3179e64",
+        "9c106c50f8ea43529ebc3b457bd673fdca868dd94fedb5644fcffd77b965d230",
+        "076b3c4fbbc6043e45409b3d99f15fa2336f258f35bee7cb90be4cde9ebddd07",
+        "e6462f54ac5efdd6a814249fe0bf7e88d9d1463c0a26a1667a32344ad420115f",
+        "2ab7e3e0e7a3bc984fd9daa2f0df7afef7fc13823bf5af08bbed4d245c76200a",
+        "a0f389636d644543fe7f1258e53a9a44cd2f561d2e84ae75dd8dad67db9e5160"
       ],
       "visible_pixels": [
         634,
@@ -60995,223 +61572,223 @@
       [
         0,
         0,
-        592,
-        120
+        608,
+        128
       ],
       [
-        592,
+        608,
         0,
-        592,
-        120
+        608,
+        128
       ],
       [
-        1184,
+        1216,
         0,
-        592,
-        120
+        608,
+        128
       ],
       [
-        1776,
+        1824,
         0,
-        592,
-        120
-      ],
-      [
-        0,
-        120,
-        592,
-        120
-      ],
-      [
-        592,
-        120,
-        592,
-        120
-      ],
-      [
-        1184,
-        120,
-        592,
-        120
-      ],
-      [
-        1776,
-        120,
-        592,
-        120
+        608,
+        128
       ],
       [
         0,
-        240,
-        592,
-        120
+        128,
+        608,
+        128
       ],
       [
-        592,
-        240,
-        592,
-        120
+        608,
+        128,
+        608,
+        128
       ],
       [
-        1184,
-        240,
-        592,
-        120
+        1216,
+        128,
+        608,
+        128
       ],
       [
-        1776,
-        240,
-        592,
-        120
-      ],
-      [
-        0,
-        360,
-        592,
-        120
-      ],
-      [
-        592,
-        360,
-        592,
-        120
-      ],
-      [
-        1184,
-        360,
-        592,
-        120
-      ],
-      [
-        1776,
-        360,
-        592,
-        120
+        1824,
+        128,
+        608,
+        128
       ],
       [
         0,
-        480,
-        592,
-        120
+        256,
+        608,
+        128
       ],
       [
-        592,
-        480,
-        592,
-        120
+        608,
+        256,
+        608,
+        128
       ],
       [
-        1184,
-        480,
-        592,
-        120
+        1216,
+        256,
+        608,
+        128
       ],
       [
-        1776,
-        480,
-        592,
-        120
-      ],
-      [
-        0,
-        600,
-        592,
-        120
-      ],
-      [
-        592,
-        600,
-        592,
-        120
-      ],
-      [
-        1184,
-        600,
-        592,
-        120
-      ],
-      [
-        1776,
-        600,
-        592,
-        120
+        1824,
+        256,
+        608,
+        128
       ],
       [
         0,
-        720,
-        592,
-        120
+        384,
+        608,
+        128
       ],
       [
-        592,
-        720,
-        592,
-        120
+        608,
+        384,
+        608,
+        128
       ],
       [
-        1184,
-        720,
-        592,
-        120
+        1216,
+        384,
+        608,
+        128
       ],
       [
-        1776,
-        720,
-        592,
-        120
-      ],
-      [
-        0,
-        840,
-        592,
-        120
-      ],
-      [
-        592,
-        840,
-        592,
-        120
-      ],
-      [
-        1184,
-        840,
-        592,
-        120
-      ],
-      [
-        1776,
-        840,
-        592,
-        120
+        1824,
+        384,
+        608,
+        128
       ],
       [
         0,
-        960,
-        592,
-        120
+        512,
+        608,
+        128
       ],
       [
-        592,
-        960,
-        592,
-        120
+        608,
+        512,
+        608,
+        128
       ],
       [
-        1184,
-        960,
-        592,
-        120
+        1216,
+        512,
+        608,
+        128
       ],
       [
-        1776,
-        960,
-        592,
-        120
+        1824,
+        512,
+        608,
+        128
+      ],
+      [
+        0,
+        640,
+        608,
+        128
+      ],
+      [
+        608,
+        640,
+        608,
+        128
+      ],
+      [
+        1216,
+        640,
+        608,
+        128
+      ],
+      [
+        1824,
+        640,
+        608,
+        128
+      ],
+      [
+        0,
+        768,
+        608,
+        128
+      ],
+      [
+        608,
+        768,
+        608,
+        128
+      ],
+      [
+        1216,
+        768,
+        608,
+        128
+      ],
+      [
+        1824,
+        768,
+        608,
+        128
+      ],
+      [
+        0,
+        896,
+        608,
+        128
+      ],
+      [
+        608,
+        896,
+        608,
+        128
+      ],
+      [
+        1216,
+        896,
+        608,
+        128
+      ],
+      [
+        1824,
+        896,
+        608,
+        128
+      ],
+      [
+        0,
+        1024,
+        608,
+        128
+      ],
+      [
+        608,
+        1024,
+        608,
+        128
+      ],
+      [
+        1216,
+        1024,
+        608,
+        128
+      ],
+      [
+        1824,
+        1024,
+        608,
+        128
       ]
     ],
     "anchor": [
-      18,
-      60
+      24,
+      64
     ],
     "ticks": 1,
     "loop": false,
@@ -61228,350 +61805,354 @@
     "orientation": "authored",
     "full_frame": true,
     "emission_anchor": true,
-    "atlas_sha256": "bb5ace280dbaa8852576b6b5a75f1c6737b8be823881b43384dcbb10cc2ea4b7",
+    "atlas_sha256": "cef5f2f5e5235c37e06f7dd3c3b01a11d217053fef3e812e44531aa15eb1d892",
     "frame_boxes": [
       [
-        -18,
-        -29,
-        283,
-        58
+        -8,
+        -28,
+        195,
+        55
       ],
       [
-        -18,
-        -41,
-        578,
-        82
+        -14,
+        -38,
+        351,
+        77
       ],
       [
-        -18,
-        -32,
-        578,
-        75
+        -16,
+        -38,
+        483,
+        81
       ],
       [
-        -18,
-        -33,
-        578,
-        65
+        -16,
+        -40,
+        573,
+        79
       ],
       [
-        -18,
-        -33,
-        578,
-        65
-      ],
-      [
-        -18,
+        -16,
         -36,
-        578,
+        573,
         73
       ],
       [
-        -18,
-        -35,
-        578,
+        -16,
+        -38,
+        573,
+        73
+      ],
+      [
+        -16,
+        -36,
+        573,
         71
       ],
       [
-        -18,
-        -34,
-        578,
-        67
-      ],
-      [
-        -18,
-        -32,
-        578,
-        69
-      ],
-      [
-        -18,
-        -35,
-        578,
-        68
-      ],
-      [
-        -18,
-        -37,
-        578,
+        -16,
+        -38,
+        573,
         75
       ],
       [
-        -18,
-        -34,
-        578,
-        68
+        -16,
+        -40,
+        573,
+        79
       ],
       [
-        -18,
-        -35,
-        578,
-        69
+        -16,
+        -40,
+        573,
+        77
       ],
       [
-        -18,
-        -33,
-        578,
-        66
+        -16,
+        -40,
+        573,
+        81
       ],
       [
-        -18,
+        -16,
+        -40,
+        573,
+        77
+      ],
+      [
+        -16,
         -36,
-        578,
+        573,
         73
       ],
       [
-        -18,
-        -37,
-        578,
-        73
-      ],
-      [
-        -18,
-        -36,
-        578,
-        72
-      ],
-      [
-        -18,
-        -33,
-        578,
-        66
-      ],
-      [
-        -18,
-        -34,
-        578,
-        67
-      ],
-      [
-        -18,
-        -32,
-        578,
-        69
-      ],
-      [
-        -18,
-        -33,
-        578,
-        67
-      ],
-      [
-        -18,
-        -37,
-        578,
+        -16,
+        -38,
+        573,
         75
       ],
       [
-        -18,
+        -16,
+        -40,
+        573,
+        79
+      ],
+      [
+        -16,
+        -42,
+        573,
+        81
+      ],
+      [
+        -16,
+        -40,
+        573,
+        79
+      ],
+      [
+        -16,
+        -40,
+        573,
+        79
+      ],
+      [
+        -16,
+        -38,
+        573,
+        79
+      ],
+      [
+        -16,
         -34,
-        578,
+        573,
+        69
+      ],
+      [
+        -16,
+        -38,
+        573,
+        73
+      ],
+      [
+        -16,
+        -40,
+        573,
+        79
+      ],
+      [
+        -16,
+        -40,
+        573,
+        79
+      ],
+      [
+        -16,
+        -42,
+        573,
+        83
+      ],
+      [
+        -16,
+        -40,
+        573,
+        81
+      ],
+      [
+        -16,
+        -36,
+        573,
+        73
+      ],
+      [
+        -16,
+        -38,
+        573,
+        73
+      ],
+      [
+        -16,
+        -36,
+        573,
+        71
+      ],
+      [
+        -14,
+        -34,
+        571,
+        69
+      ],
+      [
+        -12,
+        -34,
+        569,
         67
       ],
       [
-        -18,
-        -33,
-        578,
-        66
-      ],
-      [
-        -18,
-        -32,
-        578,
-        65
-      ],
-      [
-        -18,
-        -37,
-        578,
-        73
-      ],
-      [
-        -18,
-        -37,
-        578,
-        73
-      ],
-      [
-        -18,
-        -37,
-        578,
-        73
-      ],
-      [
-        -18,
-        -32,
-        578,
-        64
-      ],
-      [
-        -18,
-        -32,
-        578,
-        65
-      ],
-      [
-        -18,
-        -37,
-        578,
-        73
-      ],
-      [
-        -18,
-        -34,
-        578,
-        67
-      ],
-      [
-        -18,
+        -10,
         -30,
-        578,
+        567,
         59
       ],
       [
-        -12,
-        -21,
-        572,
-        44
-      ],
-      [
-        -12,
-        -27,
-        572,
+        -8,
+        -24,
+        565,
         49
       ],
       [
-        -18,
-        -26,
-        578,
-        42
+        -6,
+        -24,
+        563,
+        47
+      ],
+      [
+        -4,
+        -20,
+        561,
+        39
+      ],
+      [
+        -2,
+        -19,
+        559,
+        37
+      ],
+      [
+        -2,
+        -20,
+        559,
+        40
       ]
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
-        "kind": "native_reach",
-        "seed": null,
+        "kind": "m87_super_beam",
+        "seed": 605178,
         "cell": [
-          592,
-          120
+          608,
+          128
         ],
         "anchor": [
-          18,
-          60
+          24,
+          64
         ],
         "frames": 36,
         "ticks": 1,
         "loop": false,
-        "source_atlas": "art/fighters/zoffy/fx/m87_beam-source.png",
-        "source_sha256": "bf204cbc1268cfd494fc097d72662d9c4ef9f182a77d89e770d133c53d95cf74",
-        "source_cell": [
-          640,
-          120
+        "palette": [
+          "#1b1b5e",
+          "#2649b8",
+          "#3c8cf5",
+          "#82d4ff",
+          "#d6f7ff",
+          "#fff4b8",
+          "#ffffff"
         ],
-        "source_columns": 4,
-        "cut_columns": [
-          160,
-          48
-        ],
+        "length": 560,
         "max_reach": 560,
-        "description": "Preserve every original PixelFX material pixel except 48 columns of common straight shaft; never resize, repaint, or change timing."
+        "description": "S3 M87 Beam A-Type: colossal blinding white-gold thermal core, blazing azure plasma sheath, rushing concentric heat-shock rings across 560px, and solar cross flare."
       },
       "sources": [
         {
-          "path": "art/fighters/zoffy/fx/m87_beam-source.png",
-          "sha256": "bf204cbc1268cfd494fc097d72662d9c4ef9f182a77d89e770d133c53d95cf74",
-          "operation": "Lossless reflow of existing offline-baked PixelFX material; no palette remap."
+          "id": "arcane/arcane-beam",
+          "path": "res://third_party/pixelfx/src/fx/arcane/arcane-beam.js",
+          "sha256": "ddddbe158c663cf19abea746ac875299b720bfc0c1139e1808bd382e6291acb1"
+        },
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
         }
       ],
-      "pixel_operation": "Lossless removal of the stated shaft columns from frozen PixelFX material; both ends, original palette, binary alpha, and per-phase timing remain unchanged.",
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
       "alpha_values": [
         0,
         255
       ],
       "frame_rgba_sha256": [
-        "357e3cef380df1b072c8543ca726029a8708b5021e95c29aa3ece46e7ac7d516",
-        "0d49013035d7d4d67e9ac4380bf7333dbc136117c12ec4fab66e2c568c446d4d",
-        "089ec61f6e16d757d5c9e6c0bc383ac24926ab4ee0aa36085a1372c4767a71a9",
-        "e6b677c96b47994948cf842b7801f2ad48898d96383bb682d90075a8039d1a21",
-        "44af802f7ade85505ded5a6937411c4094bda48841dbec4372c8179859b30e29",
-        "4420ae7701a2e2bbed4e08623ba76cf9f8efd9bdd96481fe8b006f3dfc761ada",
-        "a6871d9097b5699dcd74a6142b298cd653ad1313e708da7560de656a0ca7ee6c",
-        "d99681f4281cdaf48931000bdce732e1be77e0f1310734d713e011088393cf80",
-        "e38c3f00b82ab69e88911b8cd9714116605e6338f0dd399a90d01bb96d4a2523",
-        "95695f56afa34a95a5111ef2bbc94f875befe9b9c99535480367b67fdae88830",
-        "294542d3fa843e40a1ab129c0c1d1c4153249c7a938714f975b5281f1863a5e1",
-        "28805e622bcbc3dffa259e481f6e5ac525853d80d78698bc80091976cac29c9b",
-        "084d9697fa111695895e518246a8ad1d1afefeb663f65f6343dc47521b18d6df",
-        "003092984a0b8689d174a3e500991ba6d7e7445359b7fcb0e25f73ddf062f5dc",
-        "d2c82b92d0561e213d6a93514b680e454abcdfe94f2af015f6b1ba4f04bb621f",
-        "7b64952df1fde1ff1a577d11dc34841c90ab5550efe6695ce79f87e607c2a7dd",
-        "a82c9ecda73e360b246bf8b112c26d6d12aeefce6f67db152f56149337e415fb",
-        "b9a1b52411f3c4629c55f86517866da4652a3798192de7d0399d8e452792a72a",
-        "946d9c673c7bf995b578cadf881994c4a1e0fe9e7984d5455bfbd43db902cfbc",
-        "e16f0b12fdae3a5e9aa76bd8db1244e04c99c56ed50c17d34209509f57b03e89",
-        "66139248ed9287d62659d56a7c1065b5680270e374c307ce859b51e62ede0ef2",
-        "e829df9576a648ac0f128395f03f6c15b32867a6c3b62f55226cb0773e300d4a",
-        "42aecfd72db850658b488f9aafaa95b958a65a5b8d65ad0f8c2bef69562140a3",
-        "0a246e65c97c3fe8aa812f7c275ce3c9e2c22d2f8c67917c1ac8c6c7a00d3101",
-        "916c6e0906ba5be6ad2c0eaf077b13d1c7cf0c2196142fef4ac29ce3ae3e8686",
-        "a8c92c415a2ad62a45600041918c94ebafd14f795430bd85439e5e28044765ea",
-        "e88a0265148f06071e787998531e43d3098be4039151d334f99c0ae477cb3011",
-        "3069dce895a2f3c361070a58b4a10bf7949a01c7e23e97003bbb05864c9bb82b",
-        "4b3ad365056ffbeb7323c41fda53bc0fb5c31609364c67058d74b8a38c88bb68",
-        "ac40321eea2fd8c402e7d6ed28ee369c856488cf1632aaf67a2d4bc237930196",
-        "82c166da6b9a6a67f32cf6721a026969ee9f9823f6b8fd4b7bc40b35eef519e4",
-        "68b2a17448ea1ec53fdb326e5691a49b95a29c60695e5555bce1c4ebbe477373",
-        "bc64d83fb5a502713594fe51eae0ca2c94a71126ad396101dde33ea2cfbc96c4",
-        "648594cf6887ba1b5d07adb38d59d89e8e0f2c2f91fd42d3c5065449c80c08e9",
-        "2f71756c13346197021b34737b967b6229d9b27c12d6ca68a0e3b95e6df9e9f3",
-        "d4b4b283ed78a968d652345a6a5e0b5c1ca793603b983eca658fe57e5c2135a6"
+        "2110bbf51ac0d4510f71d42dfb1a30c87d831b47949ebc56d1f34b0a107faf4e",
+        "312f6b24532837949513ccf0d1c5bdb5648a5f40ac6f5645ab0bdfef4a3760f6",
+        "70cb0735c5d4c0806d26e5809d627503f2528fa073419cbcc5bb477670250c60",
+        "9ad593d3af64f31e61951fc1077f5870ba617140b9c6cdb3d1b1a3eeb9d9cfcd",
+        "c348e6a4fa9e84e52c3fc46e174738035f3cacb94a14a5234010e09b85ce67c4",
+        "496c36eabcc3a47e6433b61ede90b39a191a81f731d2acb2bbffcb88dd2d7854",
+        "66d8fe3063f1d42a3b194ac8f65c1f103ecd19ebb89277d1ac1ef6fb1a2effda",
+        "b7c1b33e9fbaaaed0811d30751119863b2f1b74c35a1abeb686e35a318794235",
+        "7534c15c9638132e733c5edf583a423582414961332e675d645f8c09948c079b",
+        "5688f1d50a31df4d01f0afb01f8019310906e58cf887a46aa7b46e04347be68f",
+        "04bef713cef7ad23773579e485a7cddd12c1e899927810e67bbf14087511dc49",
+        "03002e0267fc04f1f509e2844e629a5ec8b0af7bbee02a0f76dd07d843402617",
+        "bad5c17f6afc499c36460439c992aca3d983406d085a7e0ab821636e6e44d075",
+        "ede8451b8d40c8e1a3a223d2fc6274f57b678e4d1940fa1a0c7aaa3fd9cf5be9",
+        "8dbb4f3bef86abdc73bde1315a6084dbc0ecbaa0470ea5784a3e3185318ab5e2",
+        "1de0be9b76c6f28c71d157b274bcde47b9863541a1fe302817f238f14b5a3db4",
+        "2ba167fcf9c67e7cdd2768daca9397b7afc8469e3ae72238152226c7d5691cd6",
+        "42733c6bccfb4d66c86232b0b060da5e780a201b22f5f13f89f0e268d54f8717",
+        "90eaef163f53a77f4145865539378c621598d898f79bb9186d92adcfef2a2e1d",
+        "2e15c58f9cc26d86658e862d1d403a14ffe2fcf34dd0b9f0e356017a9adc3e17",
+        "bbab0b9da385e9b1a71189f047d99a653d3596e20ab1f5cf6bc68cb885f43781",
+        "cce9707127cdfecf36f9d0ba59b29e77679df90496fe248bfc0275c38313cb54",
+        "6d24bfbafcc41f779ed3b05fb9a01c55eec0d1258d4e7f0fdc0eb873c010870d",
+        "d5cf99084e5e2c85a240d8c39574b76b6b28f4148c90c662794aa278043c1c03",
+        "78669c7a544a603d8221b8ef15ed8308441767115c98fca23a41f9469545da89",
+        "691002e8b891514a3fd41bb51b3f6613822b1c3dd253e5c480fea8a0d6d72f3b",
+        "229e5ab1679efa9a38c6d5c2e8957866f89edb193e64644580d2d53918eb5c38",
+        "c627a2a4d926122e5ed89fcdccb0852be3b9d4104c774115403d7bc53862f16a",
+        "15a7fb4bd222832e3846cd3bac8c2356e572b735e176b798a52286b468a01963",
+        "1aa5283fc22fd0437643688c345ddfd5955bffa0c4d9bcfda2badce27b74dfb6",
+        "af50cbebcc10cda640c580ea872667270ee0a8669bec236c00af6661e60d7cf4",
+        "6ec4676a134aa258a78cdb38d0eeac1d741273ca8fc095350406b6d1dab1e4ae",
+        "46c8a5840d92fe9ccdc5e65824ffe7e8bb9ab9e00a6fdd7b055200d099eee104",
+        "88f6ab653e223fbae87022b356e0f5846569b701234ea6c8118ed6901b2a6945",
+        "c1146d71158a0dedeede753b28e1477796cdb53689057982f05ea9da55fd11ee",
+        "11274fb8cc53e15c92c1f8ce61e368396014a1a6cd4c69cc0eb7a35b5e2f9e60"
       ],
       "visible_pixels": [
-        9357,
-        25564,
-        22712,
-        22301,
-        22294,
-        22303,
-        22337,
-        22490,
-        22546,
-        22258,
-        22334,
-        22406,
-        22389,
-        22406,
-        22714,
-        22267,
-        22312,
-        22355,
-        22338,
-        22494,
-        22225,
-        22295,
-        22512,
-        22321,
-        22183,
-        22450,
-        22304,
-        22357,
-        22386,
-        22209,
-        22424,
-        22275,
-        17873,
-        13624,
-        9290,
-        5020
+        2245,
+        7724,
+        13817,
+        16204,
+        15253,
+        15014,
+        15117,
+        16181,
+        16281,
+        16193,
+        16176,
+        15345,
+        14992,
+        15012,
+        16294,
+        16268,
+        16260,
+        16123,
+        15363,
+        14894,
+        15039,
+        16366,
+        16260,
+        16165,
+        16149,
+        15397,
+        14938,
+        13248,
+        11695,
+        9761,
+        7008,
+        5312,
+        3765,
+        2755,
+        2226,
+        2277
       ],
       "review_status": "pending_root_runtime_review"
     }
   },
   "zoffy_fx_m87_hit": {
     "id": "zoffy_fx_m87_hit",
-    "texture": "res://assets/effects/zoffy/m87_hit/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/m87_hit.png",
     "rects": [
       [
         0,
@@ -61598,12 +62179,6 @@
         160
       ],
       [
-        640,
-        0,
-        160,
-        160
-      ],
-      [
         0,
         160,
         160,
@@ -61628,8 +62203,14 @@
         160
       ],
       [
-        640,
+        0,
+        320,
         160,
+        160
+      ],
+      [
+        160,
+        320,
         160,
         160
       ]
@@ -61646,74 +62227,144 @@
       1
     ],
     "alpha_binary": true,
-    "color_parameter": false,
+    "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "5bca3f1984cb82c92955b07da9e9f8a2ce2a90c0600347d34fdfa439323d4b75",
+    "orientation": "authored",
+    "atlas_sha256": "f0883301ff9e9fbad04c40c0befc537219683a5d4d5251e4298050e5856b342c",
     "frame_boxes": [
       [
-        -47,
-        -41,
-        84,
-        96
+        -28,
+        -24,
+        57,
+        49
       ],
       [
-        -39,
-        -34,
-        71,
-        79
-      ],
-      [
-        -44,
-        -34,
-        86,
-        69
-      ],
-      [
-        -51,
-        -48,
-        101,
-        90
-      ],
-      [
-        -56,
-        -52,
-        112,
-        98
-      ],
-      [
-        -60,
-        -55,
-        119,
-        103
-      ],
-      [
-        -62,
-        -58,
-        123,
-        108
-      ],
-      [
-        -63,
-        -57,
-        125,
-        107
-      ],
-      [
-        -60,
-        -51,
-        120,
-        104
+        -32,
+        -32,
+        64,
+        63
       ],
       [
         -38,
-        -39,
-        92,
-        100
+        -38,
+        76,
+        76
+      ],
+      [
+        -42,
+        -42,
+        84,
+        83
+      ],
+      [
+        -44,
+        -44,
+        87,
+        87
+      ],
+      [
+        -44,
+        -44,
+        88,
+        88
+      ],
+      [
+        -51,
+        -51,
+        102,
+        102
+      ],
+      [
+        -56,
+        -56,
+        113,
+        113
+      ],
+      [
+        -58,
+        -58,
+        117,
+        117
+      ],
+      [
+        -58,
+        -58,
+        117,
+        117
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "variant": "solar",
+        "seed": 605179,
+        "cell": [
+          160,
+          160
+        ],
+        "anchor": [
+          80,
+          80
+        ],
+        "frames": 10,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#1b1b5e",
+          "#2649b8",
+          "#3c8cf5",
+          "#82d4ff",
+          "#d6f7ff",
+          "#fff4b8",
+          "#ffffff"
+        ],
+        "radius": 60,
+        "rings": 4,
+        "cross": true,
+        "description": "S3 M87 Beam devastating white-gold supernova explosion with concentric thermal shockwaves."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "2cef1043cc93efcc8003318c78892ee901b3ec46f91a6fd17d6259556c73d5b2",
+        "7f78da54666542d9cb5f08c3306a5d65c8f0311954854cbf7b85196ab6bb876e",
+        "54976952c3b126f70a48a7dcda27380a779e1f2c282910f6e31386a4944d7ebd",
+        "cf59db8149bce370be77b3737de131a0754b7bc55d88b9cd348b474f10345da2",
+        "30eb53531ae7027d320765d518cdd5a0179a9faedc840f414560b17e322cec35",
+        "7488c045d53d2112f8d82caa3e0d96dc6b5cbefa45362ee96f088fb30b7df1fe",
+        "fe60a85b1308b1c9a8729ece87dde16fcd67989e6b40026a77a49b235ee97a14",
+        "71436e70e1d5c3e331e13b8f7d121d17f1d8b2f4c95354d4c8c48781403b7bdd",
+        "e6a304b624c779a2788096f1d0af5d6cdc8583cda9144b1655fe898760e9b824",
+        "535d7a6cb41cd8c2dd518da9ea74c2a8dd176c3a462a7651eb8e10efd277e9c0"
+      ],
+      "visible_pixels": [
+        1006,
+        1050,
+        1366,
+        1246,
+        1123,
+        1012,
+        751,
+        684,
+        462,
+        274
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "king_fx_flasher_charge_start": {
     "texture": "res://assets/effects/ultraman-king/flasher_charge_start/atlas.png",
@@ -69064,7 +69715,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "specium_beam",
         "seed": 605164,
@@ -69210,7 +69861,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "muzzle_flare",
         "seed": 605163,
@@ -69268,60 +69919,60 @@
   },
   "zoffy_fx_specium_hit": {
     "id": "zoffy_fx_specium_hit",
-    "texture": "res://assets/effects/zoffy/specium_hit/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/specium_hit.png",
     "rects": [
       [
         0,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        112,
+        128,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        224,
+        256,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
-        336,
+        384,
         0,
-        112,
-        112
+        128,
+        128
       ],
       [
         0,
-        112,
-        112,
-        112
+        128,
+        128,
+        128
       ],
       [
-        112,
-        112,
-        112,
-        112
+        128,
+        128,
+        128,
+        128
       ],
       [
-        224,
-        112,
-        112,
-        112
+        256,
+        128,
+        128,
+        128
       ],
       [
-        336,
-        112,
-        112,
-        112
+        384,
+        128,
+        128,
+        128
       ]
     ],
     "anchor": [
-      56,
-      56
+      64,
+      64
     ],
     "ticks": 2,
     "loop": false,
@@ -69331,62 +69982,127 @@
       1
     ],
     "alpha_binary": true,
-    "color_parameter": false,
+    "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "56e83e0c385eea995237189330667658ec69923090c6f642d922d6c1e11f231d",
+    "orientation": "authored",
+    "atlas_sha256": "8ff6813b251713abbd7b4bd822287f0093bb3584ab539e618412b158fc5eac4b",
     "frame_boxes": [
       [
-        -23,
-        -37,
-        51,
-        75
+        -20,
+        -18,
+        41,
+        36
       ],
       [
         -25,
+        -24,
+        50,
+        49
+      ],
+      [
         -30,
-        48,
-        62
+        -30,
+        60,
+        59
+      ],
+      [
+        -32,
+        -32,
+        65,
+        65
       ],
       [
         -33,
         -33,
-        53,
+        66,
         66
       ],
       [
-        -33,
-        -38,
-        71,
-        72
-      ],
-      [
-        -36,
-        -41,
-        77,
+        -39,
+        -39,
+        78,
         78
       ],
       [
-        -36,
-        -43,
-        78,
-        81
+        -42,
+        -42,
+        85,
+        85
       ],
       [
-        -34,
-        -44,
-        75,
-        80
-      ],
-      [
-        -24,
-        -12,
-        46,
-        45
+        -42,
+        -42,
+        85,
+        85
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "seed": 605172,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 44,
+        "rings": 3,
+        "cross": true,
+        "description": "Crackling Specium Ray cross-flare impact explosion and electric shower."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "3375a069a3efd13c839e5138b90be5c3a4a90a40ead8e324e3fc5adbe0a3984f",
+        "e1f237046f1c8519fe9c5e5022b6c6383d156ad4d91556bef401544a721e0b51",
+        "14887fa19d00fb0b5f0400ca79f280e235d10bc41a9395355a6fffa49beb4d7e",
+        "bccf689fc8143cab8328422a0a5866ebd72ce1f70258552e7701632b0e74d9e4",
+        "fa562fbf45e205988ae3903ceb3977584a71fee3e8f6cae51844f50d740321ec",
+        "3c02c373f67b5351bb53d49852505e603759a561f9cc463249e17f4cdb5cdf57",
+        "53b920e712c6a1e7089bf31a9c759b5df6cbbaf6b730673cb341f8c46271dce1",
+        "6824000917330cf502726f8737dacf3263ef09729783426fd1713a35810f8d85"
+      ],
+      "visible_pixels": [
+        611,
+        707,
+        861,
+        747,
+        697,
+        485,
+        385,
+        194
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_pulse_flight": {
     "id": "zoffy_fx_pulse_flight",
@@ -69487,7 +70203,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "pulse_bolt",
         "seed": 605161,
@@ -69547,7 +70263,7 @@
   },
   "zoffy_fx_pulse_trail": {
     "id": "zoffy_fx_pulse_trail",
-    "texture": "res://assets/effects/zoffy/pulse_trail/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/pulse_trail.png",
     "rects": [
       [
         0,
@@ -69562,14 +70278,14 @@
         40
       ],
       [
+        128,
         0,
-        40,
         64,
         40
       ],
       [
-        64,
-        40,
+        192,
+        0,
         64,
         40
       ]
@@ -69589,39 +70305,95 @@
     "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "815a906e801822c523bcd39899a5e1c6b70806a99a16977bd70ab26c1cb759fc",
+    "orientation": "authored",
+    "atlas_sha256": "4cd5138c08e44d411046dd678e961d2eb8620cd3223575ac080367483467ba38",
     "frame_boxes": [
       [
-        -19,
-        -7,
-        40,
-        14
-      ],
-      [
-        -20,
-        -10,
-        29,
-        17
-      ],
-      [
-        -19,
+        -16,
         -8,
-        39,
+        21,
         17
       ],
       [
-        -19,
+        -18,
+        -10,
+        23,
+        19
+      ],
+      [
+        -12,
+        -8,
+        15,
+        17
+      ],
+      [
+        -16,
         -7,
-        34,
-        13
+        15,
+        14
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "seed": 605170,
+        "cell": [
+          64,
+          40
+        ],
+        "anchor": [
+          32,
+          20
+        ],
+        "frames": 4,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 11,
+        "shards": 5,
+        "description": "Soft dispersing cyan energy motes trailing behind Zoffy palm bolt."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "e41dc793a6ef41d370311555a4b2f7711d845746acfc4f7e74a56bd3b65502b7",
+        "4c8e7d1fee63deeeaf788e9a25ff9bc6122804810bd9116e34d1e45d5eaf0582",
+        "7e40602801e958e31553409cc192638524d181cd573d040d5cb4c116d15f5208",
+        "4f2e26755404d4669d8d2fe23130d1151f2c212e7c7ee43c7ff65f9f09cfbf9d"
+      ],
+      "visible_pixels": [
+        90,
+        92,
+        81,
+        80
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_pulse_hit": {
     "id": "zoffy_fx_pulse_hit",
-    "texture": "res://assets/effects/zoffy/pulse_hit/atlas.png",
+    "texture": "res://assets/fx/phase3/zoffy/pulse_hit.png",
     "rects": [
       [
         0,
@@ -69642,6 +70414,12 @@
         88
       ],
       [
+        264,
+        0,
+        88,
+        88
+      ],
+      [
         0,
         88,
         88,
@@ -69649,12 +70427,6 @@
       ],
       [
         88,
-        88,
-        88,
-        88
-      ],
-      [
-        176,
         88,
         88,
         88
@@ -69672,50 +70444,110 @@
       1
     ],
     "alpha_binary": true,
-    "color_parameter": false,
+    "color_parameter": true,
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
-    "upstream_commit": "a84159688af3ca37a4be05a0d422b94451b2e24e",
     "dedicated_to": "zoffy",
-    "atlas_sha256": "da89ca9ab1aca28cc4638102f9c77a14b6ee0f51b6684ebdf2ab5c2a82582613",
+    "orientation": "authored",
+    "atlas_sha256": "5b642516288a8fd9e2a3b856a20065fcc91a9c3c3c2a63d8da88c155cf7b6055",
     "frame_boxes": [
       [
-        -28,
-        -31,
-        54,
-        56
+        -12,
+        -12,
+        25,
+        23
       ],
       [
-        -23,
-        -25,
-        46,
-        47
-      ],
-      [
+        -16,
         -14,
-        -29,
+        31,
+        29
+      ],
+      [
+        -18,
+        -16,
+        37,
+        33
+      ],
+      [
+        -22,
+        -22,
         44,
-        57
+        44
       ],
       [
-        -33,
-        -33,
-        43,
-        66
+        -27,
+        -27,
+        54,
+        54
       ],
       [
-        -35,
-        -34,
-        48,
-        69
-      ],
-      [
-        -7,
-        -9,
-        23,
-        28
+        -28,
+        -26,
+        56,
+        53
       ]
-    ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "seed": 605171,
+        "cell": [
+          88,
+          88
+        ],
+        "anchor": [
+          44,
+          44
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 28,
+        "rings": 2,
+        "description": "Crisp electric palm-shot impact star and dispersing spark ring."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "b83eca233cc3342c5fccbb00a4e83e82df0b4139937df18be19ea8534087ebc2",
+        "7e13c0e21f19bb17676cad7fbfa4e6ab537b08f726ce6c758e06040a17df3a69",
+        "223c38fa294e42c14087b23da1e2d1ba1a96ae69ac30840f8ce5d5564da90a97",
+        "f2a74f23d8c3984095503082fc0ecf91ad746f6e10b95558eb4a06cd45b05c2a",
+        "ab16ce7176b71b510d7f10b9c5a6a02609d2f61a2eec74cba6af7d9efb7479b9",
+        "c676d7ab21d4ae759b624f5edefb9e611f1487f3128a319570b20f367604aa27"
+      ],
+      "visible_pixels": [
+        340,
+        495,
+        479,
+        422,
+        249,
+        122
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
   },
   "zoffy_fx_barrier": {
     "id": "zoffy_fx_barrier",
@@ -69787,7 +70619,7 @@
     "license": "MIT",
     "dedicated_to": "zoffy",
     "orientation": "authored",
-    "atlas_sha256": "c2cf3a0566a8ce91b6ea4a5650cee736099ce56dfe07525a4988e9fb7abef041",
+    "atlas_sha256": "fb10a1381d3494db4d9c789f3d35431f83c3f44c8c19c494c037fb7dec2a6adf",
     "frame_boxes": [
       [
         0,
@@ -69840,7 +70672,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "barrier",
         "seed": 605155,
@@ -69870,7 +70702,7 @@
           74,
           112
         ],
-        "description": "Six existing PixelFX electric-beam strips form a forward hexagonal wall, matching the existing interception box; no Q aura."
+        "description": "Luminous honeycomb hexagonal energy wall with internal energy lattice and crackling electric arcs matching the interception bounds."
       },
       "sources": [
         {
@@ -69885,24 +70717,24 @@
         255
       ],
       "frame_rgba_sha256": [
-        "f6f93bcdaaf8c2a066e8c8c27d9efa9e6138f7cb218d6af70ff1ccd2733e3736",
-        "0b660c1117e5eee621f6474d956b3f881265167f11696dd060cd3ae53bf2cb94",
-        "5e84034090d6a342b4f1aaa837f36c4a80ea39664477d6594618bc7f93ab2aa0",
-        "f1852598491e2fef891adf236d10c4985464951d89a19d34e343dff5fed79512",
-        "26b8b0029f757ef3d965d2ef6c0adab4d383aa821d4dd656ee8966b4915d9b1b",
-        "f097f99ee58935b4059275f70ba9b12e8e671c51153069bee8aaddc3b2acc279",
-        "d49b5593b3dd400d6250534c7814218de0f4cf1e83d874c644e122b3655e92f3",
-        "07153464016c4b0e38610542bdd71844fba918b8e746869966c4d650321f4179"
+        "89005dda73d8c5f27131d77bb6847ca9347d4f6ef5d8a761ff075c787cd10eb9",
+        "e1ae9140c187b5985c52acfa04c97b9f72e758c36a04748d754a265af398239d",
+        "a066973744d5334dd4d058ba1b1539cbb3ae91263bf4535237fa365f45b086de",
+        "4b38abb9b656e8715101cffcd1f284822e52dfcf1e7f07719c24f1f5e7d5f416",
+        "958a397b9bb31d6f0eb8424835031c79e200aad7cb43689431d99589d1b5bdd4",
+        "69050d1878f7d2996f6b6ad3b240c0a50d45be92e066f9a8763a701dfa92d974",
+        "e8c14d4960f5d08945bbecf2efd620a0498f5746139023b9ff1e86db65969caf",
+        "b550be7411f509536c329e4eedd5f4749b256ca2e6569b7473b768beca77421a"
       ],
       "visible_pixels": [
-        1206,
-        1206,
-        1206,
-        1208,
-        1206,
-        1206,
-        1207,
-        1209
+        2231,
+        2261,
+        2285,
+        2285,
+        2284,
+        2270,
+        2285,
+        2238
       ],
       "review_status": "pending_root_runtime_review"
     }
@@ -70338,79 +71170,79 @@
       [
         0,
         0,
-        160,
-        96
+        208,
+        120
       ],
       [
-        160,
+        208,
         0,
-        160,
-        96
+        208,
+        120
       ],
       [
-        320,
+        416,
         0,
-        160,
-        96
+        208,
+        120
       ],
       [
-        480,
+        624,
         0,
-        160,
-        96
-      ],
-      [
-        0,
-        96,
-        160,
-        96
-      ],
-      [
-        160,
-        96,
-        160,
-        96
-      ],
-      [
-        320,
-        96,
-        160,
-        96
-      ],
-      [
-        480,
-        96,
-        160,
-        96
+        208,
+        120
       ],
       [
         0,
-        192,
-        160,
-        96
+        120,
+        208,
+        120
       ],
       [
-        160,
-        192,
-        160,
-        96
+        208,
+        120,
+        208,
+        120
       ],
       [
-        320,
-        192,
-        160,
-        96
+        416,
+        120,
+        208,
+        120
       ],
       [
-        480,
-        192,
-        160,
-        96
+        624,
+        120,
+        208,
+        120
+      ],
+      [
+        0,
+        240,
+        208,
+        120
+      ],
+      [
+        208,
+        240,
+        208,
+        120
+      ],
+      [
+        416,
+        240,
+        208,
+        120
+      ],
+      [
+        624,
+        240,
+        208,
+        120
       ]
     ],
     "anchor": [
-      10,
-      42
+      14,
+      60
     ],
     "ticks": 2,
     "loop": false,
@@ -70425,7 +71257,7 @@
     "license": "MIT",
     "dedicated_to": "zoffy",
     "orientation": "authored",
-    "atlas_sha256": "1bdba268a2dad2f96395ceca9578f0319090dd3bf15fbd1452c66dd604d01b90",
+    "atlas_sha256": "7df793eb72b395bcf57d9209189e5431aeff0d494200916acbf7bebd00887a55",
     "frame_boxes": [
       [
         -4,
@@ -70442,25 +71274,25 @@
       [
         -4,
         -30,
-        139,
-        61
-      ],
-      [
-        -4,
-        -30,
-        141,
-        62
-      ],
-      [
-        -4,
-        -30,
-        141,
+        143,
         63
       ],
       [
         -4,
         -30,
-        141,
+        143,
+        63
+      ],
+      [
+        -4,
+        -30,
+        143,
+        63
+      ],
+      [
+        -4,
+        -30,
+        143,
         63
       ],
       [
@@ -70502,32 +71334,32 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "dual_frost_cone",
         "seed": 605167,
         "cell": [
-          160,
-          96
+          208,
+          120
         ],
         "anchor": [
-          10,
-          42
+          14,
+          60
         ],
         "frames": 12,
         "ticks": 2,
         "loop": false,
         "palette": [
-          "#102e47",
-          "#225574",
-          "#397d9b",
-          "#62adc6",
-          "#a1dce6",
-          "#d9f5f3",
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
           "#ffffff"
         ],
-        "max_reach": 146,
-        "description": "Twin-stream cryogenic frost blast erupting simultaneously from Zoffy upper and lower palms, billowing forward with ice crystals."
+        "max_reach": 190,
+        "description": "S2 Ultra Frost billowing twin-stream sub-zero mist blast packed with ice shards from cupped palms."
       },
       "sources": [
         {
@@ -70542,32 +71374,32 @@
         255
       ],
       "frame_rgba_sha256": [
-        "f07ed2c8862f11f22f816fc21d0c2b0da0fd5d08db423d7250485faf616b34b4",
-        "584792cfec83e091fac4a4ecb9b277d217a67088676eac88eaf498afbb444551",
-        "2bd5e0ccf07c5741307b7e59bef878885e80759425aa55c721a7f939f84eb4b6",
-        "855f35ade4753be7bf490dcc763d125e391c558ea3dce6f59c24a83dcec998f1",
-        "d89b912554d5b84c79e9f468ce691b0dee2b8ac54801e04a2583d356b2f55fb9",
-        "bb9cd59573ae6ba7719a9d11c969d4a4d8a1b5c252d62cb2ac34c9e862e1ac13",
-        "8d9d0dabbe6137351785b15975436c4f04018bc53719c1e113251e763b14abcf",
-        "3b3ba1a6952c0dcba2b3010fd8514463b53fdf39b98391f59f6fbc6889806b7c",
-        "15edb21e34ac5dbb22eb98411d0fdbb81f049c3df6fa73ed394387c4388e8f10",
-        "151ddceaec2913dbb6c4e79c0085cb825c6b352c645ba0fc8a100f04ac4fff1d",
-        "108d356610b8227257943bd2cd09cfb449ad44b53e4ed8536c19e899c0c31f92",
-        "f78ce17222eb4d544d5d7d4d920e8855ccd91ce254e67f83528f2cb186a1ab99"
+        "ad67602ca3f84dc914b9f9cdb6ff10a3997257cd6f8b8794f7cb82b615328f1c",
+        "5f13748fdedbea2467c653c0188541fa26a133331d9debbc8cd5f026c62798a7",
+        "94f373a28933adce4d9e5229774b71e9a46bb642e9103d21586abf62fc1658ab",
+        "ca88a761ccfa70a22bd477ccf07c8badca5227c3b1594df483fe694170aeefb6",
+        "8d1f964a28743873081916a35668c55eda6de0b5a21e92e7898255fabc8ec9a9",
+        "2ee864ab28784ddee650bde4ad74bd2eebfdb5a885c1fec0cb80034013d5ba45",
+        "a93c1522353fdbe5c79c3a204d329d5a425be4a65b55da3520f6fb5c52cf6b2d",
+        "7a3fe674429e011538e08b576aa0a464a7b21d762ab1adf721230cba449fb6d1",
+        "1029ff828d3bd9ffc0a38fc2c0121d25ab89ae797528faf02bf2fd778a13880b",
+        "11e4b25b1d86054b0cfb35ae944666ca8df6eb2bbdd9da1946301817b80e7013",
+        "98143f8dd3444630cf4079aa9806c34a3e764b6233e0cbc62bf41ed8f7a7d010",
+        "65694e454cee09a131c8d87fff0ba12b07dcd2fb6a4775aac8b85277b30284a5"
       ],
       "visible_pixels": [
-        1603,
-        3187,
-        4455,
-        4424,
-        4420,
-        4450,
-        4476,
-        4232,
-        3698,
-        2763,
-        1883,
-        1128
+        1604,
+        3168,
+        4499,
+        4468,
+        4469,
+        4484,
+        4502,
+        4230,
+        3701,
+        2745,
+        1881,
+        1123
       ],
       "review_status": "pending_root_runtime_review"
     }
@@ -70644,7 +71476,7 @@
     "orientation": "authored",
     "full_frame": true,
     "emission_anchor": true,
-    "atlas_sha256": "2c772d8c28d3fa441668b9ac70cef7fc16d56f7595450d9c7b782bfbcb2fee71",
+    "atlas_sha256": "fe2b57c4d96c2ce2229577a1b3b2d78ca7acdc06e58b4733b2973d87a94ae403",
     "frame_boxes": [
       [
         -8,
@@ -70660,26 +71492,26 @@
       ],
       [
         -12,
-        -14,
+        -15,
         251,
-        143
+        144
       ],
       [
         -12,
-        -14,
+        -15,
+        251,
+        144
+      ],
+      [
+        -12,
+        -15,
+        251,
+        144
+      ],
+      [
+        -11,
+        -12,
         249,
-        143
-      ],
-      [
-        -12,
-        -14,
-        251,
-        143
-      ],
-      [
-        -10,
-        -12,
-        248,
         139
       ],
       [
@@ -70697,7 +71529,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "diagonal_beam",
         "seed": 605154,
@@ -70713,12 +71545,12 @@
         "ticks": 1,
         "loop": false,
         "palette": [
-          "#09294b",
-          "#145585",
-          "#237faa",
-          "#50bdd6",
-          "#9beaf2",
-          "#dbfbfa",
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
           "#ffffff"
         ],
         "length": 260,
@@ -70742,24 +71574,24 @@
         255
       ],
       "frame_rgba_sha256": [
-        "ea09f7293e1b90052e674dc3e4cbed14d240bccb1823fa584f9382f8ef2a3c81",
-        "a0c40fd81f30e6b8b120fbb9533f73643cff5276bd8752e4586d17dd7b7b559b",
-        "b9c1fe824bce303b32abaca539f9b3c280d1903f6cc943ea1da77bab121eee9f",
-        "36faab201f9f9b774d77ce10412ff93f900008633fd2f82652a8d77eb8ced6b1",
-        "5bed03f02a432ffa75ee1ba2396f9ae68cd18fa3736e79b7d57695b7c783f7c9",
-        "448c77c4d2edee56b479dc96643ede13ef8bda01db8dd62ad95a611c315fcdb2",
-        "a6e12dc47b6ed4ca879d8a75ac8e21871562e33745cfc654bc9d795f5528a8c3",
-        "f61bb9a157afa91878b72c6407f48328c3b9c32c32df8333433d2ea1961b06e0"
+        "69969e5a44361ead5b8e229589ce127e5c07b0e5c10639103bdf673320b029ef",
+        "121284c245e57b7cc96d10849deeae50d51d974deec371d067cea25f84d08aa2",
+        "94215cdb73e620292b646e5c015b92341b4b6ae4676123a61dce0005ffeab515",
+        "e72b3b524b52468652dcc161f57bdcc82899c0cac90a72716ef8441c65e531fe",
+        "04a96a3fc75e3bda942de6e6edbb9e84355605145bdbb0169cf73744bbc04de0",
+        "9f1fc1b26c592427cd61ac0deacfa32c44e57541199859cc3774e0ce6caafb28",
+        "0cb136c7772cc3728d0dae82e06069da2c4f053fb2afd7487f1201ad784fc0cd",
+        "806b5a6bbd2f4d8e7defac78958cf3152b6b6600bb525bebb13c9b7bfef1cd94"
       ],
       "visible_pixels": [
-        2249,
-        3606,
-        4763,
-        4800,
-        4761,
-        4145,
-        2975,
-        1738
+        2274,
+        3647,
+        4807,
+        4848,
+        4809,
+        4177,
+        3001,
+        1747
       ],
       "endpoint_from_emission": [
         232,
@@ -70838,7 +71670,7 @@
     "source_kind": "pixelfx_code_baked",
     "license": "MIT",
     "orientation": "authored",
-    "atlas_sha256": "9378c5853d88a1dec1f083089472664969bdc4ed5eb8ce5b905c721b81d7986c",
+    "atlas_sha256": "f0a027f923b4975240e57939a8a9143d7370982c55f8bdd80d764fca1517ec8c",
     "frame_boxes": [
       [
         -29,
@@ -70891,7 +71723,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "status_chill",
         "folder": "shared",
@@ -70909,12 +71741,12 @@
         "ticks": 4,
         "loop": true,
         "palette": [
-          "#102e47",
-          "#225574",
-          "#397d9b",
-          "#62adc6",
-          "#a1dce6",
-          "#d9f5f3",
+          "#0b2840",
+          "#184e6e",
+          "#2d82a6",
+          "#5ec0db",
+          "#9ee6f2",
+          "#ddf9fc",
           "#ffffff"
         ],
         "description": "Looping pixel frost crystals at the ankles plus drifting ice shards and cold vapor around chilled fighters."
@@ -70932,24 +71764,24 @@
         255
       ],
       "frame_rgba_sha256": [
-        "78f03bbf722ffb1490f2d231f5b9447097bb4d9ce0068532ae10086bcce5d512",
-        "73bcefea7cdc2762bd1fa7eb9ec05c5225b1020c76cecea17012363dfab1735e",
-        "d5019108a6f5b417c3d2ec6d9785ed56a56cc2b2a92d827279860883a11c1df0",
-        "67919e5bf8f29347394b77a627d585abeeb238333bd162a64fd6727524b0ab8d",
-        "69daf572f4e9b022cee907d5f2215afd73a738fb7599996258f08145bbb8a583",
-        "ef2058d635a9be96dcb43b7f7ce4f8b66b35484eec76499622c3523c8d713695",
-        "351ee2b6f0dc88d4e9902a374e8b762aea6d8433719f14486cb9db1510a1f18f",
-        "5bc147baa41c0acfaf3ddf84c42424df225a04484491cc97864b45281f0ec4f2"
+        "6e4906bf7446cc458f82638096876553a42c324def88e7a53aafe89c71bdc7be",
+        "4e4a279ae6009f0d64d32bd6428a225863fe673cf421adccf8ff9277fa5b788e",
+        "e64a3ca5287d3ca7fcf346fd3645d73023851509543d312bb1d9e5d1c21984b0",
+        "a55fe53acb9bf0efc5d40af77cdceae9297946a00d96b42b6c8b259d8b972f3b",
+        "cb55b22854ffd5d453fe921fee93aae34f5eb3d1f80d257ae7b5d07aa9b029da",
+        "6953f36d8ef671b780ee6b3288cabb1e282a5d7060b6713e6e7edfd9a59c704c",
+        "7f22d9b3574e4e0b79816f73bd2b7adde241aae01f2454cca612617b466a7c21",
+        "a9479a337b84bc2d7b552d8144e6ca054e7f0cb7e176be3ed5d90761849b129f"
       ],
       "visible_pixels": [
-        870,
-        907,
-        897,
-        892,
-        898,
-        910,
-        886,
-        918
+        876,
+        912,
+        900,
+        893,
+        900,
+        913,
+        887,
+        921
       ],
       "review_status": "pending_root_runtime_review"
     }
@@ -71029,7 +71861,7 @@
     ],
     "bake": {
       "tool": "res://tools/art/bake_pixelfx.mjs",
-      "tool_sha256": "4ab8a933c574b854dddf105fd56fd1eb7d040711b03a0a53f00aa652a7383d01",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
       "recipe": {
         "kind": "muzzle_flare",
         "seed": 605162,
@@ -71080,6 +71912,2366 @@
         163,
         95,
         66
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_orb_start": {
+    "id": "zoffy_fx_orb_start",
+    "texture": "res://assets/fx/phase3/zoffy/orb_start.png",
+    "rects": [
+      [
+        0,
+        0,
+        64,
+        64
+      ],
+      [
+        64,
+        0,
+        64,
+        64
+      ],
+      [
+        128,
+        0,
+        64,
+        64
+      ],
+      [
+        192,
+        0,
+        64,
+        64
+      ]
+    ],
+    "anchor": [
+      32,
+      32
+    ],
+    "ticks": 1,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "8d6426f5cce937504dbd0aae4e2328711f5e9186c40bc09340c9f341ecc8a735",
+    "frame_boxes": [
+      [
+        -20,
+        -10,
+        39,
+        21
+      ],
+      [
+        -18,
+        -11,
+        35,
+        22
+      ],
+      [
+        -16,
+        -15,
+        31,
+        30
+      ],
+      [
+        -18,
+        -18,
+        35,
+        35
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "muzzle_flare",
+        "seed": 605180,
+        "cell": [
+          64,
+          64
+        ],
+        "anchor": [
+          32,
+          32
+        ],
+        "frames": 4,
+        "ticks": 1,
+        "loop": false,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 18,
+        "rays": 8,
+        "description": "Dual-palm plasma orb muzzle flare."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "434ee2db0f07b86beafad7c3921284e63e7d2c34c40ff98b6f48fc3011b3bf2c",
+        "d72133811f8f82c02d5259d0cf9695030ab4eda521f7143745c0f71debc5a716",
+        "7bf5670db8585792c37936b2c0505b05a67474a471d10384de7f9ae2b0c249fe",
+        "9b5b86e8290b05c17a82e83aa67316d3c3895557933511ba4b21a32337938c7c"
+      ],
+      "visible_pixels": [
+        244,
+        195,
+        127,
+        85
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_rise_start": {
+    "id": "zoffy_fx_rise_start",
+    "texture": "res://assets/fx/phase3/zoffy/rise_start.png",
+    "rects": [
+      [
+        0,
+        0,
+        72,
+        72
+      ],
+      [
+        72,
+        0,
+        72,
+        72
+      ],
+      [
+        144,
+        0,
+        72,
+        72
+      ],
+      [
+        216,
+        0,
+        72,
+        72
+      ]
+    ],
+    "anchor": [
+      36,
+      36
+    ],
+    "ticks": 1,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "f7a9681c7e373dd703c2d7cbf5737dde5008d920344029be8e5c2096b8bdc68b",
+    "frame_boxes": [
+      [
+        -24,
+        -19,
+        49,
+        38
+      ],
+      [
+        -22,
+        -24,
+        49,
+        49
+      ],
+      [
+        -18,
+        -24,
+        45,
+        49
+      ],
+      [
+        -22,
+        -22,
+        43,
+        43
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "muzzle_flare",
+        "seed": 605184,
+        "cell": [
+          72,
+          72
+        ],
+        "anchor": [
+          36,
+          36
+        ],
+        "frames": 4,
+        "ticks": 1,
+        "loop": false,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "radius": 22,
+        "rays": 8,
+        "cross": true,
+        "description": "Anti-air rising lance upward-diagonal muzzle burst."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "eefac770bcd4c0de27b3844ecd846276d4f74e6c3cb39a0c557a15ddd1dfb5e0",
+        "7bbf841a279fcba949d871c3defa1239ad5dd938ad5c3dab2a17a2b8b99e43f9",
+        "0c2ac9c7f90bfed2607c151180f07962845b16118aa1e6c867140bba87a79a85",
+        "04cfd63a3d9e600a05e216b46da6bab2787be4a9cf4b518d6da2d53954f82334"
+      ],
+      "visible_pixels": [
+        314,
+        266,
+        186,
+        122
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_rise_trail": {
+    "id": "zoffy_fx_rise_trail",
+    "texture": "res://assets/fx/phase3/zoffy/rise_trail.png",
+    "rects": [
+      [
+        0,
+        0,
+        96,
+        96
+      ],
+      [
+        96,
+        0,
+        96,
+        96
+      ],
+      [
+        192,
+        0,
+        96,
+        96
+      ],
+      [
+        288,
+        0,
+        96,
+        96
+      ],
+      [
+        0,
+        96,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        96,
+        96
+      ]
+    ],
+    "anchor": [
+      48,
+      48
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "9fae21267ae34418d4576151d78c0f33c742c6d97739d3d353c6c0a030ecb2ef",
+    "frame_boxes": [
+      [
+        -12,
+        -8,
+        23,
+        25
+      ],
+      [
+        -14,
+        -6,
+        28,
+        23
+      ],
+      [
+        -14,
+        -6,
+        29,
+        23
+      ],
+      [
+        -14,
+        -8,
+        29,
+        23
+      ],
+      [
+        -14,
+        -8,
+        27,
+        23
+      ],
+      [
+        -12,
+        -8,
+        23,
+        25
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "seed": 605186,
+        "cell": [
+          96,
+          96
+        ],
+        "anchor": [
+          48,
+          48
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "radius": 20,
+        "shards": 7,
+        "description": "Golden-blue sparks trailing behind rising anti-air lance."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "cdb4e449dbf14dd1ed0b70f08cecfcdc0393a9a043a822a2dd97364cd457af1a",
+        "79ac33aec0c02fb95edfab4dcfb826339c0ea153ea9b67317410579550855e2b",
+        "7ec6fbab3783495185cbe9968be7411f1111c894067d590078a6f5b732d4c9e2",
+        "30556885bc3d18c18b676e08269912796ba3357cb7ed25ff36f83a7afb84cf65",
+        "4aafd7145d4b6d8944b4aedd1be454c3514035fb4740ab694e9b1acf19fec04a",
+        "6ca241b3125e86d44ac633d859c6e3b03d35e12a8eaf182a00b097ed352fdda5"
+      ],
+      "visible_pixels": [
+        112,
+        109,
+        111,
+        107,
+        106,
+        107
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_rise_hit": {
+    "id": "zoffy_fx_rise_hit",
+    "texture": "res://assets/fx/phase3/zoffy/rise_hit.png",
+    "rects": [
+      [
+        0,
+        0,
+        128,
+        128
+      ],
+      [
+        128,
+        0,
+        128,
+        128
+      ],
+      [
+        256,
+        0,
+        128,
+        128
+      ],
+      [
+        384,
+        0,
+        128,
+        128
+      ],
+      [
+        0,
+        128,
+        128,
+        128
+      ],
+      [
+        128,
+        128,
+        128,
+        128
+      ],
+      [
+        256,
+        128,
+        128,
+        128
+      ],
+      [
+        384,
+        128,
+        128,
+        128
+      ]
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "ticks": 2,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "48f982085e83c11469ebed9da0d9937c4ebaa4f8897f5a4a7d5b467aa6d7e104",
+    "frame_boxes": [
+      [
+        -20,
+        -18,
+        41,
+        35
+      ],
+      [
+        -20,
+        -20,
+        40,
+        40
+      ],
+      [
+        -24,
+        -24,
+        48,
+        48
+      ],
+      [
+        -28,
+        -28,
+        56,
+        56
+      ],
+      [
+        -33,
+        -33,
+        66,
+        66
+      ],
+      [
+        -39,
+        -39,
+        78,
+        78
+      ],
+      [
+        -42,
+        -42,
+        85,
+        85
+      ],
+      [
+        -44,
+        -44,
+        88,
+        88
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "variant": "lightning",
+        "seed": 605187,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#1b1248",
+          "#2f2d8c",
+          "#4b65d6",
+          "#74a8ff",
+          "#b8e2ff",
+          "#fff0a8",
+          "#ffffff"
+        ],
+        "radius": 44,
+        "rings": 2,
+        "bolts": 4,
+        "description": "Anti-air rising lance electric impact burst."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "e76bbfeae8f3cfdc48c35ce1f0a2efcf83c56d18b997cd35cc55796a844b8962",
+        "85269e7c0244a290177f9c01aa5d7d7fc1bd88ff7489baccf6dc5db68ffd1211",
+        "1a2cf21350f8e7079d5ef6bdce9e9d4e61f241fa8a444e627ceeb826c97ad86e",
+        "6c416153893ffcc9b8decadb010dfcf4f0ca3f011599f9c8f0fe4ba10dfbb789",
+        "c8c85197762316f1caf822957c7027170ff74ed859ca685c5efac81e9d6429cc",
+        "538afdaa6e1c0deccb9d287c774bef67a490038ef2ceba3c3700d30d01da0579",
+        "e563620a965c9dc7f6e24cc5ecad61ac2e25afdf901c8c854ee2bfbfb3d05603",
+        "31df088ca67091a993966ab86676cbc4b492abd619716cb6661db4f070af9903"
+      ],
+      "visible_pixels": [
+        609,
+        702,
+        813,
+        701,
+        672,
+        494,
+        420,
+        299
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_absorb_vortex": {
+    "id": "zoffy_fx_absorb_vortex",
+    "texture": "res://assets/fx/phase3/zoffy/absorb_vortex.png",
+    "rects": [
+      [
+        0,
+        0,
+        128,
+        128
+      ],
+      [
+        128,
+        0,
+        128,
+        128
+      ],
+      [
+        256,
+        0,
+        128,
+        128
+      ],
+      [
+        384,
+        0,
+        128,
+        128
+      ],
+      [
+        0,
+        128,
+        128,
+        128
+      ],
+      [
+        128,
+        128,
+        128,
+        128
+      ],
+      [
+        256,
+        128,
+        128,
+        128
+      ],
+      [
+        384,
+        128,
+        128,
+        128
+      ]
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "b68e44e7813f8824c5875207696dc0f20f78fdf93fd473a82e8f953378817493",
+    "frame_boxes": [
+      [
+        -38,
+        -33,
+        83,
+        68
+      ],
+      [
+        -34,
+        -30,
+        77,
+        64
+      ],
+      [
+        -32,
+        -32,
+        72,
+        63
+      ],
+      [
+        -34,
+        -34,
+        71,
+        66
+      ],
+      [
+        -37,
+        -44,
+        74,
+        80
+      ],
+      [
+        -41,
+        -42,
+        82,
+        82
+      ],
+      [
+        -42,
+        -42,
+        84,
+        84
+      ],
+      [
+        -40,
+        -41,
+        80,
+        82
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "charge_vortex",
+        "variant": "absorb",
+        "seed": 605188,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 44,
+        "description": "Ultra-Converter energy-absorption golden prism & inward drawing cyclone ahead of Zoffy palms."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "1416a22491bb7739eb53f045358ac02c83968cd41a6bbc63f7913202a421ca87",
+        "1eaab5bfc12e2ddfa7c5baf625497293c7680251cf6b573ed52d33a115de21ac",
+        "6d347aaeb772efa3c8c90815bd5522fc51cc261915a035b71a2c0b59a5d8e52f",
+        "71f09e89dc41f01dbe42f9d41f612fb6acae438d4082f9e8ccaa04fa6e7e0bfb",
+        "705944c46fb9194fcf2ff1267ba9cf5675bc1d573ef99dae553037ef96a59f1b",
+        "b79b47f73377e11b4ab035ea59174b21b609e7dff301f2521986c8252c68680a",
+        "36aa040afcd633026e46bfcb1f7ee403d66638de3694e7590ecf34000b79e454",
+        "85e68c7a1411eb92602d80f6f255c9ca142178a547c0e4df996a24779ecb3088"
+      ],
+      "visible_pixels": [
+        690,
+        717,
+        727,
+        714,
+        695,
+        689,
+        698,
+        689
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_recharge_counter_flight": {
+    "id": "zoffy_fx_recharge_counter_flight",
+    "texture": "res://assets/fx/phase3/zoffy/recharge_counter_flight.png",
+    "rects": [
+      [
+        0,
+        0,
+        128,
+        80
+      ],
+      [
+        128,
+        0,
+        128,
+        80
+      ],
+      [
+        256,
+        0,
+        128,
+        80
+      ],
+      [
+        384,
+        0,
+        128,
+        80
+      ],
+      [
+        0,
+        80,
+        128,
+        80
+      ],
+      [
+        128,
+        80,
+        128,
+        80
+      ],
+      [
+        256,
+        80,
+        128,
+        80
+      ],
+      [
+        384,
+        80,
+        128,
+        80
+      ]
+    ],
+    "anchor": [
+      80,
+      40
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "907b6a20e5602ccc4ff77d5efc8b504a7a586d9c3a7094234eddcf7e57373211",
+    "frame_boxes": [
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ],
+      [
+        -58,
+        -15,
+        93,
+        31
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "plasma_orb",
+        "variant": "lance",
+        "seed": 605189,
+        "cell": [
+          128,
+          80
+        ],
+        "anchor": [
+          80,
+          40
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 20,
+        "comet": true,
+        "description": "Refined golden energy return lance released after projectile absorption."
+      },
+      "sources": [
+        {
+          "id": "projectiles/laser-bolt",
+          "path": "res://third_party/pixelfx/src/fx/projectiles/laser-bolt.js",
+          "sha256": "f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "26c8269073ba87ccb806a303bbcc05180aee59934ddf56883f15a477c8af73e1",
+        "df35167133adb578942b7d591efb8b927517beefb2a66207924e4541ac893520",
+        "862ada4863f68c1aa78d5144c373429eaf3200dbf89f077c858199f8af3e714c",
+        "174de8df1a8ca50dc321405d24641e63483ffc2acb339dfd22cc6fa5f521aa51",
+        "accefba77fd6fcbd44e71c0812b4d71d427404d95e5c59692ece7b93e8758438",
+        "9995933c0a2eb36e227c075a3c96d4467cebba542d38f71a1fb3dbd9010d8f1f",
+        "79b580362d53d84fd6e3f4669616c484da24fcbe3aaa90547fb2c2a5e4011c0b",
+        "97071b473f950851a62b77d1d899047c8b63afccac426084d3c43d5852089624"
+      ],
+      "visible_pixels": [
+        845,
+        846,
+        844,
+        847,
+        846,
+        843,
+        843,
+        844
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_recharge_counter_trail": {
+    "id": "zoffy_fx_recharge_counter_trail",
+    "texture": "res://assets/fx/phase3/zoffy/recharge_counter_trail.png",
+    "rects": [
+      [
+        0,
+        0,
+        96,
+        64
+      ],
+      [
+        96,
+        0,
+        96,
+        64
+      ],
+      [
+        192,
+        0,
+        96,
+        64
+      ],
+      [
+        288,
+        0,
+        96,
+        64
+      ],
+      [
+        0,
+        64,
+        96,
+        64
+      ],
+      [
+        96,
+        64,
+        96,
+        64
+      ]
+    ],
+    "anchor": [
+      48,
+      32
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "f30e59fadb35f0c70f913993bd88678a2397ee95a5b50ee64713da9ed83e8a4d",
+    "frame_boxes": [
+      [
+        -16,
+        -12,
+        23,
+        20
+      ],
+      [
+        -18,
+        -12,
+        23,
+        21
+      ],
+      [
+        -20,
+        -12,
+        25,
+        23
+      ],
+      [
+        -20,
+        -12,
+        24,
+        23
+      ],
+      [
+        -22,
+        -12,
+        29,
+        23
+      ],
+      [
+        -22,
+        -11,
+        29,
+        20
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "seed": 605190,
+        "cell": [
+          96,
+          64
+        ],
+        "anchor": [
+          48,
+          32
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 18,
+        "shards": 7,
+        "description": "Luminous golden counter-beam spark trail."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "bf64c6a5736aaaf904cb044d8517ea983ae46259c1330902583e62df181a2de3",
+        "11dbb82611b3bfd6d83b02a11380b0ff80a6aedb5bba9643040ee1c749f1084f",
+        "f6e6585ebe008f2b7f9048b13b92b9400f8fc5f24f00786cd634a0b82c188c7c",
+        "f92a4aa468ef5a6256906956e1a92af2666513f5aadce310e8ad60a91dbf2f0b",
+        "079272a56f41f4917cb6976f4ec03ab0e99196987a498b0d8a2b6d1f32566d75",
+        "cdf853c336abbe336eedb830974156f16937ddc073cd9324ce7b40b8ef679287"
+      ],
+      "visible_pixels": [
+        133,
+        120,
+        115,
+        118,
+        123,
+        130
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_recharge_counter_hit": {
+    "id": "zoffy_fx_recharge_counter_hit",
+    "texture": "res://assets/fx/phase3/zoffy/recharge_counter_hit.png",
+    "rects": [
+      [
+        0,
+        0,
+        128,
+        128
+      ],
+      [
+        128,
+        0,
+        128,
+        128
+      ],
+      [
+        256,
+        0,
+        128,
+        128
+      ],
+      [
+        384,
+        0,
+        128,
+        128
+      ],
+      [
+        0,
+        128,
+        128,
+        128
+      ],
+      [
+        128,
+        128,
+        128,
+        128
+      ],
+      [
+        256,
+        128,
+        128,
+        128
+      ],
+      [
+        384,
+        128,
+        128,
+        128
+      ]
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "ticks": 2,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "fa37945f3772bb5a04f13b0b6a2488f1b882c0d1e2156a0ce12b311672670f68",
+    "frame_boxes": [
+      [
+        -22,
+        -19,
+        45,
+        38
+      ],
+      [
+        -26,
+        -26,
+        52,
+        52
+      ],
+      [
+        -32,
+        -32,
+        64,
+        63
+      ],
+      [
+        -34,
+        -34,
+        68,
+        67
+      ],
+      [
+        -35,
+        -35,
+        70,
+        70
+      ],
+      [
+        -41,
+        -41,
+        82,
+        82
+      ],
+      [
+        -44,
+        -44,
+        89,
+        89
+      ],
+      [
+        -44,
+        -44,
+        89,
+        89
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "variant": "solar",
+        "seed": 605191,
+        "cell": [
+          128,
+          128
+        ],
+        "anchor": [
+          64,
+          64
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 46,
+        "rings": 3,
+        "cross": true,
+        "description": "Radiant golden Ultra-Converter counter detonation."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "62ec502717b7150b740e7f2f6609aab19ecac65607f5284009570e0d6bcf54cd",
+        "01bbc02af63f1115eedc9826c552eb2a1f872f65b38ebb4807d63d100db198ca",
+        "62d133dee73c6c1b4572c60562fdec85501cce193751cb3cd788a1b1b0d5ed08",
+        "ea74d82ab65e7c532445a36a48247feca006a72ce11541db24ddc05a10f4b555",
+        "c07f5ba33141e323a37d946b68e758b05ffff26bd2eafdbe75c3ce415a13ef9e",
+        "421f4c2668447617ddade5b4d4920ae56b5b9db0d0dada1da13d8eeb8787c084",
+        "e364f498f5cad3291d826c2a12c87885eee592dca40a2d38cc99ee2208b839dc",
+        "f6dd2af655d256908e619025270dfbded1908de1f4bd8c2141f9e1ec1f6ac73a"
+      ],
+      "visible_pixels": [
+        661,
+        741,
+        933,
+        787,
+        700,
+        522,
+        403,
+        182
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_barrier_start": {
+    "id": "zoffy_fx_barrier_start",
+    "texture": "res://assets/fx/phase3/zoffy/barrier_start.png",
+    "rects": [
+      [
+        0,
+        0,
+        80,
+        96
+      ],
+      [
+        80,
+        0,
+        80,
+        96
+      ],
+      [
+        160,
+        0,
+        80,
+        96
+      ],
+      [
+        240,
+        0,
+        80,
+        96
+      ],
+      [
+        0,
+        96,
+        80,
+        96
+      ],
+      [
+        80,
+        96,
+        80,
+        96
+      ]
+    ],
+    "anchor": [
+      40,
+      48
+    ],
+    "ticks": 1,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "649415ea1a0e86a826442a68ffe7d841591161f0885531cf02eec4a2f2a2e6da",
+    "frame_boxes": [
+      [
+        -30,
+        -18,
+        61,
+        37
+      ],
+      [
+        -28,
+        -16,
+        57,
+        33
+      ],
+      [
+        -26,
+        -19,
+        53,
+        38
+      ],
+      [
+        -24,
+        -22,
+        49,
+        44
+      ],
+      [
+        -24,
+        -24,
+        49,
+        49
+      ],
+      [
+        -28,
+        -28,
+        55,
+        55
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "muzzle_flare",
+        "seed": 605192,
+        "cell": [
+          80,
+          96
+        ],
+        "anchor": [
+          40,
+          48
+        ],
+        "frames": 6,
+        "ticks": 1,
+        "loop": false,
+        "palette": [
+          "#09294b",
+          "#145585",
+          "#237faa",
+          "#50bdd6",
+          "#9beaf2",
+          "#dbfbfa",
+          "#ffffff"
+        ],
+        "radius": 28,
+        "rays": 6,
+        "description": "Projection spark flash as twin palms deploy the energy barrier."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "650c84d2b12d9fa78ebc32eea7098414a42ccfd74b51be69127744cc21eb58e9",
+        "2f5f19126470891be64d727b605675556f444bea3fbf75f9939b86fb55568b22",
+        "c6e7ab2763426bc3a52ba26e39c15ce1beda91bfef2eda5f311fb3e10be9c595",
+        "12c04c62b35a3d3eb7a34d30417c3eadb648a8230e98a142c0d48b4bc80d9c7b",
+        "39ea8eb4faf8ff43c6f16c66e3c603745245bc29ad8b320036c0bc22cb7f25f9",
+        "7e71853521d33cd3b45824a8acd3cba5a64b9cf1ec19c55783ff71ae75f4c4c4"
+      ],
+      "visible_pixels": [
+        391,
+        330,
+        258,
+        194,
+        152,
+        114
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_heavy_orb_start": {
+    "id": "zoffy_fx_heavy_orb_start",
+    "texture": "res://assets/fx/phase3/zoffy/heavy_orb_start.png",
+    "rects": [
+      [
+        0,
+        0,
+        96,
+        96
+      ],
+      [
+        96,
+        0,
+        96,
+        96
+      ],
+      [
+        192,
+        0,
+        96,
+        96
+      ],
+      [
+        288,
+        0,
+        96,
+        96
+      ],
+      [
+        0,
+        96,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        96,
+        96
+      ]
+    ],
+    "anchor": [
+      48,
+      48
+    ],
+    "ticks": 2,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "b68addb37f866d964ed246584d30e1b958e90514c214d4e75f46cc86a357fbab",
+    "frame_boxes": [
+      [
+        -32,
+        -32,
+        65,
+        64
+      ],
+      [
+        -24,
+        -32,
+        50,
+        56
+      ],
+      [
+        -31,
+        -27,
+        52,
+        47
+      ],
+      [
+        -32,
+        -32,
+        64,
+        64
+      ],
+      [
+        -24,
+        -24,
+        52,
+        52
+      ],
+      [
+        -20,
+        -26,
+        48,
+        48
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "charge_vortex",
+        "variant": "solar",
+        "seed": 605193,
+        "cell": [
+          96,
+          96
+        ],
+        "anchor": [
+          48,
+          48
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 32,
+        "description": "Heavy twin-palm charged energy buildup between braced hands."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "565de7e39b8999e5e42ac3bb07984c9904a55dcf4d267861616627f6b1737131",
+        "f275f0858eee44b18a77cc15a5954a89b9c6554a419b59c3096c8417e94322ad",
+        "43027082989678a9054bc816c0f1b996b5022a92e6ad44cd12b30ad06feed522",
+        "bfad32b6b15dab4517f494f2810b3355078b760440f2bd7cb0f797009a8bd41e",
+        "4c50e6b6e126b0d465bf7efac82f850f162104b974c959f1677113948b8df252",
+        "bcc8d0ac093239cef9ba100258637a8cbb52f3421ff2230f97099e0e069cb445"
+      ],
+      "visible_pixels": [
+        860,
+        800,
+        700,
+        859,
+        719,
+        634
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_heavy_orb_flight": {
+    "id": "zoffy_fx_heavy_orb_flight",
+    "texture": "res://assets/fx/phase3/zoffy/heavy_orb_flight.png",
+    "rects": [
+      [
+        0,
+        0,
+        128,
+        96
+      ],
+      [
+        128,
+        0,
+        128,
+        96
+      ],
+      [
+        256,
+        0,
+        128,
+        96
+      ],
+      [
+        384,
+        0,
+        128,
+        96
+      ],
+      [
+        0,
+        96,
+        128,
+        96
+      ],
+      [
+        128,
+        96,
+        128,
+        96
+      ],
+      [
+        256,
+        96,
+        128,
+        96
+      ],
+      [
+        384,
+        96,
+        128,
+        96
+      ]
+    ],
+    "anchor": [
+      74,
+      48
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "d62c185538c7ef6bc3361edbd9cd06b861a1bd1a725db525c6211daf6e7ce35b",
+    "frame_boxes": [
+      [
+        -60,
+        -22,
+        89,
+        45
+      ],
+      [
+        -57,
+        -22,
+        84,
+        43
+      ],
+      [
+        -58,
+        -20,
+        85,
+        43
+      ],
+      [
+        -58,
+        -22,
+        85,
+        43
+      ],
+      [
+        -55,
+        -24,
+        82,
+        45
+      ],
+      [
+        -55,
+        -20,
+        82,
+        41
+      ],
+      [
+        -55,
+        -24,
+        84,
+        45
+      ],
+      [
+        -54,
+        -22,
+        79,
+        43
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "plasma_orb",
+        "variant": "heavy",
+        "seed": 605194,
+        "cell": [
+          128,
+          96
+        ],
+        "anchor": [
+          74,
+          48
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 22,
+        "comet": true,
+        "description": "Heavy multi-ring golden-white explosive plasma sphere with blazing corona."
+      },
+      "sources": [
+        {
+          "id": "projectiles/laser-bolt",
+          "path": "res://third_party/pixelfx/src/fx/projectiles/laser-bolt.js",
+          "sha256": "f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "0e0d2dbec43cd0fc393aca446ea729049d6df50a0436dc5771636c057a2c2d52",
+        "0642da680730f5e2bbcf5a31ff74b78c5bb60b7880326fccfa8be8d9445a1f23",
+        "c2359de4e1d09daf80914e6b659126a159741031f37aa0a8fdb93bf5c88bbf03",
+        "14fb72436b2f1b8946c2c530af18d73bfc054a982abc671ec921ae856894378d",
+        "a5e0fb8c104c00013710d95723f1bfc55ad4bd9379a25bc116446552099d330b",
+        "ed07b45d3c25f251a9fd696bd6c839996f3ad6f8c6174546dc2865cf2d40574f",
+        "1e50e5ff4747dbcf16678df7ab6eac244b388aeb19ddc8c26fd9dbba92766b60",
+        "04c98df3b2edd807255b17b5a533ceed6fbdd573e5a97123047c21b4a5956980"
+      ],
+      "visible_pixels": [
+        1141,
+        1097,
+        1112,
+        1136,
+        1114,
+        1129,
+        1108,
+        1123
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_heavy_orb_trail": {
+    "id": "zoffy_fx_heavy_orb_trail",
+    "texture": "res://assets/fx/phase3/zoffy/heavy_orb_trail.png",
+    "rects": [
+      [
+        0,
+        0,
+        96,
+        72
+      ],
+      [
+        96,
+        0,
+        96,
+        72
+      ],
+      [
+        192,
+        0,
+        96,
+        72
+      ],
+      [
+        288,
+        0,
+        96,
+        72
+      ],
+      [
+        0,
+        72,
+        96,
+        72
+      ],
+      [
+        96,
+        72,
+        96,
+        72
+      ]
+    ],
+    "anchor": [
+      48,
+      36
+    ],
+    "ticks": 2,
+    "loop": true,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "9058753e2943838ed2e7722137466bf40de092acad79b36d7cd9c06278bd4c6b",
+    "frame_boxes": [
+      [
+        -18,
+        -16,
+        33,
+        29
+      ],
+      [
+        -20,
+        -16,
+        33,
+        31
+      ],
+      [
+        -22,
+        -16,
+        32,
+        31
+      ],
+      [
+        -24,
+        -16,
+        41,
+        31
+      ],
+      [
+        -24,
+        -15,
+        41,
+        30
+      ],
+      [
+        -24,
+        -16,
+        39,
+        29
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "trail_motes",
+        "seed": 605195,
+        "cell": [
+          96,
+          72
+        ],
+        "anchor": [
+          48,
+          36
+        ],
+        "frames": 6,
+        "ticks": 2,
+        "loop": true,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 20,
+        "shards": 8,
+        "description": "Golden-white plasma sparks trailing behind heavy charged orb."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "0a33bfc08b7e6ecae870cb81cb93007ed8d44e2935e1dfb9c63d944f4484744f",
+        "b167bbfd714fad330b49aecf1294346eb7a76b24f4704b15b357e1b80f6974d8",
+        "bacdefd9374fb0d17e81a33258d4565079e73ebf3eb6d1627c1b4f305f03c163",
+        "f05a9035a0c0410bae64edbc0bcc8013fec0f70b88402cd808d43545de71eefb",
+        "6cdb42b8ce783392f146ded08dbec335d3871b30ef9cc016272dcdec6188b570",
+        "621d0c1ecc35782ad0053c4da650fead4a0f8bda20eea319b2654a1e2ac7a38a"
+      ],
+      "visible_pixels": [
+        151,
+        151,
+        153,
+        150,
+        142,
+        156
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_heavy_orb_hit": {
+    "id": "zoffy_fx_heavy_orb_hit",
+    "texture": "res://assets/fx/phase3/zoffy/heavy_orb_hit.png",
+    "rects": [
+      [
+        0,
+        0,
+        144,
+        144
+      ],
+      [
+        144,
+        0,
+        144,
+        144
+      ],
+      [
+        288,
+        0,
+        144,
+        144
+      ],
+      [
+        432,
+        0,
+        144,
+        144
+      ],
+      [
+        0,
+        144,
+        144,
+        144
+      ],
+      [
+        144,
+        144,
+        144,
+        144
+      ],
+      [
+        288,
+        144,
+        144,
+        144
+      ],
+      [
+        432,
+        144,
+        144,
+        144
+      ]
+    ],
+    "anchor": [
+      72,
+      72
+    ],
+    "ticks": 2,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "0b8d0ed46b7191c6a78b39f4efb08a0112d0e49e60a20d04168343355bc77d21",
+    "frame_boxes": [
+      [
+        -24,
+        -22,
+        49,
+        43
+      ],
+      [
+        -30,
+        -30,
+        60,
+        60
+      ],
+      [
+        -36,
+        -36,
+        72,
+        71
+      ],
+      [
+        -39,
+        -38,
+        78,
+        77
+      ],
+      [
+        -39,
+        -39,
+        78,
+        78
+      ],
+      [
+        -46,
+        -46,
+        93,
+        93
+      ],
+      [
+        -50,
+        -50,
+        101,
+        101
+      ],
+      [
+        -50,
+        -50,
+        101,
+        101
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "impact_nova",
+        "variant": "solar",
+        "seed": 605196,
+        "cell": [
+          144,
+          144
+        ],
+        "anchor": [
+          72,
+          72
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 52,
+        "rings": 3,
+        "cross": true,
+        "description": "Heavy explosive shockwave detonation for I+↖ charged blast."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "b40cf52fee3cf38eeed46119e0638096917d9748752d58fe967066af0a04a327",
+        "109a393ca4a7ff0eb8a804698170b929e9017d3e656e5dff2df08aee26e21249",
+        "9a637e1a670fddff3745503ed064b9be116cc80560917d57868d043ba1b0c29a",
+        "70f108da76637f74fe707bd39b525a272b9f594cb9aa616624689d1403b23afc",
+        "f8295030011adaeaa80394ac79f6ee2937f3a422676ab6bf93533a07ea64a46e",
+        "efb2b9ba5b76d85d2dad02b0d07cc43affb710984826f69bf4c0ad0daf762c92",
+        "e17983857f8686f9c8632555616182bf754b2d32b05de0d50044ee61d43166ff",
+        "caee346dbb9706035835785412cd51e5a3be4f228d2136d8e2841086e1adccb6"
+      ],
+      "visible_pixels": [
+        811,
+        881,
+        1138,
+        874,
+        806,
+        591,
+        481,
+        212
+      ],
+      "review_status": "pending_root_runtime_review"
+    }
+  },
+  "zoffy_fx_burst_wave": {
+    "id": "zoffy_fx_burst_wave",
+    "texture": "res://assets/fx/phase3/zoffy/burst_wave.png",
+    "rects": [
+      [
+        0,
+        0,
+        192,
+        192
+      ],
+      [
+        192,
+        0,
+        192,
+        192
+      ],
+      [
+        384,
+        0,
+        192,
+        192
+      ],
+      [
+        576,
+        0,
+        192,
+        192
+      ],
+      [
+        0,
+        192,
+        192,
+        192
+      ],
+      [
+        192,
+        192,
+        192,
+        192
+      ],
+      [
+        384,
+        192,
+        192,
+        192
+      ],
+      [
+        576,
+        192,
+        192,
+        192
+      ]
+    ],
+    "anchor": [
+      96,
+      104
+    ],
+    "ticks": 2,
+    "loop": false,
+    "visual_scale": 1,
+    "display_scale": [
+      1,
+      1
+    ],
+    "alpha_binary": true,
+    "color_parameter": true,
+    "source_kind": "pixelfx_code_baked",
+    "license": "MIT",
+    "dedicated_to": "zoffy",
+    "orientation": "authored",
+    "atlas_sha256": "41f4f415cc68155790164944b72f21723e9ff3bc815d841e8ab9fba4f20651ba",
+    "frame_boxes": [
+      [
+        -32,
+        -32,
+        63,
+        63
+      ],
+      [
+        -38,
+        -38,
+        75,
+        77
+      ],
+      [
+        -42,
+        -42,
+        85,
+        85
+      ],
+      [
+        -48,
+        -48,
+        97,
+        97
+      ],
+      [
+        -56,
+        -55,
+        112,
+        110
+      ],
+      [
+        -61,
+        -62,
+        124,
+        122
+      ],
+      [
+        -67,
+        -70,
+        136,
+        137
+      ],
+      [
+        -74,
+        -76,
+        148,
+        150
+      ]
+    ],
+    "bake": {
+      "tool": "res://tools/art/bake_pixelfx.mjs",
+      "tool_sha256": "2aa97b4ae656db08343933c1e352609b3fc172732410576e28493cfe6aa431b0",
+      "recipe": {
+        "kind": "burst_wave",
+        "seed": 605197,
+        "cell": [
+          192,
+          192
+        ],
+        "anchor": [
+          96,
+          104
+        ],
+        "frames": 8,
+        "ticks": 2,
+        "loop": false,
+        "palette": [
+          "#242008",
+          "#5c4b10",
+          "#a68218",
+          "#e3ba30",
+          "#ffe36e",
+          "#fff6bd",
+          "#ffffff"
+        ],
+        "radius": 74,
+        "description": "Symmetrical golden-white radial escape shockwave burst on U+Q burst release (not a Q charge aura)."
+      },
+      "sources": [
+        {
+          "id": "impacts/bullet-impact",
+          "path": "res://third_party/pixelfx/src/fx/impacts/bullet-impact.js",
+          "sha256": "aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072"
+        }
+      ],
+      "pixel_operation": "Existing PixelFX particle-layer / beam-frame composition, nearest-neighbour native raster, fixed Bayer alpha and shared seven-color quantization.",
+      "alpha_values": [
+        0,
+        255
+      ],
+      "frame_rgba_sha256": [
+        "cfd2cc112b86cd431af93f020bc21ad0c4ed12d0aeccf2c74c07ff34e0511805",
+        "806adf1397030749c1875c8be211f92734ac3366655af65e9a53822bc08c4bd7",
+        "18bd5c6d72188e5f354c50c78d8406ad0249ddc5b8aaf20c5d108d5296407491",
+        "fcc07183414d4ee596af9c27d338b86aa8d3b6719527371a1f4c88ef21994b18",
+        "e3202bcbb87b7afeb93aeb7fcb316712fd1cad6f979c8caebe9b36da5d891351",
+        "33a89a58e7b9fc1ca5cb7e7170e7140c1ddedccf1693e398942792d0d89be611",
+        "3d45ab151e3f4f51aa3e38b7b31e5054d9dd09460c7e82665eb2a0df432891de",
+        "a9155a9b411fa89b33945961c5f092fb1bd14a28813d3bd2f87522523c5b6270"
+      ],
+      "visible_pixels": [
+        1472,
+        1674,
+        1612,
+        1138,
+        927,
+        651,
+        537,
+        276
       ],
       "review_status": "pending_root_runtime_review"
     }

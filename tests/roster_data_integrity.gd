@@ -203,6 +203,7 @@ func check_zoffy_data(definition: UfeFighterDefinition, clips: Dictionary) -> vo
 		var trajectory: Array = definition.state_frames.get(pair[0], [])
 		check(trajectory.size() == 32 and trajectory == definition.state_frames.get(pair[1], []), "zoffy/%s 轨迹表与跳跃姿势及受击框一致" % pair[0])
 	check_zoffy_normals(definition, clips)
+	check_zoffy_skills_and_supers(definition)
 
 func check_zoffy_normals(definition: UfeFighterDefinition, clips: Dictionary) -> void:
 	# 2026-11-23 多键多路线连段重制：锁住轻一至轻五、重击一至三段、下劈踢、升击、突进、扫腿时长、有效窗、伤害、取消分支与逐 tick 图索引。
@@ -502,3 +503,40 @@ func check_zoffy_multi_combo_routes() -> void:
 			if str(ev.get("kind", "")) == "hit" and int(ev.get("player", -1)) == 0:
 				air_hits.append(str(ev.get("move", "")))
 	check(air_hits == ["launcher", "chase_light1", "chase_light2", "chase_end"], "zoffy →+K→Space→J→J→K 浮空追击全命中：" + str(air_hits))
+
+func check_zoffy_skills_and_supers(definition: UfeFighterDefinition) -> void:
+	for move_id in ["pulse", "ranged_forward", "low_pulse", "air_pulse", "motion_236", "motion_623", "motion_214", "motion_22", "motion_41236"]:
+		check(definition.moves.has(move_id), "zoffy 缺 I 远程技能：" + move_id)
+		if not definition.moves.has(move_id):
+			continue
+		var move: Dictionary = definition.moves[move_id]
+		check(str(move.get("kind", "")) in ["projectile", "guard"], "zoffy/%s 必须为远程或护壁类" % move_id)
+		for tick in range(move.get("frames", []).size()):
+			var frame: Dictionary = move.frames[tick]
+			check(frame.get("hitboxes", []).is_empty(), "zoffy/%s tick %d 不得含近战框" % [move_id, tick])
+			check(not frame.has("target"), "zoffy/%s tick %d 不得含抓投 target" % [move_id, tick])
+	var s1_shots: Array[String] = []
+	var s2_effects: Array[String] = []
+	var s3_shots: Array[String] = []
+	var s3_portrait := false
+	for frame in definition.moves.get("special", {}).get("frames", []):
+		for shot in frame.get("shots", []): s1_shots.append(str(shot.get("effect", "")))
+	for frame in definition.moves.get("special2", {}).get("frames", []):
+		for shot in frame.get("shots", []): s2_effects.append(str(shot.get("effect", "")))
+		for att in frame.get("attachments", []): s2_effects.append(str(att.get("effect", "")))
+	var s3_move: Dictionary = definition.moves.get("special3", {})
+	for frame in s3_move.get("frames", []):
+		if str(frame.get("cinematic_stage", "")) == "portrait": s3_portrait = true
+		for shot in frame.get("shots", []): s3_shots.append(str(shot.get("effect", "")))
+	check(s1_shots.has("zoffy_fx_zap_beam"), "zoffy special 须使用 zoffy_fx_zap_beam")
+	check(s2_effects.has("zoffy_fx_frost_flight") and s2_effects.has("zoffy_fx_frost_cone"), "zoffy special2 须使用 zoffy_fx_frost_flight 与 zoffy_fx_frost_cone")
+	check(s3_shots.has("zoffy_fx_m87_beam"), "zoffy special3 须使用 zoffy_fx_m87_beam")
+	check(s3_portrait and str(s3_move.get("feedback", {}).get("finish_effect", "")) == "zoffy_fx_m87_hit", "zoffy special3 须带 portrait 阶段与 finish_effect=zoffy_fx_m87_hit")
+	var burst_wave := false
+	var burst_q := false
+	for frame in definition.moves.get("burst", {}).get("frames", []):
+		for att in frame.get("attachments", []):
+			var eid := str(att.get("effect", ""))
+			if eid == "zoffy_fx_burst_wave": burst_wave = true
+			if eid.begins_with("zoffy_fx_q_charge"): burst_q = true
+	check(burst_wave and not burst_q, "zoffy burst 须挂载 zoffy_fx_burst_wave 且零 Q 蓄气圈")

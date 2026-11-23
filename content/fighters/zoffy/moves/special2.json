@@ -2,8 +2,8 @@
   "id": "special2",
   "display_name": "超级冻霜",
   "startup": 32,
-  "active": 32,
-  "recovery": 16,
+  "active": 24,
+  "recovery": 24,
   "damage": 300,
   "chip_damage": 30,
   "hitstun": 28,
@@ -38,7 +38,10 @@
       1,
       1,
       1
-    ]
+    ],
+    "projectile_impacts": {
+      "zoffy_fx_frost_flight": "zoffy_fx_frost_hit"
+    }
   },
   "cancel_rule": "完整收势后恢复行动，无招式取消",
   "audio": {
@@ -46,7 +49,7 @@
     "block": "guard"
   },
   "data_source": "超级冻霜：双掌前推的冷冻锥/场，淡青白光；原剧技能见 MOVES.md §1.4。锥体尺寸、300 伤害/30 削气为游戏编排；命中附带 120 tick 移动减速至 50%（walk/dash/backstep 位移，不改变出招、受击与硬直时序），减速数值为游戏编排。",
-  "production_note": "零基 tick32 发射单个 zoffy_fx_frost_flight 晶粒霜雾弹，speed6/life46/box[-18,-14,36,28] 与 chill120tick/50% 保持；首次呈现 tick33 至56 挂接 zoffy_fx_frost_cone，12图各2tick逐tick显式sprite，仅近掌喷发、无独立伤害。现装人物 sprite6–11 掌点为格内[136,82]、相对脚底[40,102]，新人物装机后须重测。保留原起手附件与 frost_hit；PixelFX离线组合，不是Q周身圈。",
+  "production_note": "2026-11-23 重制 16 格双掌前后错位蓄势前推冷水动作（80 tick：32/24/24）。tick0..31 逐帧对齐挂接 zoffy_fx_frost_charge_start；tick32 仅发射一次 zoffy_fx_frost_flight（speed=6, life=46, trail_effect=zoffy_fx_frost_trail, chill 120tick/50%）；tick32..55 挂接 12 帧近掌喷冰锥 zoffy_fx_frost_cone（每2tick进1帧），PixelFX 离线烘焙。",
   "chill": {
     "ticks": 120,
     "speed_percent": 50
@@ -59,22 +62,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          67,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -91,7 +94,7 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             41,
-            109
+            104
           ],
           "sprite": 0,
           "color": [
@@ -110,22 +113,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          67,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -137,7 +140,7 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             41,
-            109
+            104
           ],
           "sprite": 0,
           "color": [
@@ -156,22 +159,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          67,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -183,7 +186,7 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             41,
-            109
+            104
           ],
           "sprite": 1,
           "color": [
@@ -202,22 +205,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          67,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -229,7 +232,7 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             41,
-            109
+            104
           ],
           "sprite": 1,
           "color": [
@@ -248,22 +251,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          67,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -275,7 +278,7 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             41,
-            109
+            104
           ],
           "sprite": 2,
           "color": [
@@ -294,22 +297,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -50,
+          -49,
           0,
-          102,
-          49
-        ],
-        [
-          -28,
-          47,
-          67,
-          49
+          99,
+          48
         ],
         [
           -24,
+          47,
+          64,
+          48
+        ],
+        [
+          -16,
           94,
-          67,
-          49
+          64,
+          48
         ]
       ],
       "cancel": [],
@@ -320,8 +323,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            38,
-            102
+            41,
+            99
           ],
           "sprite": 2,
           "color": [
@@ -340,22 +343,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -50,
+          -49,
           0,
-          102,
-          49
-        ],
-        [
-          -28,
-          47,
-          67,
-          49
+          99,
+          48
         ],
         [
           -24,
+          47,
+          64,
+          48
+        ],
+        [
+          -16,
           94,
-          67,
-          49
+          64,
+          48
         ]
       ],
       "cancel": [],
@@ -366,8 +369,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            38,
-            102
+            41,
+            99
           ],
           "sprite": 3,
           "color": [
@@ -386,22 +389,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -50,
+          -49,
           0,
-          102,
-          49
-        ],
-        [
-          -28,
-          47,
-          67,
-          49
+          99,
+          48
         ],
         [
           -24,
+          47,
+          64,
+          48
+        ],
+        [
+          -16,
           94,
-          67,
-          49
+          64,
+          48
         ]
       ],
       "cancel": [],
@@ -412,8 +415,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            38,
-            102
+            41,
+            99
           ],
           "sprite": 3,
           "color": [
@@ -432,22 +435,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -50,
+          -49,
           0,
-          102,
-          49
-        ],
-        [
-          -28,
-          47,
-          67,
-          49
+          99,
+          48
         ],
         [
           -24,
+          47,
+          64,
+          48
+        ],
+        [
+          -16,
           94,
-          67,
-          49
+          64,
+          48
         ]
       ],
       "cancel": [],
@@ -458,8 +461,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            38,
-            102
+            41,
+            99
           ],
           "sprite": 4,
           "color": [
@@ -478,22 +481,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -50,
+          -49,
           0,
-          102,
-          49
-        ],
-        [
-          -28,
-          47,
-          67,
-          49
+          99,
+          48
         ],
         [
           -24,
+          47,
+          64,
+          48
+        ],
+        [
+          -16,
           94,
-          67,
-          49
+          64,
+          48
         ]
       ],
       "cancel": [],
@@ -504,8 +507,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            38,
-            102
+            41,
+            99
           ],
           "sprite": 4,
           "color": [
@@ -524,22 +527,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          47
+          99,
+          46
         ],
         [
-          -28,
+          -27,
           45,
-          68,
-          48
+          90,
+          46
         ],
         [
-          -23,
-          91,
-          63,
-          48
+          -18,
+          90,
+          44,
+          45
         ]
       ],
       "cancel": [],
@@ -550,8 +553,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            62,
+            84
           ],
           "sprite": 5,
           "color": [
@@ -570,22 +573,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          47
+          99,
+          46
         ],
         [
-          -28,
+          -27,
           45,
-          68,
-          48
+          90,
+          46
         ],
         [
-          -23,
-          91,
-          63,
-          48
+          -18,
+          90,
+          44,
+          45
         ]
       ],
       "cancel": [],
@@ -596,8 +599,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            62,
+            84
           ],
           "sprite": 5,
           "color": [
@@ -616,22 +619,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          47
+          99,
+          46
         ],
         [
-          -28,
+          -27,
           45,
-          68,
-          48
+          90,
+          46
         ],
         [
-          -23,
-          91,
-          63,
-          48
+          -18,
+          90,
+          44,
+          45
         ]
       ],
       "cancel": [],
@@ -642,8 +645,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            62,
+            84
           ],
           "sprite": 6,
           "color": [
@@ -662,22 +665,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          47
+          99,
+          46
         ],
         [
-          -28,
+          -27,
           45,
-          68,
-          48
+          90,
+          46
         ],
         [
-          -23,
-          91,
-          63,
-          48
+          -18,
+          90,
+          44,
+          45
         ]
       ],
       "cancel": [],
@@ -688,8 +691,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            62,
+            84
           ],
           "sprite": 6,
           "color": [
@@ -708,22 +711,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          47
+          99,
+          46
         ],
         [
-          -28,
+          -27,
           45,
-          68,
-          48
+          90,
+          46
         ],
         [
-          -23,
-          91,
-          63,
-          48
+          -18,
+          90,
+          44,
+          45
         ]
       ],
       "cancel": [],
@@ -734,8 +737,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            62,
+            84
           ],
           "sprite": 7,
           "color": [
@@ -754,22 +757,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -28,
-          46,
-          67,
-          48
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -23,
-          92,
-          63,
-          48
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -780,8 +783,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            51,
+            56
           ],
           "sprite": 7,
           "color": [
@@ -800,22 +803,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -28,
-          46,
-          67,
-          48
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -23,
-          92,
-          63,
-          48
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -826,8 +829,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            51,
+            56
           ],
           "sprite": 0,
           "color": [
@@ -846,22 +849,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -28,
-          46,
-          67,
-          48
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -23,
-          92,
-          63,
-          48
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -872,8 +875,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            51,
+            56
           ],
           "sprite": 0,
           "color": [
@@ -892,22 +895,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -28,
-          46,
-          67,
-          48
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -23,
-          92,
-          63,
-          48
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -918,8 +921,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            51,
+            56
           ],
           "sprite": 1,
           "color": [
@@ -938,22 +941,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -28,
-          46,
-          67,
-          48
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -23,
-          92,
-          63,
-          48
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -964,8 +967,8 @@
         {
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
-            35,
-            102
+            51,
+            56
           ],
           "sprite": 1,
           "color": [
@@ -984,482 +987,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          48
+          99,
+          45
         ],
         [
-          -27,
-          46,
-          70,
-          49
-        ],
-        [
-          -20,
-          93,
-          65,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            40,
-            102
-          ],
-          "sprite": 2,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          48
-        ],
-        [
-          -27,
-          46,
-          70,
-          49
-        ],
-        [
-          -20,
-          93,
-          65,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            40,
-            102
-          ],
-          "sprite": 2,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          48
-        ],
-        [
-          -27,
-          46,
-          70,
-          49
-        ],
-        [
-          -20,
-          93,
-          65,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            40,
-            102
-          ],
-          "sprite": 3,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          48
-        ],
-        [
-          -27,
-          46,
-          70,
-          49
-        ],
-        [
-          -20,
-          93,
-          65,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            40,
-            102
-          ],
-          "sprite": 3,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          48
-        ],
-        [
-          -27,
-          46,
-          70,
-          49
-        ],
-        [
-          -20,
-          93,
-          65,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            40,
-            102
-          ],
-          "sprite": 4,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 5,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
+          -49,
+          44,
+          105,
+          44
         ],
         [
           -25,
-          47,
-          76,
-          49
-        ],
-        [
-          -18,
-          94,
-          76,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            53,
-            104
-          ],
-          "sprite": 4,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 5,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -25,
-          47,
-          76,
-          49
-        ],
-        [
-          -18,
-          94,
-          76,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            53,
-            104
-          ],
-          "sprite": 5,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 5,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -25,
-          47,
-          76,
-          49
-        ],
-        [
-          -18,
-          94,
-          76,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            53,
-            104
-          ],
-          "sprite": 5,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 5,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -25,
-          47,
-          76,
-          49
-        ],
-        [
-          -18,
-          94,
-          76,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            53,
-            104
-          ],
-          "sprite": 6,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 5,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -25,
-          47,
-          76,
-          49
-        ],
-        [
-          -18,
-          94,
-          76,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_charge_start",
-          "anchor": [
-            53,
-            104
-          ],
-          "sprite": 6,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 6,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -24,
-          47,
-          88,
-          50
-        ],
-        [
-          -18,
-          95,
-          82,
-          50
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -1471,9 +1014,9 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             52,
-            112
+            56
           ],
-          "sprite": 7,
+          "sprite": 2,
           "color": [
             1,
             1,
@@ -1484,28 +1027,28 @@
       ]
     },
     {
-      "sprite": 6,
+      "sprite": 4,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          49
+          99,
+          45
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -49,
+          44,
+          105,
+          44
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -25,
+          87,
+          52,
+          44
         ]
       ],
       "cancel": [],
@@ -1517,7 +1060,467 @@
           "effect": "zoffy_fx_frost_charge_start",
           "anchor": [
             52,
-            112
+            56
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          45
+        ],
+        [
+          -49,
+          44,
+          105,
+          44
+        ],
+        [
+          -25,
+          87,
+          52,
+          44
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            52,
+            56
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          45
+        ],
+        [
+          -49,
+          44,
+          105,
+          44
+        ],
+        [
+          -25,
+          87,
+          52,
+          44
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            52,
+            56
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          45
+        ],
+        [
+          -49,
+          44,
+          105,
+          44
+        ],
+        [
+          -25,
+          87,
+          52,
+          44
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            52,
+            56
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          45
+        ],
+        [
+          -49,
+          44,
+          105,
+          44
+        ],
+        [
+          -25,
+          87,
+          52,
+          44
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            52,
+            56
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
+          ],
+          "sprite": 6,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
+          ],
+          "sprite": 6,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
+          ],
+          "sprite": 7,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          47
+        ],
+        [
+          -27,
+          46,
+          89,
+          46
+        ],
+        [
+          -15,
+          91,
+          44,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_charge_start",
+          "anchor": [
+            57,
+            73
           ],
           "sprite": 7,
           "color": [
@@ -1536,34 +1539,54 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
+          99,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          68,
+          48
         ],
         [
-          -18,
+          -16,
           95,
-          82,
-          50
+          81,
+          48
         ]
       ],
       "cancel": [],
       "events": [],
       "impact_effect": "impact_light",
       "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_cone",
+          "anchor": [
+            64,
+            104
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
       "shots": [
         {
           "effect": "zoffy_fx_frost_flight",
           "spawn": [
-            52,
-            112
+            64,
+            104
+          ],
+          "anchor": [
+            64,
+            104
           ],
           "box": [
             -18,
@@ -1579,11 +1602,7 @@
             1,
             1
           ],
-          "trail_effect": "zoffy_fx_frost_trail",
-          "anchor": [
-            52,
-            112
-          ]
+          "trail_effect": "zoffy_fx_frost_trail"
         }
       ]
     },
@@ -1594,22 +1613,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
+          99,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          68,
+          48
         ],
         [
-          -18,
+          -16,
           95,
-          82,
-          50
+          81,
+          48
         ]
       ],
       "cancel": [],
@@ -1620,8 +1639,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            64,
+            104
           ],
           "sprite": 0,
           "color": [
@@ -1640,22 +1659,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
+          99,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          68,
+          48
         ],
         [
-          -18,
+          -16,
           95,
-          82,
-          50
+          81,
+          48
         ]
       ],
       "cancel": [],
@@ -1666,10 +1685,10 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            64,
+            104
           ],
-          "sprite": 0,
+          "sprite": 1,
           "color": [
             1,
             1,
@@ -1680,28 +1699,28 @@
       ]
     },
     {
-      "sprite": 7,
+      "sprite": 6,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
+          99,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          68,
+          48
         ],
         [
-          -18,
+          -16,
           95,
-          82,
-          50
+          81,
+          48
         ]
       ],
       "cancel": [],
@@ -1712,8 +1731,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            64,
+            104
           ],
           "sprite": 1,
           "color": [
@@ -1732,22 +1751,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          48
         ],
         [
-          -24,
+          -22,
           47,
-          88,
-          50
+          90,
+          48
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -9,
+          94,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -1758,54 +1777,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
-          ],
-          "sprite": 1,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 7,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -24,
-          47,
-          88,
-          50
-        ],
-        [
-          -18,
-          95,
-          82,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_cone",
-          "anchor": [
-            52,
-            112
+            64,
+            94
           ],
           "sprite": 2,
           "color": [
@@ -1824,22 +1797,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          48
         ],
         [
-          -24,
+          -22,
           47,
-          88,
-          50
+          90,
+          48
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -9,
+          94,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -1850,8 +1823,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            64,
+            94
           ],
           "sprite": 2,
           "color": [
@@ -1870,22 +1843,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          48
         ],
         [
-          -24,
+          -22,
           47,
-          88,
-          50
+          90,
+          48
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -9,
+          94,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -1896,8 +1869,54 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            64,
+            94
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          90,
+          48
+        ],
+        [
+          -9,
+          94,
+          71,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_cone",
+          "anchor": [
+            64,
+            94
           ],
           "sprite": 3,
           "color": [
@@ -1916,22 +1935,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -1942,54 +1961,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
-          ],
-          "sprite": 3,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 8,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -24,
-          47,
-          88,
-          50
-        ],
-        [
-          -18,
-          95,
-          82,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_cone",
-          "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 4,
           "color": [
@@ -2008,22 +1981,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2034,8 +2007,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 4,
           "color": [
@@ -2054,22 +2027,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2080,8 +2053,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 5,
           "color": [
@@ -2100,22 +2073,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2126,8 +2099,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 5,
           "color": [
@@ -2146,22 +2119,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2172,8 +2145,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 6,
           "color": [
@@ -2192,22 +2165,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2218,8 +2191,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 6,
           "color": [
@@ -2238,22 +2211,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2264,8 +2237,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 7,
           "color": [
@@ -2284,22 +2257,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2310,8 +2283,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 7,
           "color": [
@@ -2324,28 +2297,28 @@
       ]
     },
     {
-      "sprite": 9,
+      "sprite": 10,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2356,8 +2329,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 8,
           "color": [
@@ -2376,22 +2349,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2402,8 +2375,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 8,
           "color": [
@@ -2422,22 +2395,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2448,8 +2421,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 9,
           "color": [
@@ -2468,22 +2441,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2494,8 +2467,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 9,
           "color": [
@@ -2508,28 +2481,28 @@
       ]
     },
     {
-      "sprite": 10,
+      "sprite": 11,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2540,54 +2513,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
-          ],
-          "sprite": 10,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ]
-        }
-      ]
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          49
-        ],
-        [
-          -24,
-          47,
-          88,
-          50
-        ],
-        [
-          -18,
-          95,
-          82,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard",
-      "attachments": [
-        {
-          "effect": "zoffy_fx_frost_cone",
-          "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 10,
           "color": [
@@ -2606,22 +2533,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2632,8 +2559,54 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
+          ],
+          "sprite": 10,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          47
+        ],
+        [
+          -21,
+          46,
+          91,
+          47
+        ],
+        [
+          -7,
+          92,
+          71,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_frost_cone",
+          "anchor": [
+            66,
+            90
           ],
           "sprite": 11,
           "color": [
@@ -2652,22 +2625,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          49
+          100,
+          47
         ],
         [
-          -24,
-          47,
-          88,
-          50
+          -21,
+          46,
+          91,
+          47
         ],
         [
-          -18,
-          95,
-          82,
-          50
+          -7,
+          92,
+          71,
+          47
         ]
       ],
       "cancel": [],
@@ -2678,8 +2651,8 @@
         {
           "effect": "zoffy_fx_frost_cone",
           "anchor": [
-            52,
-            112
+            66,
+            90
           ],
           "sprite": 11,
           "color": [
@@ -2692,28 +2665,208 @@
       ]
     },
     {
-      "sprite": 11,
+      "sprite": 12,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
+          48
+        ],
+        [
+          -22,
+          47,
+          89,
+          48
+        ],
+        [
+          -10,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          0,
+          100,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          83,
+          48
         ],
         [
-          -18,
+          -13,
           95,
-          82,
-          50
+          74,
+          48
         ]
       ],
       "cancel": [],
@@ -2722,28 +2875,28 @@
       "block_effect": "impact_guard"
     },
     {
-      "sprite": 11,
+      "sprite": 13,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
+          100,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          83,
+          48
         ],
         [
-          -18,
+          -13,
           95,
-          82,
-          50
+          74,
+          48
         ]
       ],
       "cancel": [],
@@ -2752,178 +2905,28 @@
       "block_effect": "impact_guard"
     },
     {
-      "sprite": 11,
+      "sprite": 13,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
+          100,
           49
         ],
         [
           -24,
-          47,
-          88,
-          50
+          48,
+          83,
+          48
         ],
         [
-          -18,
+          -13,
           95,
-          82,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 12,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          50
-        ],
-        [
-          -25,
-          48,
-          85,
-          50
-        ],
-        [
-          -18,
-          96,
-          80,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 12,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          50
-        ],
-        [
-          -25,
-          48,
-          85,
-          50
-        ],
-        [
-          -18,
-          96,
-          80,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 12,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          50
-        ],
-        [
-          -25,
-          48,
-          85,
-          50
-        ],
-        [
-          -18,
-          96,
-          80,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 12,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          50
-        ],
-        [
-          -25,
-          48,
-          85,
-          50
-        ],
-        [
-          -18,
-          96,
-          80,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 12,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          50
-        ],
-        [
-          -25,
-          48,
-          85,
-          50
-        ],
-        [
-          -18,
-          96,
-          80,
-          50
+          74,
+          48
         ]
       ],
       "cancel": [],
@@ -2938,22 +2941,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          50
+          100,
+          49
         ],
         [
-          -27,
+          -24,
           48,
-          76,
-          50
+          83,
+          48
         ],
         [
-          -20,
-          96,
-          78,
-          51
+          -13,
+          95,
+          74,
+          48
         ]
       ],
       "cancel": [],
@@ -2968,22 +2971,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
-          50
+          100,
+          49
         ],
         [
-          -27,
+          -24,
           48,
-          76,
-          50
+          83,
+          48
         ],
         [
-          -20,
-          96,
-          78,
-          51
+          -13,
+          95,
+          74,
+          48
         ]
       ],
       "cancel": [],
@@ -2998,22 +3001,232 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -50,
           0,
-          103,
+          100,
+          49
+        ],
+        [
+          -24,
+          48,
+          83,
+          48
+        ],
+        [
+          -13,
+          95,
+          74,
+          48
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          49
+        ],
+        [
+          -25,
+          48,
+          68,
+          49
+        ],
+        [
+          -19,
+          96,
+          68,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -30,
+          49,
+          68,
           50
         ],
         [
           -27,
-          48,
-          76,
-          50
-        ],
-        [
-          -20,
-          96,
-          78,
-          51
+          98,
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -3022,208 +3235,58 @@
       "block_effect": "impact_guard"
     },
     {
-      "sprite": 13,
+      "sprite": 15,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
+          99,
           50
         ],
         [
-          -27,
-          48,
-          76,
-          50
-        ],
-        [
-          -20,
-          96,
-          78,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 13,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
+          -30,
+          49,
+          68,
           50
         ],
         [
           -27,
-          48,
-          76,
+          98,
+          70,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_light",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
           50
         ],
         [
-          -20,
-          96,
-          78,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -28,
+          -30,
           49,
           68,
-          51
+          50
         ],
         [
-          -26,
+          -27,
           98,
-          73,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -28,
-          49,
-          68,
-          51
-        ],
-        [
-          -26,
-          98,
-          73,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -28,
-          49,
-          68,
-          51
-        ],
-        [
-          -26,
-          98,
-          73,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -28,
-          49,
-          68,
-          51
-        ],
-        [
-          -26,
-          98,
-          73,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -28,
-          49,
-          68,
-          51
-        ],
-        [
-          -26,
-          98,
-          73,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -3238,22 +3301,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          68,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -3268,22 +3331,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          68,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
+          70,
+          49
         ]
       ],
       "cancel": [],
@@ -3298,82 +3361,22 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -51,
+          -49,
           0,
-          103,
-          51
+          99,
+          50
         ],
         [
-          -32,
+          -30,
           49,
-          70,
-          51
+          68,
+          50
         ],
         [
-          -29,
+          -27,
           98,
-          74,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 15,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -32,
-          49,
           70,
-          51
-        ],
-        [
-          -29,
-          98,
-          74,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "impact_effect": "impact_light",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 15,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -51,
-          0,
-          103,
-          51
-        ],
-        [
-          -32,
-          49,
-          70,
-          51
-        ],
-        [
-          -29,
-          98,
-          74,
-          51
+          49
         ]
       ],
       "cancel": [],

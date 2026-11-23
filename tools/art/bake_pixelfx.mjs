@@ -27,8 +27,11 @@ const TOOL = fileURLToPath(import.meta.url);
 const ROOT = realpathSync(resolve(dirname(TOOL), '../..'));
 const REGISTRY = join(ROOT, 'content/presentation/phase3_projectiles.json');
 const OUTPUT = join(ROOT, 'assets/fx/phase3');
-const ICE = ['#102e47', '#225574', '#397d9b', '#62adc6', '#a1dce6', '#d9f5f3', '#ffffff'];
+const ICE = ['#0b2840', '#184e6e', '#2d82a6', '#5ec0db', '#9ee6f2', '#ddf9fc', '#ffffff'];
 const ZAP = ['#09294b', '#145585', '#237faa', '#50bdd6', '#9beaf2', '#dbfbfa', '#ffffff'];
+const ZAP_GOLD = ['#1b1248', '#2f2d8c', '#4b65d6', '#74a8ff', '#b8e2ff', '#fff0a8', '#ffffff'];
+const M87_SOLAR = ['#1b1b5e', '#2649b8', '#3c8cf5', '#82d4ff', '#d6f7ff', '#fff4b8', '#ffffff'];
+const RECHARGE_GOLD = ['#242008', '#5c4b10', '#a68218', '#e3ba30', '#ffe36e', '#fff6bd', '#ffffff'];
 const RECIPES = {
   fx_status_chill: {
     kind: 'status_chill', folder: 'shared', dedicated_to: null, seed: 605160,
@@ -45,6 +48,16 @@ const RECIPES = {
     frames: 4, ticks: 1, loop: false, palette: ZAP, radius: 14, rays: 6,
     description: 'Brief palm muzzle ring and ray burst on palm-shot launch.',
   },
+  zoffy_fx_pulse_trail: {
+    kind: 'trail_motes', seed: 605170, cell: [64, 40], anchor: [32, 20],
+    frames: 4, ticks: 2, loop: true, palette: ZAP, radius: 11, shards: 5,
+    description: 'Soft dispersing cyan energy motes trailing behind Zoffy palm bolt.',
+  },
+  zoffy_fx_pulse_hit: {
+    kind: 'impact_nova', seed: 605171, cell: [88, 88], anchor: [44, 44],
+    frames: 6, ticks: 2, loop: false, palette: ZAP, radius: 28, rings: 2,
+    description: 'Crisp electric palm-shot impact star and dispersing spark ring.',
+  },
   zoffy_fx_specium_start: {
     kind: 'muzzle_flare', seed: 605163, cell: [64, 64], anchor: [32, 32],
     frames: 4, ticks: 1, loop: false, palette: ZAP, radius: 22, rays: 8, cross: true,
@@ -55,45 +68,167 @@ const RECIPES = {
     frames: 10, ticks: 1, loop: false, palette: ZAP, length: 340,
     description: 'Tokusatsu Specium Ray: dazzling white core, ice-blue rim, cross flare at hand blade, and dense crackling vertical/diagonal Specium spark shower.',
   },
+  zoffy_fx_specium_hit: {
+    kind: 'impact_nova', seed: 605172, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: false, palette: ZAP, radius: 44, rings: 3, cross: true,
+    description: 'Crackling Specium Ray cross-flare impact explosion and electric shower.',
+  },
+  zoffy_fx_zap_charge_start: {
+    kind: 'charge_vortex', variant: 'lightning', seed: 605173, cell: [112, 112], anchor: [56, 56],
+    frames: 8, ticks: 2, loop: true, palette: ZAP_GOLD, radius: 36,
+    description: 'S1 Z-Ray startup high-voltage cobalt-gold Tesla arcs converging between both palms.',
+  },
   zoffy_fx_zap_beam: {
-    kind: 'zap_lightning_beam', seed: 605165, cell: [384, 112], anchor: [14, 56],
-    frames: 26, ticks: 1, loop: false, palette: ZAP, length: 360,
-    description: 'High-voltage Z-Ray branching electric arcs and spark discharge from dual forward palms; exact 26 pose-clock phases.',
+    kind: 'zap_lightning_beam', seed: 605165, cell: [400, 112], anchor: [20, 56],
+    frames: 26, ticks: 1, loop: false, palette: ZAP_GOLD, length: 360,
+    description: 'S1 Z-Ray high-voltage golden-white and cobalt-violet braided jagged lightning beam with Tesla forks and voltage rings.',
+  },
+  zoffy_fx_zap_hit: {
+    kind: 'impact_nova', variant: 'lightning', seed: 605174, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: false, palette: ZAP_GOLD, radius: 46, rings: 2, bolts: 6,
+    description: 'S1 Z-Ray jagged high-voltage electrical arc detonation.',
+  },
+  zoffy_fx_frost_charge_start: {
+    kind: 'charge_vortex', variant: 'frost', seed: 605175, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: true, palette: ICE, radius: 40,
+    description: 'S2 Ultra Frost swirling sub-zero diamond ice-crystal gathering vortex.',
   },
   zoffy_fx_frost_flight: {
-    kind: 'mist_projectile', seed: 605166, cell: [112, 80], anchor: [56, 40],
+    kind: 'mist_projectile', seed: 605166, cell: [144, 104], anchor: [72, 52],
     frames: 8, ticks: 3, loop: true, palette: ICE,
-    description: 'Dense swirling cryogenic blizzard vortex embedded with faceted diamond ice crystals and frost motes.',
+    description: 'S2 Ultra Frost massive swirling cryogenic blizzard vortex embedded with faceted diamond ice spears.',
   },
   zoffy_fx_frost_cone: {
-    kind: 'dual_frost_cone', seed: 605167, cell: [160, 96], anchor: [10, 42],
-    frames: 12, ticks: 2, loop: false, palette: ICE, max_reach: 146,
-    description: 'Twin-stream cryogenic frost blast erupting simultaneously from Zoffy upper and lower palms, billowing forward with ice crystals.',
+    kind: 'dual_frost_cone', seed: 605167, cell: [208, 120], anchor: [14, 60],
+    frames: 12, ticks: 2, loop: false, palette: ICE, max_reach: 190,
+    description: 'S2 Ultra Frost billowing twin-stream sub-zero mist blast packed with ice shards from cupped palms.',
+  },
+  zoffy_fx_frost_trail: {
+    kind: 'trail_motes', variant: 'frost', seed: 605176, cell: [128, 96], anchor: [64, 48],
+    frames: 6, ticks: 3, loop: true, palette: ICE, radius: 28, shards: 7,
+    description: 'Drifting freezing mist plumes and glittering crystal shards.',
   },
   zoffy_fx_frost_hit: {
-    kind: 'frost_impact', seed: 605168, cell: [96, 96], anchor: [48, 48],
+    kind: 'frost_impact', seed: 605168, cell: [128, 128], anchor: [64, 64],
     frames: 8, ticks: 2, loop: false, palette: ICE,
-    description: 'Shattering cryogenic crystal burst and freezing cold vapor on Ultra Frost hit.',
+    description: 'S2 Ultra Frost shattering glacier crystal nova and sub-zero vapor cloud.',
   },
   zoffy_fx_air_zap_beam: {
     kind: 'diagonal_beam', seed: 605154, cell: [272, 168], anchor: [16, 24],
-    frames: 8, ticks: 1, loop: false, palette: ZAP,
+    frames: 8, ticks: 1, loop: false, palette: ZAP_GOLD,
     length: 260, direction: [2, 1], half_width: 11,
     description: 'Airborne Z electric beam, authored diagonally down-right; 260 native pixels along its axis.',
   },
+  zoffy_fx_m87_charge_start: {
+    kind: 'charge_vortex', variant: 'solar', seed: 605177, cell: [144, 144], anchor: [72, 72],
+    frames: 12, ticks: 2, loop: true, palette: M87_SOLAR, radius: 48,
+    description: 'S3 M87 Beam 870,000-degree imploding solar-sapphire thermal core with radiating shock rings.',
+  },
   zoffy_fx_m87_beam: {
-    kind: 'native_reach', seed: null, cell: [592, 120], anchor: [18, 60],
-    frames: 36, ticks: 1, loop: false,
-    source_atlas: 'art/fighters/zoffy/fx/m87_beam-source.png',
-    source_sha256: 'bf204cbc1268cfd494fc097d72662d9c4ef9f182a77d89e770d133c53d95cf74',
-    source_cell: [640, 120], source_columns: 4, cut_columns: [160, 48], max_reach: 560,
-    description: 'Preserve every original PixelFX material pixel except 48 columns of common straight shaft; never resize, repaint, or change timing.',
+    kind: 'm87_super_beam', seed: 605178, cell: [608, 128], anchor: [24, 64],
+    frames: 36, ticks: 1, loop: false, palette: M87_SOLAR, length: 560, max_reach: 560,
+    description: 'S3 M87 Beam A-Type: colossal blinding white-gold thermal core, blazing azure plasma sheath, rushing concentric heat-shock rings across 560px, and solar cross flare.',
+  },
+  zoffy_fx_m87_hit: {
+    kind: 'impact_nova', variant: 'solar', seed: 605179, cell: [160, 160], anchor: [80, 80],
+    frames: 10, ticks: 2, loop: false, palette: M87_SOLAR, radius: 60, rings: 4, cross: true,
+    description: 'S3 M87 Beam devastating white-gold supernova explosion with concentric thermal shockwaves.',
+  },
+  zoffy_fx_orb_start: {
+    kind: 'muzzle_flare', seed: 605180, cell: [64, 64], anchor: [32, 32],
+    frames: 4, ticks: 1, loop: false, palette: ZAP, radius: 18, rays: 8,
+    description: 'Dual-palm plasma orb muzzle flare.',
+  },
+  zoffy_fx_orb_flight: {
+    kind: 'plasma_orb', seed: 605181, cell: [112, 72], anchor: [68, 36],
+    frames: 8, ticks: 2, loop: true, palette: ZAP, radius: 17, comet: true,
+    description: 'Twin-palm swirling cyan-white comet plasma orb with forward corona and wake.',
+  },
+  zoffy_fx_orb_trail: {
+    kind: 'trail_motes', seed: 605182, cell: [88, 56], anchor: [44, 28],
+    frames: 6, ticks: 2, loop: true, palette: ZAP, radius: 16, shards: 6,
+    description: 'Swirling plasma orb wake sparks.',
+  },
+  zoffy_fx_orb_hit: {
+    kind: 'impact_nova', seed: 605183, cell: [112, 112], anchor: [56, 56],
+    frames: 8, ticks: 2, loop: false, palette: ZAP, radius: 38, rings: 2,
+    description: 'Twin-palm plasma orb radial detonation.',
+  },
+  zoffy_fx_rise_start: {
+    kind: 'muzzle_flare', seed: 605184, cell: [72, 72], anchor: [36, 36],
+    frames: 4, ticks: 1, loop: false, palette: ZAP_GOLD, radius: 22, rays: 8, cross: true,
+    description: 'Anti-air rising lance upward-diagonal muzzle burst.',
+  },
+  zoffy_fx_rise_ray_flight: {
+    kind: 'rise_lance', seed: 605185, cell: [128, 112], anchor: [72, 48],
+    frames: 8, ticks: 2, loop: true, palette: ZAP_GOLD, length: 48,
+    description: 'Upward-right piercing skyward plasma arrow with electric trailing fins.',
+  },
+  zoffy_fx_rise_trail: {
+    kind: 'trail_motes', seed: 605186, cell: [96, 96], anchor: [48, 48],
+    frames: 6, ticks: 2, loop: true, palette: ZAP_GOLD, radius: 20, shards: 7,
+    description: 'Golden-blue sparks trailing behind rising anti-air lance.',
+  },
+  zoffy_fx_rise_hit: {
+    kind: 'impact_nova', variant: 'lightning', seed: 605187, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: false, palette: ZAP_GOLD, radius: 44, rings: 2, bolts: 4,
+    description: 'Anti-air rising lance electric impact burst.',
+  },
+  zoffy_fx_absorb_vortex: {
+    kind: 'charge_vortex', variant: 'absorb', seed: 605188, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: true, palette: RECHARGE_GOLD, radius: 44,
+    description: 'Ultra-Converter energy-absorption golden prism & inward drawing cyclone ahead of Zoffy palms.',
+  },
+  zoffy_fx_recharge_counter_flight: {
+    kind: 'plasma_orb', variant: 'lance', seed: 605189, cell: [128, 80], anchor: [80, 40],
+    frames: 8, ticks: 2, loop: true, palette: RECHARGE_GOLD, radius: 20, comet: true,
+    description: 'Refined golden energy return lance released after projectile absorption.',
+  },
+  zoffy_fx_recharge_counter_trail: {
+    kind: 'trail_motes', seed: 605190, cell: [96, 64], anchor: [48, 32],
+    frames: 6, ticks: 2, loop: true, palette: RECHARGE_GOLD, radius: 18, shards: 7,
+    description: 'Luminous golden counter-beam spark trail.',
+  },
+  zoffy_fx_recharge_counter_hit: {
+    kind: 'impact_nova', variant: 'solar', seed: 605191, cell: [128, 128], anchor: [64, 64],
+    frames: 8, ticks: 2, loop: false, palette: RECHARGE_GOLD, radius: 46, rings: 3, cross: true,
+    description: 'Radiant golden Ultra-Converter counter detonation.',
+  },
+  zoffy_fx_barrier_start: {
+    kind: 'muzzle_flare', seed: 605192, cell: [80, 96], anchor: [40, 48],
+    frames: 6, ticks: 1, loop: false, palette: ZAP, radius: 28, rays: 6,
+    description: 'Projection spark flash as twin palms deploy the energy barrier.',
   },
   zoffy_fx_barrier: {
     kind: 'barrier', seed: 605155, cell: [90, 128], anchor: [8, 64],
     frames: 8, ticks: 2, loop: true, palette: ZAP,
     visible_bounds: [0, -56, 74, 112],
-    description: 'Six existing PixelFX electric-beam strips form a forward hexagonal wall, matching the existing interception box; no Q aura.',
+    description: 'Luminous honeycomb hexagonal energy wall with internal energy lattice and crackling electric arcs matching the interception bounds.',
+  },
+  zoffy_fx_heavy_orb_start: {
+    kind: 'charge_vortex', variant: 'solar', seed: 605193, cell: [96, 96], anchor: [48, 48],
+    frames: 6, ticks: 2, loop: false, palette: RECHARGE_GOLD, radius: 32,
+    description: 'Heavy twin-palm charged energy buildup between braced hands.',
+  },
+  zoffy_fx_heavy_orb_flight: {
+    kind: 'plasma_orb', variant: 'heavy', seed: 605194, cell: [128, 96], anchor: [74, 48],
+    frames: 8, ticks: 2, loop: true, palette: RECHARGE_GOLD, radius: 22, comet: true,
+    description: 'Heavy multi-ring golden-white explosive plasma sphere with blazing corona.',
+  },
+  zoffy_fx_heavy_orb_trail: {
+    kind: 'trail_motes', seed: 605195, cell: [96, 72], anchor: [48, 36],
+    frames: 6, ticks: 2, loop: true, palette: RECHARGE_GOLD, radius: 20, shards: 8,
+    description: 'Golden-white plasma sparks trailing behind heavy charged orb.',
+  },
+  zoffy_fx_heavy_orb_hit: {
+    kind: 'impact_nova', variant: 'solar', seed: 605196, cell: [144, 144], anchor: [72, 72],
+    frames: 8, ticks: 2, loop: false, palette: RECHARGE_GOLD, radius: 52, rings: 3, cross: true,
+    description: 'Heavy explosive shockwave detonation for I+↖ charged blast.',
+  },
+  zoffy_fx_burst_wave: {
+    kind: 'burst_wave', seed: 605197, cell: [192, 192], anchor: [96, 104],
+    frames: 8, ticks: 2, loop: false, palette: RECHARGE_GOLD, radius: 74,
+    description: 'Symmetrical golden-white radial escape shockwave burst on U+Q burst release (not a Q charge aura).',
   },
 };
 const cache = new Map();
@@ -362,33 +497,40 @@ async function speciumBeamFrame(recipe, index) {
 function zapLightningBeamFrame(recipe, index) {
   const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
   const C = fit(recipe.palette, 7);
-  const fade = index < 2 ? 0.9 : index > 21 ? clamp((26 - index) / 4.5, 0.25, 1) : 1.0;
-  const reach = index === 0 ? 190 : index === 1 ? 315 : recipe.length;
+  const fade = index < 2 ? 0.92 : index > 21 ? clamp((26 - index) / 4.5, 0.25, 1) : 1.0;
+  const reach = index === 0 ? 190 : index === 1 ? 315 : Math.min(recipe.length, w - ax - 8);
   const r = new Rng(recipe.seed + Math.floor(index / 2) * 131 + (index % 2) * 17);
   return renderCanvas(w, h, p => {
-    // Punchy high-voltage plasma spine (visible weight matching M87 scale tier)
-    p.beam(ax, ay, ax + reach, ay, 9.5 * fade, (u, v) => {
+    // High-voltage cobalt-violet outer aura & bright golden-white plasma core (unmistakably Z-Lightning)
+    p.beam(ax, ay, ax + reach - 12, ay, 11.5 * fade, (u, v) => {
       const taper = 1 - Math.max(0, u - 0.92) * 8;
       if (v > taper) return 0;
-      return v < 0.36 ? WHITE : v < 0.65 ? C[5] : v < 0.86 ? C[4] : C[3];
+      return v < 0.34 ? WHITE : v < 0.62 ? C[5] : v < 0.84 ? C[4] : C[2];
     }, fade);
+    // Pulsing electric voltage shock rings snapping down the discharge axis
+    const step = 62;
+    const offset = (index * 15) % step;
+    for (let rx = ax + 24 + offset; rx < ax + reach - 14; rx += step) {
+      const ry = 13 + ((Math.round(rx) + index * 3) % 5);
+      p.ellipse(rx, ay, 4.5, ry * fade, C[4], 0.36 * fade);
+      p.ring(rx, ay, ry * 0.72 * fade, 1.5, index % 2 === 0 ? C[5] : C[3], 0.78 * fade);
+    }
     // Bold braided jagged lightning paths with sharp high-voltage forks
-    for (const off of [-8, 0, 8]) {
-      const mainPts = bolt(r, ax + 2, ay + off * 0.5, ax + reach, ay + off * 0.35, { jag: 0.055, depth: 5 })
+    for (const off of [-10, 0, 10]) {
+      const mainPts = bolt(r, ax + 2, ay + off * 0.55, ax + reach - 2, ay + off * 0.35, { jag: 0.065, depth: 5 })
         .map(([px, py]) => [clamp(px, 6, w - 7), clamp(py, 10, h - 11)]);
-      drawArcPoly(p, mainPts, [off === 0 ? WHITE : C[5], C[3]], 2);
-      const branchPaths = forks(r, mainPts, { count: 5, len: 28, jag: 0.3, spread: 0.9 })
+      drawArcPoly(p, mainPts, [off === 0 ? WHITE : C[5], C[3]], off === 0 ? 2 : 1);
+      const branchPaths = forks(r, mainPts, { count: 6, len: 30, jag: 0.32, spread: 0.95 })
         .map(path => path.map(([px, py]) => [clamp(px, 6, w - 7), clamp(py, 8, h - 9)]));
-      for (const br of branchPaths) drawArcPoly(p, br, [C[5], C[3]], 1);
+      for (const br of branchPaths) drawArcPoly(p, br, [C[5], C[2]], 1);
     }
-    // Electric discharge bursts along the beam and twin-palm root flare
-    for (let s = 0; s < 18; s++) {
-      const sx = ax + r.range(10, reach - 8);
-      const sy = clamp(ay + r.range(-20, 20), 10, h - 11);
-      sparkle(p, sx, sy, r.chance(0.4) ? 3 : 2, s % 2 === 0 ? WHITE : C[5], C[3], 0.85 * fade);
+    for (let s = 0; s < 20; s++) {
+      const sx = clamp(ax + r.range(10, reach - 8), 8, w - 9);
+      const sy = clamp(ay + r.range(-24, 24), 10, h - 11);
+      sparkle(p, sx, sy, r.chance(0.42) ? 3 : 2, s % 2 === 0 ? WHITE : C[5], C[3], 0.88 * fade);
     }
-    flare(p, ax + 2, ay, 10 * fade + 3, fade, recipe.palette);
-    p.circle(ax + 2, ay, 4.5 * fade, WHITE, 1);
+    flare(p, ax + 2, ay, 13 * fade, fade, recipe.palette);
+    p.circle(ax + 2, ay, 5 * fade, WHITE, 1);
   });
 }
 
@@ -521,23 +663,62 @@ async function beamFrame(recipe, index) {
 }
 
 async function barrierFrame(recipe, index) {
-  const target = blank(...recipe.cell);
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const target = blank(w, h);
   const beam = await source('arcane/arcane-beam', recipe.seed, recipe.palette);
   const pixels = frameAt(beam, index / recipe.frames * 1.2);
-  // Placement of module strips, not newly drawn polygon pixels. The outer
-  // bounds deliberately coincide with the unchanged simulation rectangle.
   const vertices = [[37, -56], [73, -32], [73, 31], [37, 55], [0, 31], [0, -32]];
+  const insideHex = (px, py) => {
+    for (let i = 0; i < vertices.length; i++) {
+      const a = vertices[i], b = vertices[(i + 1) % vertices.length];
+      if ((b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]) < 0) return false;
+    }
+    return true;
+  };
+  const C = fit(recipe.palette, 7);
+  const phase = index / recipe.frames;
+  const inner = renderCanvas(w, h, p => {
+    const r = new Rng(recipe.seed + index * 29);
+    // Translucent cyan energy field + hexagonal honeycomb sub-cells
+    for (let cy = -40; cy <= 40; cy += 22) {
+      for (let cx = 14; cx <= 60; cx += 20) {
+        const jx = ax + cx + ((Math.round((cy + 40) / 22) % 2) ? 9 : 0);
+        const jy = ay + cy;
+        p.disc(jx, jy, 11, C[3], dd => 0.34 * (1 - dd * dd));
+        for (let e = 0; e < 6; e++) {
+          const a0 = (e / 6) * TAU, a1 = ((e + 1) / 6) * TAU;
+          p.line(jx + Math.cos(a0) * 9, jy + Math.sin(a0) * 9, jx + Math.cos(a1) * 9, jy + Math.sin(a1) * 9, C[4], 0.72);
+        }
+      }
+    }
+    // Sweeping upward specular sheen band
+    const sweepY = 50 - phase * 100;
+    p.line(ax + 3, ay + sweepY, ax + 70, ay + sweepY - 12, WHITE, 0.9);
+    p.line(ax + 3, ay + sweepY + 3, ax + 70, ay + sweepY - 9, C[5], 0.75);
+    // Internal crackling arc & glowing rim nodes
+    const arcPts = bolt(r, ax + 12, ay - 30 + (index % 3) * 8, ax + 62, ay + 24 - (index % 2) * 10, { jag: 0.14, depth: 3 })
+      .map(([px, py]) => [clamp(px, ax + 5, ax + 68), clamp(py, ay - 46, ay + 46)]);
+    drawArcPoly(p, arcPts, [WHITE, C[4]], 1);
+    for (let vi = 0; vi < vertices.length; vi++) {
+      const [vx, vy] = vertices[vi];
+      sparkle(p, ax + vx, ay + vy, vi === index % 6 ? 3 : 2, WHITE, C[5], 0.9);
+    }
+  });
+  const [bx, by, bw, bh] = recipe.visible_bounds;
   for (let y = 0; y < target.height; y++) {
     for (let x = 0; x < target.width; x++) {
-      const px = x - recipe.anchor[0], py = y - recipe.anchor[1];
-      const [bx, by, bw, bh] = recipe.visible_bounds;
+      const px = x - ax, py = y - ay;
       if (px < bx || px >= bx + bw || py < by || py >= by + bh) continue;
+      if (insideHex(px, py)) {
+        const ii = (y * w + x) * 4;
+        if (inner.data[ii + 3]) over(target, x, y, inner.data.subarray(ii, ii + 4), 0.92);
+      }
       for (let edge = 0; edge < vertices.length; edge++) {
         const a = vertices[edge], b = vertices[(edge + 1) % vertices.length];
         const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
         const along = ((px - a[0]) * dx + (py - a[1]) * dy) / length;
         const across = (-(px - a[0]) * dy + (py - a[1]) * dx) / length;
-        if (along < -1 || along > length + 1 || Math.abs(across) > 2.6) continue;
+        if (along < -1 || along > length + 1 || Math.abs(across) > 2.8) continue;
         const sx = 41 + 12 + ((Math.round(along) + edge * 19 + 144) % 144);
         const sy = clamp(Math.round(60 + across / 0.35), 0, beam.h - 1);
         const i = (sy * beam.w + sx) * 4;
@@ -546,6 +727,320 @@ async function barrierFrame(recipe, index) {
     }
   }
   return target;
+}
+
+function m87SuperBeamFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const env = index === 0 ? 0.55 : index === 1 ? 0.85 : index < 27 ? 1.0 : clamp((36 - index) / 9.5, 0.25, 1.0);
+  const reach = index === 0 ? 190 : index === 1 ? 340 : index === 2 ? 470 : Math.min(recipe.length, w - ax - 12);
+  const r = new Rng(recipe.seed + Math.floor(index / 2) * 73 + (index % 2) * 19);
+  const frame = renderCanvas(w, h, p => {
+    const pulse = 1 + 0.08 * Math.sin(index * 0.9);
+    const outerRadius = clamp(25 * env * pulse, 5, Math.floor(h / 2) - 10);
+    const xEnd = ax + Math.max(40, reach - Math.ceil(outerRadius) - 1);
+    // Colossal azure/sapphire thermal sheath + blazing white-gold 870,000-degree core
+    p.beam(ax + 4, ay, xEnd, ay, outerRadius, (u, v) => {
+      const tipTaper = 1 - Math.max(0, u - 0.94) * 10;
+      if (v > tipTaper) return 0;
+      if (v < 0.30) return WHITE;
+      if (v < 0.48) return C[5];
+      if (v < 0.68) return C[4];
+      if (v < 0.86) return C[3];
+      return C[2];
+    }, env);
+    // Swirling golden-white & cyan helix ribbons racing down the beam body
+    for (const dir of [-1, 1]) {
+      const pts = [];
+      for (let s = 0; s <= 28; s++) {
+        const u = s / 28;
+        const sx = clamp(ax + u * (reach - 4), 6, ax + reach);
+        const sy = clamp(ay + dir * Math.sin(u * 14 - index * 0.95) * (outerRadius * 0.72), 8, h - 9);
+        pts.push([sx, sy]);
+      }
+      drawArcPoly(p, pts, [dir > 0 ? WHITE : C[5], C[3]], 1);
+    }
+    // Rapidly advancing concentric elliptical shockwave rings across 560px reach
+    const spacing = 84;
+    const scroll = (index * 24) % spacing;
+    for (let rx = ax + 24 + scroll; rx < ax + reach - 14; rx += spacing) {
+      const ry = clamp((outerRadius + 8) * env, 8, Math.floor(h / 2) - 8);
+      p.ellipse(rx, ay, 7.5, ry, C[4], 0.34 * env);
+      p.line(rx, ay - ry, rx + 3, ay - ry * 0.45, WHITE, 0.88 * env);
+      p.line(rx + 3, ay - ry * 0.45, rx + 3, ay + ry * 0.45, C[5], 0.92 * env);
+      p.line(rx + 3, ay + ry * 0.45, rx, ay + ry, WHITE, 0.88 * env);
+    }
+    // Radiating thermal sparks along the boundary sheath (kept strictly <= ax + reach)
+    for (let k = 0; k < 28; k++) {
+      const sx = clamp(ax + r.range(6, reach - 8), 8, ax + reach - 2);
+      const side = k % 2 === 0 ? -1 : 1;
+      const sy = clamp(ay + side * r.range(outerRadius * 0.4, outerRadius + 10), 8, h - 9);
+      sparkle(p, sx, sy, k % 3 === 0 ? 3 : 2, k % 2 === 0 ? WHITE : C[5], C[4], 0.85 * env);
+    }
+    // Signature vertical-horizontal solar flare cross at Zoffy right palm
+    const flareR = clamp(Math.round(28 * env), 8, Math.floor(h / 2) - 8);
+    flare(p, ax + 2, ay, flareR * 0.65, env, recipe.palette);
+    p.line(ax + 2, clamp(ay - flareR * 1.15, 7, h - 8), ax + 2, clamp(ay + flareR * 1.15, 7, h - 8), u => Math.abs(u - 0.5) < 0.32 ? WHITE : C[5], env);
+    p.circle(ax + 2, ay, Math.max(3, 8 * env), WHITE, 1);
+  });
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x < 5 || x >= w - 5 || y < 5 || y >= h - 5 || x > ax + recipe.length) {
+        frame.data.fill(0, (y * w + x) * 4, (y * w + x) * 4 + 4);
+      }
+    }
+  }
+  return frame;
+}
+
+function chargeVortexFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const phase = index / recipe.frames;
+  const R = recipe.radius ?? 36;
+  const rng = new Rng(recipe.seed + index * 23);
+  return renderCanvas(w, h, p => {
+    const coreR = 5 + 3 * Math.sin(phase * TAU);
+    p.disc(ax, ay, Math.min(R * 0.52, Math.floor(Math.min(w, h) / 2) - 10), C[3], dd => 0.48 * (1 - dd * dd));
+    if (recipe.variant === 'lightning') {
+      p.ring(ax, ay, R * (0.85 - 0.25 * phase), 2, C[4], 0.82);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + phase * TAU;
+        const sx = clamp(ax + Math.cos(a) * R * 0.9, 8, w - 9);
+        const sy = clamp(ay + Math.sin(a) * R * 0.9, 8, h - 9);
+        const pts = bolt(rng, sx, sy, ax, ay, { jag: 0.16, depth: 3 })
+          .map(([px, py]) => [clamp(px, 8, w - 9), clamp(py, 8, h - 9)]);
+        drawArcPoly(p, pts, [WHITE, C[4]], 1);
+      }
+      for (let s = 0; s < 10; s++) {
+        const u = (s / 10 + phase) % 1;
+        const ang = u * TAU * 1.5 + s * 1.1;
+        const rad = R * (1 - u * 0.72);
+        sparkle(p, clamp(ax + Math.cos(ang) * rad, 8, w - 9), clamp(ay + Math.sin(ang) * rad, 8, h - 9), s % 2 ? 2 : 3, WHITE, C[5], 0.9);
+      }
+    } else if (recipe.variant === 'frost') {
+      for (let i = 0; i < 6; i++) {
+        const u = (phase + i / 6) % 1;
+        const ang = (i / 6) * TAU + phase * TAU;
+        const rad = R * (0.28 + 0.62 * (1 - u));
+        const cx = clamp(ax + Math.cos(ang) * rad, 10, w - 11);
+        const cy = clamp(ay + Math.sin(ang) * rad, 10, h - 11);
+        diamondCrystal(p, cx, cy, 4, 5, recipe.palette, u);
+      }
+      for (let m = 0; m < 10; m++) {
+        const ang = (m / 10) * TAU - phase * TAU;
+        const rad = R * 0.55;
+        p.disc(clamp(ax + Math.cos(ang) * rad, 10, w - 11), clamp(ay + Math.sin(ang) * rad, 10, h - 11), 6, C[4], dd => 0.35 * (1 - dd * dd));
+      }
+    } else if (recipe.variant === 'absorb') {
+      // Converging hexagonal prism barrier & inward energy streams into palms
+      for (let e = 0; e < 6; e++) {
+        const a0 = (e / 6) * TAU + phase * 0.35, a1 = ((e + 1) / 6) * TAU + phase * 0.35;
+        const rr = R * (0.85 - 0.12 * Math.sin(phase * TAU));
+        p.line(ax + Math.cos(a0) * rr, ay + Math.sin(a0) * rr, ax + Math.cos(a1) * rr, ay + Math.sin(a1) * rr, e % 2 ? C[5] : C[4], 0.92);
+      }
+      for (let s = 0; s < 12; s++) {
+        const u = (s / 12 + phase) % 1;
+        const a = (s / 12) * TAU + phase * TAU * 0.5;
+        const r0 = R * (1 - u * 0.78), r1 = Math.max(4, r0 - 8);
+        p.line(ax + Math.cos(a) * r0, ay + Math.sin(a) * r0, ax + Math.cos(a) * r1, ay + Math.sin(a) * r1, u > 0.6 ? WHITE : C[5], 0.9);
+      }
+    } else {
+      // Solar / M87 thermal implosion & inward compression rings
+      const implRing = R * (1.0 - (phase % 0.5) * 1.45);
+      p.ring(ax, ay, Math.max(8, implRing), 2.2, C[5], 0.88);
+      p.ring(ax, ay, R * 0.62, 1.8, C[4], 0.72);
+      for (let s = 0; s < 12; s++) {
+        const u = (s / 12 + phase * 1.5) % 1;
+        const a = (s / 12) * TAU + phase * 0.8;
+        const r0 = R * (1 - u * 0.82), r1 = Math.max(3, r0 - 9);
+        p.line(clamp(ax + Math.cos(a) * r0, 7, w - 8), clamp(ay + Math.sin(a) * r0, 7, h - 8),
+          clamp(ax + Math.cos(a) * r1, 7, w - 8), clamp(ay + Math.sin(a) * r1, 7, h - 8),
+          s % 3 === 0 ? WHITE : C[5], 0.95);
+      }
+    }
+    flare(p, ax, ay, Math.max(10, R * 0.42), 0.95, recipe.palette);
+    p.circle(ax, ay, coreR, WHITE, 1);
+  });
+}
+
+function impactNovaFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const prog = index / Math.max(1, recipe.frames - 1);
+  const k = 1 - index / recipe.frames;
+  const maxR = Math.min(recipe.radius ?? 40, Math.floor(Math.min(w, h) / 2) - 8);
+  const r = new Rng(recipe.seed + index * 37);
+  return renderCanvas(w, h, p => {
+    if (index < 3) p.disc(ax, ay, maxR * 0.45 * k, WHITE, dd => 0.75 * (1 - dd * dd));
+    const numRings = recipe.rings ?? 2;
+    for (let ri = 0; ri < numRings; ri++) {
+      const rp = clamp(prog * (1.0 - ri * 0.16) + 0.18, 0.15, 0.98);
+      const rad = Math.max(4, maxR * rp);
+      p.ring(ax, ay, rad, Math.max(1.5, 3.4 * k), ri === 0 && index < 2 ? WHITE : C[4 - (ri % 2)], k * 0.95);
+    }
+    if (recipe.cross) {
+      const arm = maxR * (0.4 + 0.65 * Math.sin(Math.min(1, prog * 1.4) * Math.PI * 0.5)) * (0.45 + 0.55 * k);
+      p.line(ax - arm, ay, ax + arm, ay, u => Math.abs(u - 0.5) < 0.28 ? WHITE : C[5], k);
+      p.line(ax, ay - arm, ax, ay + arm, u => Math.abs(u - 0.5) < 0.28 ? WHITE : C[5], k);
+    }
+    if (recipe.variant === 'lightning') {
+      const nb = recipe.bolts ?? 5;
+      for (let b = 0; b < nb; b++) {
+        const a = (b / nb) * TAU + r.range(-0.25, 0.25);
+        const rr = maxR * (0.35 + 0.65 * prog);
+        const pts = bolt(r, ax, ay, clamp(ax + Math.cos(a) * rr, 8, w - 9), clamp(ay + Math.sin(a) * rr, 8, h - 9), { jag: 0.2, depth: 3 })
+          .map(([px, py]) => [clamp(px, 8, w - 9), clamp(py, 8, h - 9)]);
+        drawArcPoly(p, pts, [index < 2 ? WHITE : C[5], C[3]], 1);
+      }
+    }
+    flare(p, ax, ay, Math.max(6, maxR * 0.48 * k), k, recipe.palette);
+    for (let s = 0; s < 12; s++) {
+      const a = (s / 12) * TAU + (s % 2) * 0.15;
+      const dist = maxR * (0.2 + 0.8 * prog) * (0.7 + (s % 3) * 0.15);
+      const sx = clamp(ax + Math.cos(a) * dist, 8, w - 9);
+      const sy = clamp(ay + Math.sin(a) * dist, 8, h - 9);
+      sparkle(p, sx, sy, Math.max(1, Math.round(3 * k)), s % 2 ? WHITE : C[5], C[4], k);
+    }
+  });
+}
+
+function trailMotesFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const phase = index / recipe.frames;
+  const rad = recipe.radius ?? 16;
+  const shards = recipe.shards ?? 6;
+  const r = new Rng(recipe.seed);
+  return renderCanvas(w, h, p => {
+    for (let s = 0; s < shards; s++) {
+      const u = (s / shards + phase) % 1;
+      const ox = clamp(ax + r.range(-rad * 0.9, rad * 0.7) - u * 6, 8, w - 9);
+      const oy = clamp(ay + r.range(-rad * 0.65, rad * 0.65), 8, h - 9);
+      const fade = Math.sin(u * Math.PI);
+      if (recipe.variant === 'frost' && s % 2 === 0) {
+        diamondCrystal(p, ox, oy, 3.2, 4.2, recipe.palette, u);
+      } else {
+        p.disc(ox, oy, 3.5 + (s % 3), s % 2 ? C[5] : C[3], dd => 0.55 * fade * (1 - dd * dd));
+        sparkle(p, ox, oy, s % 2 ? 2 : 1, WHITE, C[4], fade);
+      }
+    }
+  });
+}
+
+function plasmaOrbFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const phase = index / recipe.frames;
+  const rad = Math.min(recipe.radius ?? 18, Math.floor(h / 2) - 8);
+  const r = new Rng(recipe.seed + index * 13);
+  return renderCanvas(w, h, p => {
+    if (recipe.variant === 'lance') {
+      // Golden Ultra-Converter spearhead energy bolt facing right (+x)
+      const tipX = Math.min(w - 10, ax + 34);
+      const tailX = Math.max(10, ax - 54);
+      p.beam(tailX, ay, tipX - 6, ay, 8.5, (u, v) => v < 0.35 ? WHITE : v < 0.7 ? C[5] : C[3], u => 0.35 + 0.65 * u);
+      p.ellipse(ax + 12, ay, 22, 8.5, C[4], 0.92);
+      p.ellipse(ax + 16, ay, 14, 4.5, WHITE, 1);
+      p.line(ax + 2, ay - 14, tipX, ay, WHITE, 0.95);
+      p.line(ax + 2, ay + 14, tipX, ay, WHITE, 0.95);
+      p.line(ax - 2, ay - 15, tipX - 4, ay, C[4], 0.8);
+      p.line(ax - 2, ay + 15, tipX - 4, ay, C[4], 0.8);
+      for (let k = 0; k < 6; k++) {
+        const tx = clamp(ax - 4 - ((k * 0.19 + phase) % 1) * 42, 10, w - 11);
+        const ty = clamp(ay + (k - 2.5) * 3.2, 8, h - 9);
+        p.line(tx - 8, ty, tx, ty, k % 2 ? WHITE : C[5], 0.85);
+      }
+      sparkle(p, ax + 14, ay, 3, WHITE, C[5], 0.95);
+      return;
+    }
+    // Sweeping plasma tail streaming leftward (-x) behind comet orb
+    const tailLen = Math.min(ax - 12, rad * 2.5);
+    p.beam(ax - tailLen, ay, ax + 4, ay, rad * 0.58, (u, v) => v < 0.35 ? WHITE : v < 0.72 ? C[4] : C[2], u => u * 0.9);
+    for (let t = 0; t < 8; t++) {
+      const frac = (phase + t * 0.14) % 1;
+      const sx = clamp(ax - frac * tailLen, 10, w - 11);
+      const sy = clamp(ay + Math.sin(t * 2.1 + phase * TAU) * rad * 0.55 * (1 - frac * 0.4), 8, h - 9);
+      p.line(sx - 6, sy, sx + 2, sy, t % 2 ? C[5] : C[4], 0.9 * (1 - frac * 0.6));
+    }
+    // Swirling outer corona + bright core centered slightly forward of anchor
+    p.disc(ax + 4, ay, rad, C[2], dd => 0.7 * (1 - dd * dd));
+    p.disc(ax + 5, ay, rad * 0.78, C[4], dd => 0.88 * (1 - dd * dd));
+    p.disc(ax + 6, ay, rad * 0.5, C[5], dd => 0.98 * (1 - dd * dd));
+    p.disc(ax + 7, ay, rad * 0.3, WHITE, 1);
+    const orbitCount = recipe.variant === 'heavy' ? 2 : 1;
+    for (let o = 0; o < orbitCount; o++) {
+      const a0 = phase * TAU + o * Math.PI * 0.5;
+      for (let s = 0; s < 5; s++) {
+        const a = a0 + (s / 5) * TAU;
+        const ox = clamp(ax + 4 + Math.cos(a) * rad * 0.86, 8, w - 9);
+        const oy = clamp(ay + Math.sin(a) * rad * 0.78, 8, h - 9);
+        sparkle(p, ox, oy, s === 0 ? 3 : 2, WHITE, C[4], 0.9);
+      }
+    }
+    if (recipe.variant === 'heavy') flare(p, ax + 6, ay, rad * 0.7, 0.92, recipe.palette);
+    for (let j = 0; j < 2; j++) {
+      const sx = clamp(ax + r.range(-rad, rad * 0.4), 8, w - 9);
+      const sy = clamp(ay + r.range(-rad * 0.7, rad * 0.7), 8, h - 9);
+      sparkle(p, sx, sy, 2, WHITE, C[5], 0.8);
+    }
+  });
+}
+
+function riseLanceFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const phase = index / recipe.frames;
+  const r = new Rng(recipe.seed + index * 31);
+  return renderCanvas(w, h, p => {
+    const x0 = Math.max(10, ax - 42), y0 = Math.min(h - 10, ay + 28);
+    const x1 = Math.min(w - 12, ax + 34), y1 = Math.max(10, ay - 24);
+    p.beam(x0, y0, x1, y1, 9.5, (u, v) => v < 0.35 ? WHITE : v < 0.7 ? C[5] : C[3], u => 0.35 + 0.65 * u);
+    // Crisp piercing arrowhead fins aligned with diagonal climb (+x, -y)
+    p.line(x1 - 18, y1 + 2, x1, y1, WHITE, 1);
+    p.line(x1 - 4, y1 + 16, x1, y1, WHITE, 1);
+    p.line(x1 - 22, y1 + 5, x1 - 4, y1 - 1, C[4], 0.85);
+    p.line(x1 - 7, y1 + 19, x1 + 1, y1 + 3, C[4], 0.85);
+    // Braided diagonal electric bolt wrapping the shaft
+    const pts = bolt(r, x0 + 4, y0 - 2, x1 - 4, y1 + 2, { jag: 0.14, depth: 3 })
+      .map(([px, py]) => [clamp(px, 8, w - 9), clamp(py, 8, h - 9)]);
+    drawArcPoly(p, pts, [WHITE, C[4]], 1);
+    flare(p, x1 - 4, y1 + 3, 14, 0.95, recipe.palette);
+    for (let k = 0; k < 6; k++) {
+      const u = (phase + k * 0.17) % 1;
+      const sx = clamp(x0 + (x1 - x0) * u + r.range(-5, 5), 8, w - 9);
+      const sy = clamp(y0 + (y1 - y0) * u + r.range(-5, 5), 8, h - 9);
+      sparkle(p, sx, sy, k % 2 ? 2 : 3, WHITE, C[5], 0.9);
+    }
+  });
+}
+
+function burstWaveFrame(recipe, index) {
+  const [w, h] = recipe.cell, [ax, ay] = recipe.anchor;
+  const C = fit(recipe.palette, 7);
+  const prog = index / Math.max(1, recipe.frames - 1);
+  const k = 1 - index / recipe.frames;
+  const maxR = Math.min(recipe.radius ?? 72, Math.min(ax, w - ax, ay, h - ay) - 8);
+  return renderCanvas(w, h, p => {
+    const outerR = Math.max(18, maxR * (0.34 + 0.66 * prog));
+    const innerR = Math.max(10, outerR * 0.66);
+    if (index < 3) p.disc(ax, ay, innerR * 0.85, C[5], dd => 0.46 * k * (1 - dd * dd));
+    p.ring(ax, ay, outerR, Math.max(2, 5.2 * k), index < 2 ? WHITE : C[5], Math.min(1, k * 1.15));
+    p.ring(ax, ay, innerR, Math.max(1.5, 3.2 * k), C[4], k * 0.9);
+    // Radial kinetic knockback shock streaks (symmetrical outward burst, distinct from vertical Q rings)
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU + index * 0.08;
+      const r0 = outerR * 0.42;
+      const r1 = outerR * (0.9 + (i % 2) * 0.14);
+      p.line(clamp(ax + Math.cos(a) * r0, 8, w - 9), clamp(ay + Math.sin(a) * r0, 8, h - 9),
+        clamp(ax + Math.cos(a) * r1, 8, w - 9), clamp(ay + Math.sin(a) * r1, 8, h - 9),
+        i % 2 === 0 ? WHITE : C[5], k);
+      if (i % 2 === 0) {
+        sparkle(p, clamp(ax + Math.cos(a) * outerR, 8, w - 9), clamp(ay + Math.sin(a) * outerR, 8, h - 9),
+          Math.max(1, Math.round(3 * k)), WHITE, C[4], k * 0.92);
+      }
+    }
+  });
 }
 
 /** Read a SHA-pinned RGBA PNG without dependencies or a second script. */
@@ -673,6 +1168,13 @@ function sourcesFor(recipe) {
     barrier: ['arcane/arcane-beam'],
     specium_beam: ['arcane/arcane-beam', 'impacts/bullet-impact'],
     zap_lightning_beam: ['arcane/arcane-beam'],
+    m87_super_beam: ['arcane/arcane-beam', 'impacts/bullet-impact'],
+    charge_vortex: ['impacts/bullet-impact'],
+    impact_nova: ['impacts/bullet-impact'],
+    trail_motes: ['impacts/bullet-impact'],
+    plasma_orb: ['projectiles/laser-bolt'],
+    rise_lance: ['projectiles/laser-bolt'],
+    burst_wave: ['impacts/bullet-impact'],
     muzzle_flare: ['impacts/bullet-impact'],
     pulse_bolt: ['projectiles/laser-bolt'],
     status_chill: ['impacts/bullet-impact'],
@@ -696,6 +1198,13 @@ async function renderRecipeFrame(recipe, index) {
     case 'muzzle_flare': return muzzleFlareFrame(recipe, index);
     case 'specium_beam': return speciumBeamFrame(recipe, index);
     case 'zap_lightning_beam': return zapLightningBeamFrame(recipe, index);
+    case 'm87_super_beam': return m87SuperBeamFrame(recipe, index);
+    case 'charge_vortex': return chargeVortexFrame(recipe, index);
+    case 'impact_nova': return impactNovaFrame(recipe, index);
+    case 'trail_motes': return trailMotesFrame(recipe, index);
+    case 'plasma_orb': return plasmaOrbFrame(recipe, index);
+    case 'rise_lance': return riseLanceFrame(recipe, index);
+    case 'burst_wave': return burstWaveFrame(recipe, index);
     case 'frost_impact': return frostImpactFrame(recipe, index);
     default: return mistFrame(recipe, index);
   }
@@ -729,7 +1238,7 @@ async function bake(id) {
       color_parameter: true, source_kind: 'pixelfx_code_baked', license: 'MIT',
       ...(recipe.dedicated_to !== null ? { dedicated_to: recipe.dedicated_to ?? 'zoffy' } : {}),
       orientation: 'authored',
-      ...(['diagonal_beam', 'native_reach', 'specium_beam', 'zap_lightning_beam'].includes(recipe.kind) ? { full_frame: true, emission_anchor: true } : {}),
+      ...(['diagonal_beam', 'native_reach', 'specium_beam', 'zap_lightning_beam', 'm87_super_beam'].includes(recipe.kind) ? { full_frame: true, emission_anchor: true } : {}),
       atlas_sha256: hash(png), frame_boxes: boxes.map(value => value.box),
       bake: {
         tool: 'res://tools/art/bake_pixelfx.mjs', tool_sha256: hash(readFileSync(TOOL)),

@@ -1,2002 +1,1475 @@
 {
- "id": "motion_41236",
- "display_name": "队长过顶摔",
- "startup": 11,
- "active": 4,
- "recovery": 25,
- "damage": 185,
- "hitstun": 28,
- "blockstun": 12,
- "pushback": 9,
- "stun": 65,
- "stamina_cost": 0,
- "energy_cost": 0,
- "kind": "throw",
- "level": "mid",
- "unblockable": true,
- "launch": false,
- "bounce": false,
- "knockdown": true,
- "feedback": {
-  "spark": "impact_heavy",
-  "block_spark": "impact_guard",
-  "hitstop": 8,
-  "blockstop": 5,
-  "shake": 3,
-  "flash": 2,
-  "color": [
-   1,
-   1,
-   1,
-   1
-  ]
- },
- "throw_schema": 2,
- "air_allowed": false,
- "manual_projectiles": false,
- "production_note": "root_delegated_by_user：仅校正现装本人持握阶段的可见腕掌点；根点 [96,184]，攻击方 sprite0 起依次 grip=[[11,82],[7,83],[6,100],[12,124]]，与受方原有 waist 抓点配对，不伪造手点或改受方数据。捕获框、受方姿势编号、释放 root/progress、伤害时点和总时长均不变；release 的 grip 不参与定位。现装缺完整双人扣腰/过肩/过顶衔接，新人物仍在 staging，安装后须逐帧重核；本轮仅像素与协议静态核对，不声明投摔美术或 Godot 实机通过。",
- "cancel_rule": "完整收势后恢复行动，无招式取消",
- "audio": {
-  "hit": "taro_throw_grab",
-  "throw_slam": "taro_motion_41236_contact",
-  "block": "taro_guard"
- },
- "data_source": "游戏改编的半圈强投：双臂下探扣腰、屈膝提髋过顶后沿前上弧抛出；独立于前投/后投，不借用其人物帧。佐菲无已核实原剧半圈投技；伤害185、抓点与抛出弧线沿用同体型投技档，待实机校准。",
- "chip_damage": 0,
- "super_level": 0,
- "frames": [
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
+  "id": "motion_41236",
+  "display_name": "重型光爆弹",
+  "startup": 20,
+  "active": 10,
+  "recovery": 10,
+  "damage": 135,
+  "hitstun": 24,
+  "blockstun": 14,
+  "pushback": 10,
+  "stun": 65,
+  "stamina_cost": 35,
+  "energy_cost": 0,
+  "kind": "projectile",
+  "level": "mid",
+  "unblockable": false,
+  "launch": false,
+  "bounce": false,
+  "knockdown": false,
+  "feedback": {
+    "spark": "zoffy_fx_heavy_orb_hit",
+    "block_spark": "zoffy_hit_guard",
+    "hitstop": 10,
+    "blockstop": 5,
+    "shake": 4,
+    "flash": 2,
+    "color": [
+      1,
+      1,
+      1,
+      1
     ],
-    [
-     -46,
-     48,
-     76,
-     50
-    ],
-    [
-     -41,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [
-    {
-     "kind": "sound",
-     "id": "taro_motion_41236_charge"
+    "projectile_impacts": {
+      "zoffy_fx_heavy_orb_flight": "zoffy_fx_heavy_orb_hit"
     }
-   ],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 0,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     11,
-     82
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
   },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -46,
-     48,
-     76,
-     50
-    ],
-    [
-     -41,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 0,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     11,
-     82
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
+  "air_allowed": false,
+  "manual_projectiles": true,
+  "production_note": "2026-11-23 Flow x1重制8格双手蓄腰重推动作(40t=[5]*8)；t10..21手部挂接zoffy_fx_heavy_orb_start，t20发射zoffy_fx_heavy_orb_flight(speed=9, life=54, trail_effect=zoffy_fx_heavy_orb_trail)。",
+  "cancel_rule": "完整收势后恢复行动，无招式取消",
+  "audio": {
+    "hit": "hit_heavy",
+    "block": "guard"
   },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -46,
-     48,
-     76,
-     50
-    ],
-    [
-     -41,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 0,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     11,
-     82
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -46,
-     48,
-     76,
-     50
-    ],
-    [
-     -41,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 0,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     11,
-     82
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 0,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -46,
-     48,
-     76,
-     50
-    ],
-    [
-     -41,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 0,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     11,
-     82
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -43,
-     48,
-     64,
-     50
-    ],
-    [
-     -39,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     7,
-     83
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -43,
-     48,
-     64,
-     50
-    ],
-    [
-     -39,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     7,
-     83
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -43,
-     48,
-     64,
-     50
-    ],
-    [
-     -39,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     7,
-     83
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -43,
-     48,
-     64,
-     50
-    ],
-    [
-     -39,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     7,
-     83
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 1,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -43,
-     48,
-     64,
-     50
-    ],
-    [
-     -39,
-     96,
-     36,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     7,
-     83
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -44,
-     48,
-     55,
-     51
-    ],
-    [
-     -40,
-     97,
-     56,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     6,
-     100
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [
-    [
-     10,
-     42,
-     61,
-     54
-    ]
-   ],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -44,
-     48,
-     55,
-     51
-    ],
-    [
-     -40,
-     97,
-     56,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     6,
-     100
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [
-    [
-     10,
-     42,
-     61,
-     54
-    ]
-   ],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -44,
-     48,
-     55,
-     51
-    ],
-    [
-     -40,
-     97,
-     56,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     6,
-     100
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [
-    [
-     10,
-     42,
-     61,
-     54
-    ]
-   ],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -44,
-     48,
-     55,
-     51
-    ],
-    [
-     -40,
-     97,
-     56,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     6,
-     100
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 2,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [
-    [
-     10,
-     42,
-     61,
-     54
-    ]
-   ],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -44,
-     48,
-     55,
-     51
-    ],
-    [
-     -40,
-     97,
-     56,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "grabbed",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     6,
-     100
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     51
-    ],
-    [
-     -45,
-     49,
-     49,
-     52
-    ],
-    [
-     -41,
-     99,
-     62,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     12,
-     124
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     51
-    ],
-    [
-     -45,
-     49,
-     49,
-     52
-    ],
-    [
-     -41,
-     99,
-     62,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     12,
-     124
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     51
-    ],
-    [
-     -45,
-     49,
-     49,
-     52
-    ],
-    [
-     -41,
-     99,
-     62,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     12,
-     124
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     51
-    ],
-    [
-     -45,
-     49,
-     49,
-     52
-    ],
-    [
-     -41,
-     99,
-     62,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     12,
-     124
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 3,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     51
-    ],
-    [
-     -45,
-     49,
-     49,
-     52
-    ],
-    [
-     -41,
-     99,
-     62,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "hold",
-    "grab_point": "waist",
-    "grip": [
-     12,
-     124
-    ],
-    "root": [
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     51
-    ],
-    [
-     -44,
-     49,
-     49,
-     51
-    ],
-    [
-     -39,
-     98,
-     73,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     58
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     6
-    ],
-    "ground": true,
-    "impact": false
-   }
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     51
-    ],
-    [
-     -44,
-     49,
-     49,
-     51
-    ],
-    [
-     -39,
-     98,
-     73,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     58
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     6
-    ],
-    "ground": true,
-    "impact": false
-   }
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     51
-    ],
-    [
-     -44,
-     49,
-     49,
-     51
-    ],
-    [
-     -39,
-     98,
-     73,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     58
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     6
-    ],
-    "ground": true,
-    "impact": false
-   }
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     51
-    ],
-    [
-     -44,
-     49,
-     49,
-     51
-    ],
-    [
-     -39,
-     98,
-     73,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     58
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     6
-    ],
-    "ground": true,
-    "impact": false
-   }
-  },
-  {
-   "sprite": 4,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     51
-    ],
-    [
-     -44,
-     49,
-     49,
-     51
-    ],
-    [
-     -39,
-     98,
-     73,
-     52
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 1,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     58
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     6
-    ],
-    "ground": true,
-    "impact": false
-   }
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -45,
-     48,
-     80,
-     51
-    ],
-    [
-     -44,
-     97,
-     79,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -45,
-     48,
-     80,
-     51
-    ],
-    [
-     -44,
-     97,
-     79,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -45,
-     48,
-     80,
-     51
-    ],
-    [
-     -44,
-     97,
-     79,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -45,
-     48,
-     80,
-     51
-    ],
-    [
-     -44,
-     97,
-     79,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 5,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -45,
-     48,
-     80,
-     51
-    ],
-    [
-     -44,
-     97,
-     79,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -45,
-     48,
-     53,
-     51
-    ],
-    [
-     -45,
-     97,
-     57,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -45,
-     48,
-     53,
-     51
-    ],
-    [
-     -45,
-     97,
-     57,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -45,
-     48,
-     53,
-     51
-    ],
-    [
-     -45,
-     97,
-     57,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -45,
-     48,
-     53,
-     51
-    ],
-    [
-     -45,
-     97,
-     57,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 6,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -62,
-     0,
-     87,
-     50
-    ],
-    [
-     -45,
-     48,
-     53,
-     51
-    ],
-    [
-     -45,
-     97,
-     57,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 2,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     20,
-     87
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -50,
-     48,
-     59,
-     51
-    ],
-    [
-     -48,
-     97,
-     60,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 3,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     97
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -50,
-     48,
-     59,
-     51
-    ],
-    [
-     -48,
-     97,
-     60,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 3,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     97
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -50,
-     48,
-     59,
-     51
-    ],
-    [
-     -48,
-     97,
-     60,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 3,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     97
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -50,
-     48,
-     59,
-     51
-    ],
-    [
-     -48,
-     97,
-     60,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 3,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     97
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  },
-  {
-   "sprite": 7,
-   "dx": 0,
-   "dy": 0,
-   "hitboxes": [],
-   "hurtboxes": [
-    [
-     -63,
-     0,
-     88,
-     50
-    ],
-    [
-     -50,
-     48,
-     59,
-     51
-    ],
-    [
-     -48,
-     97,
-     60,
-     51
-    ]
-   ],
-   "cancel": [],
-   "events": [],
-   "impact_effect": "impact_heavy",
-   "block_effect": "impact_guard",
-   "target": {
-    "pose": "thrown_forward",
-    "sprite": 3,
-    "facing": -1,
-    "mode": "release",
-    "grab_point": "waist",
-    "grip": [
-     18,
-     97
-    ],
-    "root": [
-     110,
-     0
-    ],
-    "progress": [
-     1,
-     1
-    ],
-    "ground": true,
-    "impact": true
-   }
-  }
- ]
+  "data_source": "2026-11-23按用户I全远程裁定撤销旧半圈投技，改为重型双手聚能光爆弹(空近战框、无target/capture)。",
+  "chip_damage": 18,
+  "super_level": 0,
+  "frames": [
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          90,
+          51
+        ],
+        [
+          -30,
+          50,
+          62,
+          51
+        ],
+        [
+          -30,
+          100,
+          65,
+          50
+        ]
+      ],
+      "cancel": [],
+      "events": [
+        {
+          "kind": "sound",
+          "id": "heavy"
+        }
+      ],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          90,
+          51
+        ],
+        [
+          -30,
+          50,
+          62,
+          51
+        ],
+        [
+          -30,
+          100,
+          65,
+          50
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          90,
+          51
+        ],
+        [
+          -30,
+          50,
+          62,
+          51
+        ],
+        [
+          -30,
+          100,
+          65,
+          50
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          90,
+          51
+        ],
+        [
+          -30,
+          50,
+          62,
+          51
+        ],
+        [
+          -30,
+          100,
+          65,
+          50
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 0,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          90,
+          51
+        ],
+        [
+          -30,
+          50,
+          62,
+          51
+        ],
+        [
+          -30,
+          100,
+          65,
+          50
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          48
+        ],
+        [
+          -24,
+          47,
+          74,
+          48
+        ],
+        [
+          -18,
+          94,
+          41,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          48
+        ],
+        [
+          -24,
+          47,
+          74,
+          48
+        ],
+        [
+          -18,
+          94,
+          41,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          48
+        ],
+        [
+          -24,
+          47,
+          74,
+          48
+        ],
+        [
+          -18,
+          94,
+          41,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          48
+        ],
+        [
+          -24,
+          47,
+          74,
+          48
+        ],
+        [
+          -18,
+          94,
+          41,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          48
+        ],
+        [
+          -24,
+          47,
+          74,
+          48
+        ],
+        [
+          -18,
+          94,
+          41,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 1,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 3,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          46
+        ],
+        [
+          -33,
+          45,
+          71,
+          46
+        ],
+        [
+          -33,
+          90,
+          60,
+          46
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            32,
+            50
+          ],
+          "sprite": 4,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          58,
+          48
+        ],
+        [
+          -7,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            66,
+            108
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "effect": "zoffy_fx_heavy_orb_flight",
+          "spawn": [
+            66,
+            108
+          ],
+          "anchor": [
+            66,
+            108
+          ],
+          "box": [
+            -22,
+            -16,
+            44,
+            32
+          ],
+          "speed": 9,
+          "life": 54,
+          "trail_effect": "zoffy_fx_heavy_orb_trail",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          58,
+          48
+        ],
+        [
+          -7,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard",
+      "attachments": [
+        {
+          "effect": "zoffy_fx_heavy_orb_start",
+          "anchor": [
+            66,
+            108
+          ],
+          "sprite": 5,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          58,
+          48
+        ],
+        [
+          -7,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          58,
+          48
+        ],
+        [
+          -7,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          58,
+          48
+        ],
+        [
+          -7,
+          94,
+          77,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -53,
+          0,
+          103,
+          48
+        ],
+        [
+          -20,
+          47,
+          59,
+          48
+        ],
+        [
+          -7,
+          94,
+          78,
+          47
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -24,
+          49,
+          66,
+          49
+        ],
+        [
+          -19,
+          97,
+          69,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -24,
+          49,
+          66,
+          49
+        ],
+        [
+          -19,
+          97,
+          69,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -24,
+          49,
+          66,
+          49
+        ],
+        [
+          -19,
+          97,
+          69,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -24,
+          49,
+          66,
+          49
+        ],
+        [
+          -19,
+          97,
+          69,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          0,
+          99,
+          50
+        ],
+        [
+          -24,
+          49,
+          66,
+          49
+        ],
+        [
+          -19,
+          97,
+          69,
+          49
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "impact_heavy",
+      "block_effect": "impact_guard"
+    }
+  ]
 }

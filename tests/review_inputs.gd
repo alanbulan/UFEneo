@@ -469,7 +469,7 @@ func check_zoffy_authored_holds(missing: Array) -> void:
 							descent_ok=descent_ok and heights[height_index]<heights[height_index-1]
 						zoffy_check(descent_ok,label+"空投双方释放分五步严格下降至地面",missing)
 				cases+=1
-	zoffy_check(cases==90,"佐菲五投×三受方×双朝向×三站位全部执行",missing)
+	zoffy_check(cases==72,"佐菲四投×三受方×双朝向×三站位全部执行",missing)
 
 func zoffy_replay_hurtbox_bottom(fighter: UfeFighter) -> int:
 	var hurtboxes: Array=fighter.frame().get("hurtboxes",[])
