@@ -73,7 +73,7 @@ func update_match(sim: UfeMatchDirector) -> void:
 		var recovery:=UfeStaminaRules.rate(f)
 		info[i].text+="\n体力%d / 1000 · 远程%s"%[f.stats.stamina,UfeInputRouter.binding_label(i,"ranged")]
 		if not f.move_id.is_empty() and int(last.get("stamina_cost",0))>0:info[i].text+=" · 本招消耗%d"%int(last.get("stamina_cost",0))
-		if recovery==0:info[i].text+="\n攻防动作中暂停恢复"
+		if recovery==0:info[i].text+="\n发力/受阻中暂停恢复"
 		elif delay>0:info[i].text+="\n恢复等待%.1f秒"%(float(delay)/60.0)
 		else:info[i].text+="\n每秒恢复%d"%(recovery*60)
 		if f.state=="dodge" and f.motion.dodge_tired:info[i].text+="\n体力不足：闪避无敌缩短"

@@ -127,7 +127,7 @@ func show_page(index: int) -> void:
 		var input_help: String="远程+↖/↑/↗/↘/↙一方向一招（1P %s / 2P %s）；上方向只组合不跳跃。独立跳跃：1P %s / 2P %s；形态：1P %s / 2P %s，配合方向选已开放形态；手柄键位见设置。"%[UfeInputRouter.binding_label(0,"ranged"),UfeInputRouter.binding_label(1,"ranged"),UfeInputRouter.binding_label(0,"jump"),UfeInputRouter.binding_label(1,"jump"),UfeInputRouter.binding_label(0,"transform"),UfeInputRouter.binding_label(1,"transform")]
 		var stamina_help: String="体力：上限%d。每招按表消耗；不足时不能启动需要体力的招式，不消耗体力的招式仍可使用。"%UfeStaminaRules.MAXIMUM
 		var guard_help: String="防御会消耗体力，耗尽会破防约0.6秒，结束恢复至%d，避免连续空体破防。"%UfeStaminaRules.GUARD_BREAK_RECOVERY
-		var recovery_help: String="攻击、防御、受击、闪避中暂停恢复；结束后等待%.1f秒，行走每秒回%d、站蹲%d、蓄能%d。"%[float(UfeStaminaRules.RECOVERY_DELAY)/60.0,UfeStaminaRules.WALK_REGEN*60,UfeStaminaRules.REST_REGEN*60,UfeStaminaRules.CHARGE_REGEN*60]
+		var recovery_help: String="出招、举防、蓄力超重、闪避与格挡硬直时暂停恢复（零耗轻击、投技与空举防不重置冷却）；停耗%.1f秒后自动恢复，站蹲每秒回%d、移动/跳跃/受身%d、蓄能/倒地受击%d。"%[float(UfeStaminaRules.RECOVERY_DELAY)/60.0,UfeStaminaRules.REST_REGEN*60,UfeStaminaRules.WALK_REGEN*60,UfeStaminaRules.ACTIVE_REGEN*60]
 		var dodge_help: String="闪避消耗%d体力；足额保留12帧无敌，不足仍可闪避、无敌缩为%d帧。"%[UfeStaminaRules.DODGE_COST,UfeStaminaRules.TIRED_DODGE_INVULNERABLE]
 		for value in ["能量：用于必杀与标注能量费用的招式；不足时不能释放。", stamina_help, guard_help, recovery_help, dodge_help, input_help]:
 			var explanation:=Label.new();explanation.text=value;explanation.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;explanation.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.rows.add_child(explanation)

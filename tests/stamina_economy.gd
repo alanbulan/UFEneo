@@ -110,5 +110,49 @@ func run() -> void:
 	check(int(p2.stats.stamina)>0 and guard_breaks==0,"持续后防不会被单发远程先打破防")
 	check(int(p1.stats.stamina)<int(p2.stats.stamina) and guard_denials>0,"守方在体力战中不先耗尽")
 	print("shots=%d denials=%d stunned=%d entries=%d final_stamina=%d | guard: p1=%d p2_min=%d breaks=%d" % [shots,stamina_denials,stunned,stun_entries,int(p1.stats.stamina),int(p1.stats.stamina),p2_min,guard_breaks])
+	# 实战恢复优化：无须原地罚站；行走、冲刺、跳跃、后退与倒地起身均可按档自动恢复，零耗轻击与空举防只暂停不重置冷却。
+	var sim_walk := UfeContentDatabase.match_for("ultraman","zetton")
+	var fw := sim_walk.fighters[0]
+	fw.stats.stamina = 400; fw.combat.stamina_delay = 0
+	for _t in range(15): sim_walk.step([UfeInputFrame.make(1,0,0),UfeInputFrame.make()])
+	check(fw.state == "walk" and int(fw.stats.stamina) == 400 + 15 * UfeStaminaRules.WALK_REGEN,"行走中按WALK_REGEN正常恢复体力")
+	var sim_jump := UfeContentDatabase.match_for("ultraman","zetton")
+	var fj := sim_jump.fighters[0]
+	fj.stats.stamina = 400; fj.combat.stamina_delay = 0
+	sim_jump.step([UfeInputFrame.make(0,0,UfeInputFrame.JUMP),UfeInputFrame.make()])
+	for _t in range(10): sim_jump.step([UfeInputFrame.make(),UfeInputFrame.make()])
+	check(fj.height > 0 and int(fj.stats.stamina) >= 400 + 10 * UfeStaminaRules.WALK_REGEN,"跳跃滞空中不锁定恢复")
+	var sim_guard := UfeContentDatabase.match_for("ultraman","zetton")
+	var fg := sim_guard.fighters[1]
+	sim_guard.fighters[0].x = 400; fg.x = 500
+	fg.stats.stamina = 400; fg.combat.stamina_delay = 0
+	for _t in range(15): sim_guard.step([UfeInputFrame.make(),UfeInputFrame.make(1,0,0)])
+	check(int(fg.stats.stamina) > 400,"拉后移动期间正常恢复体力")
+	var sim_hold_guard := UfeContentDatabase.match_for("ultraman","zetton")
+	var fhg := sim_hold_guard.fighters[1]
+	fhg.stats.stamina = 400; fhg.combat.stamina_delay = 0
+	for _t in range(10): sim_hold_guard.step([UfeInputFrame.make(),UfeInputFrame.make(0,0,UfeInputFrame.GUARD)])
+	check(fhg.state == "guard" and int(fhg.stats.stamina) == 400 and int(fhg.combat.stamina_delay) == 0,"主动举防暂停回体保破防压制但不重置冷却")
+	var sim_light := UfeContentDatabase.match_for("ultraman","zetton")
+	var fl := sim_light.fighters[0]
+	sim_light.fighters[0].x = 200; sim_light.fighters[1].x = 900
+	fl.stats.stamina = 400; fl.combat.stamina_delay = 0
+	sim_light.step([UfeInputFrame.make(0,0,UfeInputFrame.LIGHT),UfeInputFrame.make()])
+	check(fl.move_id == "light1" and int(fl.stats.stamina) == 400 and int(fl.combat.stamina_delay) == 0,"零耗轻击出招期间暂停恢复且不重置冷却")
+	for _t in range(40): sim_light.step([UfeInputFrame.make(),UfeInputFrame.make()])
+	check(fl.move_id.is_empty() and int(fl.stats.stamina) > 400,"零耗轻击收招回中立后立即恢复体力无需重等冷却")
+	var sim_down := UfeContentDatabase.match_for("ultraman","zetton")
+	var fd := sim_down.fighters[0]
+	fd.enter("down", 20); fd.stats.stamina = 400; fd.combat.stamina_delay = 0
+	for _t in range(10): sim_down.step([UfeInputFrame.make(),UfeInputFrame.make()])
+	check(int(fd.stats.stamina) == 400 + 10 * UfeStaminaRules.ACTIVE_REGEN,"倒地过程中缓慢恢复体力")
+	var sim_pause := UfeContentDatabase.match_for("ultraman","zetton")
+	var fp := sim_pause.fighters[0]
+	fp.stats.stamina = 500
+	sim_pause.step([UfeInputFrame.make(0,0,UfeInputFrame.HEAVY),UfeInputFrame.make()])
+	var paid_stamina := int(fp.stats.stamina)
+	check(paid_stamina < 500 and int(fp.combat.stamina_delay) == UfeStaminaRules.RECOVERY_DELAY,"耗体重击消耗体力并重置恢复延迟")
+	for _t in range(5): sim_pause.step([UfeInputFrame.make(),UfeInputFrame.make()])
+	check(int(fp.stats.stamina) == paid_stamina,"耗体招式收招尚未满冷却期间不偷跑恢复")
 	print("STAMINA_ECONOMY "+("PASS" if failed.is_empty() else "FAIL: "+str(failed)))
 	quit(0 if failed.is_empty() else 1)
