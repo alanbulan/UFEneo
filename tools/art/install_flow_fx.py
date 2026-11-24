@@ -25,6 +25,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "content/presentation/phase3_projectiles.json"
 FLOW_DIR = ROOT / "art/fighters/zoffy/flow-20261123/fx"
+FLOW_DIRS = (ROOT / "art/fighters/zoffy/flow-20261124/fx", FLOW_DIR)
 REQUESTS_PATH = FLOW_DIR / "requests.json"
 
 
@@ -768,11 +769,12 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
 
 
 def _resolve_flow_path(flow_key: str) -> Path:
-    for ext in (".png", ".jpg", ".jpeg", ".webp"):
-        p = FLOW_DIR / f"{flow_key}{ext}"
-        if p.is_file():
-            return p
-    raise FileNotFoundError(f"Missing Flow source image for key '{flow_key}' in {FLOW_DIR}")
+    for flow_dir in FLOW_DIRS:
+        for ext in (".png", ".jpg", ".jpeg", ".webp"):
+            p = flow_dir / f"{flow_key}{ext}"
+            if p.is_file():
+                return p
+    raise FileNotFoundError(f"Missing Flow source image for key '{flow_key}' in {FLOW_DIRS}")
 
 
 def specs_catalog() -> list[EffectSpec]:
@@ -1277,6 +1279,22 @@ def specs_catalog() -> list[EffectSpec]:
             frame_map=[0, 1, 1, 2, 3, 3],
             frame_transforms=[{"scale": 0.74}, {}, {"scale": 1.04}, {}, {}, {"fade_keep": 0.72}],
         ),
+        EffectSpec(
+            id="zoffy_fx_crush_wave",
+            texture="res://assets/fx/phase3/zoffy/crush_wave.png",
+            flow_key="crush_wave", layout="1x4", cell=(128, 104), anchor=(12, 52),
+            fit="left_center", ticks=[2, 2, 2, 2, 2, 2], loop=False,
+            color_parameter=False, black_thresh=24, palette_colors=44,
+            frame_map=[0, 1, 1, 2, 2, 3],
+            frame_transforms=[
+                {"scale": 0.78},
+                {},
+                {"scale": 1.06},
+                {},
+                {"scale": 1.04, "fade_keep": 0.72},
+                {"fade_keep": 0.48},
+            ],
+        ),
     ]
 
 
@@ -1293,8 +1311,17 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
         return 1
 
     requests_meta: dict[str, Any] = {}
-    if REQUESTS_PATH.is_file():
-        requests_meta = json.loads(REQUESTS_PATH.read_text(encoding="utf-8-sig")).get("fx", {})
+    for req_dir in reversed(FLOW_DIRS):
+        req_path = req_dir / "requests.json"
+        if req_path.is_file():
+            loaded = json.loads(req_path.read_text(encoding="utf-8-sig"))
+            fx_dict = loaded.get("fx")
+            if isinstance(fx_dict, dict):
+                requests_meta.update(fx_dict)
+            elif "flow_key" in loaded:
+                requests_meta[str(loaded["flow_key"])] = loaded
+            elif "crush_wave" in loaded and isinstance(loaded["crush_wave"], dict):
+                requests_meta["crush_wave"] = loaded["crush_wave"]
 
     mismatches: list[str] = []
     for spec in catalog:

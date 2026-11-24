@@ -170,11 +170,16 @@ func approach_zoffy_contact(sim: UfeMatchDirector, facing: int, at_wall: bool) -
 
 func test_zoffy_real_contacts() -> void:
 	# 正式角色、真实步行和O输入；中央及贴墙均须经几何结算，不直接调用apply。
+	var zoffy_crush: Dictionary = UfeContentDatabase.fighter("zoffy").moves.crush
+	var total_dx := 0
+	for frame_data: Variant in zoffy_crush.get("frames", []):
+		total_dx += int((frame_data as Dictionary).get("dx", 0))
+	check(total_dx >= 24, "佐菲超重击具备真实前冲突进位移(total_dx>=24)")
 	for opponent in ["ultraman", "zoffy"]:
 		for facing in [1, -1]:
 			for at_wall in [false, true]:
 				for held_ticks in [1, 20, 40]:
-					for extra_gap in [0, 160]:
+					for extra_gap in [0, 60, 160]:
 						var sim := UfeContentDatabase.match_for("zoffy", str(opponent))
 						approach_zoffy_contact(sim, facing, at_wall)
 						var actor := sim.fighters[0]
@@ -191,9 +196,10 @@ func test_zoffy_real_contacts() -> void:
 							for event in sim.events:
 								if event.kind == "hit" and int(event.player) == 0: hits.append(str(event.move))
 						check(started, label + "/真实输入按档启动")
-						var expected: Array = [move_id] if extra_gap == 0 else []
-						check(hits == expected, label + "/贴身仅命中一次而远处落空")
-						var damage := int(actor.definition.moves[move_id].damage) if extra_gap == 0 else 0
+						var should_hit := int(extra_gap) <= 60
+						var expected: Array = [move_id] if should_hit else []
+						check(hits == expected, label + "/近中距突进仅命中一次而远距落空")
+						var damage := int(actor.definition.moves[move_id].damage) if should_hit else 0
 						check(victim.stats.hp == victim.definition.max_health - damage, label + "/真实几何结算档位伤害")
 
 func test_zoffy_crush_charge_view_alignment() -> void:
@@ -209,6 +215,8 @@ func test_zoffy_crush_charge_view_alignment() -> void:
 		var clip: Dictionary = manifest.clips.crush_charge
 		var points: Array = clip.power_points
 		var expected := [[4, 0], [22, 1], [35, 2]]
+		var saw_tier2_dust := false
+		var saw_tier3_dust := false
 		for pair_idx in range(expected.size()):
 			var target_hold: int = int(expected[pair_idx][0])
 			var expected_idx: int = int(expected[pair_idx][1])
@@ -216,6 +224,15 @@ func test_zoffy_crush_charge_view_alignment() -> void:
 				sim.step([crush_input(true), UfeInputFrame.make()])
 				view.feedback.advance_effects(1)
 				view.update_view()
+				for pv: Variant in view.feedback.particles:
+					var pd: Dictionary = pv as Dictionary
+					var fx_key := str(pd.get("id", ""))
+					if fx_key == "dust":
+						check(int(pd.get("track_crush_player", -1)) == -1, "扬尘特效不被误标为蓄力追踪/%d" % facing)
+						if int(actor.motion.crush_hold) >= 20 and int(actor.motion.crush_hold) < 32:
+							saw_tier2_dust = true
+						elif int(actor.motion.crush_hold) >= 32:
+							saw_tier3_dust = true
 			view.feedback.advance_effects(1)
 			view.update_view()
 			var anim: Dictionary = view._animation(actor, manifest)
@@ -226,15 +243,29 @@ func test_zoffy_crush_charge_view_alignment() -> void:
 			check(view.fighters[0].flip_h == (facing < 0) and is_equal_approx(view.fighters[0].offset.x, expected_off_x), "佐菲偏心蓄力精灵双向围绕锚点镜像/%d/%d" % [facing, expected_idx])
 			var pp: Array = points[expected_idx]
 			var tracked := view.feedback.particles.filter(func(p: Variant): return int((p as Dictionary).get("track_crush_player", -1)) == 0)
-			check(not tracked.is_empty(), "佐菲蓄力低中高档均保持闪烁追踪/%d/%d" % [facing, expected_idx])
+			check(tracked.size() == 1, "佐菲蓄力低中高档均保持单枚闪烁追踪/%d/%d" % [facing, expected_idx])
 			if not tracked.is_empty():
 				var p: Dictionary = tracked[0] as Dictionary
 				check(int(p.x) == actor.x + facing * int(pp[0]) and int(p.height) == actor.height + int(pp[1]), "追踪闪星严密对齐拳心坐标/%d/%d" % [facing, expected_idx])
+		check(saw_tier2_dust and saw_tier3_dust, "佐菲蓄力升档触发地面扬尘/%d" % facing)
 		sim.step([UfeInputFrame.make(), UfeInputFrame.make()])
 		view.feedback.advance_effects(1)
 		view.update_view()
 		var leftover := view.feedback.particles.filter(func(p: Variant): return int((p as Dictionary).get("track_crush_player", -1)) == 0)
 		check(leftover.is_empty(), "松开蓄力后拳心闪星立即清除/%d" % facing)
+		var saw_wave := false
+		for _t in range(20):
+			sim.step([UfeInputFrame.make(), UfeInputFrame.make()])
+			view.feedback.advance_effects(1)
+			view.update_view()
+			if actor.move_tick == 12:
+				var waves := view.feedback.particles.filter(func(p: Variant): return str((p as Dictionary).get("id", "")) == "zoffy_fx_crush_wave")
+				if not waves.is_empty():
+					var w: Dictionary = waves.back() as Dictionary
+					check(int(w.x) == actor.x + facing * 78 and int(w.height) == actor.height + 84, "超重击冲击波在拳前精准触发/%d" % facing)
+					saw_wave = true
+				break
+		check(saw_wave, "佐菲蓄力超重击出手触发zoffy_fx_crush_wave/%d" % facing)
 		root.remove_child(view)
 		view.free()
 

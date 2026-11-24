@@ -15,6 +15,7 @@ var projectile_observations:Array=[]
 ## 每个角色 definition.json 里登记的专属命中火花；按角色 id 缓存，命中时不读盘。
 var spark_overrides:Dictionary={}
 var crush_charge_overrides: Dictionary = {}
+var crush_release_overrides: Dictionary = {}
 
 func advance_flash(advance_fx: bool = true) -> Array:
 	# 闪白按模拟 tick 计，呈现帧不再把它缩短。
@@ -30,7 +31,7 @@ func advance_effects(ticks: int, hold_shake: bool = false) -> void:
 
 func reset_match() -> void:
 	for p in particles:p.node.queue_free()
-	particles.clear();projectile_observations.clear();previous.clear();spark_overrides.clear();crush_charge_overrides.clear()
+	particles.clear();projectile_observations.clear();previous.clear();spark_overrides.clear();crush_charge_overrides.clear();crush_release_overrides.clear()
 	flash=[0,0];shake_ticks=0;shake_amp=2;shake_duration=1;last_tick=-1;shake=Vector2.ZERO
 
 func _ready() -> void:
@@ -77,6 +78,20 @@ func _crush_charge_effect(sim: UfeMatchDirector, player: int) -> String:
 		crush_charge_overrides[fighter_id] = str(data.get("presentation", {}).get("crush_charge_effect", ""))
 	var chosen: String = str(crush_charge_overrides[fighter_id])
 	return chosen if (not chosen.is_empty() and clips.has(chosen)) else "crush_charge_pulse"
+
+func _crush_release_effect(sim: UfeMatchDirector, player: int) -> String:
+	var fighter_id: String = str(sim.fighters[player].definition.id)
+	if not crush_release_overrides.has(fighter_id):
+		var data: Dictionary = UfeContentDatabase.read_json("res://content/fighters/%s/definition.json" % fighter_id)
+		crush_release_overrides[fighter_id] = str(data.get("presentation", {}).get("crush_release_effect", ""))
+	var chosen: String = str(crush_release_overrides[fighter_id])
+	return chosen if (not chosen.is_empty() and clips.has(chosen)) else ""
+
+func _trigger_shake(amp: int, dur: int) -> void:
+	if dur > shake_ticks or (dur == shake_ticks and amp > shake_amp):
+		shake_ticks = dur
+		shake_amp = maxi(amp, 1 if dur > 0 else 0)
+		shake_duration = maxi(dur, 1)
 
 func impact_id(sim:UfeMatchDirector,event:Dictionary) -> String:
 	var fb:Dictionary=event.feedback
@@ -142,11 +157,17 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 					flash[1-int(e.player)]=clampi(int(fb.get("flash",2)),1,3)
 					var amp := int(fb.get("shake",0))
 					var dur := int(fb.get("shake_ticks", amp))
-					if dur>shake_ticks:
-						shake_ticks=dur
-						shake_amp=maxi(amp,1 if dur>0 else 0)
-						shake_duration=maxi(dur,1)
-					if str(e.get("move",""))=="special3" or int(sim.fighters[1-int(e.player)].stats.hp)==0:
+					_trigger_shake(amp, dur)
+					var hit_move := str(e.get("move", ""))
+					if hit_move in ["crush_charge_2", "crush_charge_3"]:
+						var hit_attacker: UfeFighter = sim.fighters[int(e.player)]
+						var hit_defender: UfeFighter = sim.fighters[1 - int(e.player)]
+						spawn("dust", hit_defender.x, 0, [1, 1, 1, 1], -hit_attacker.facing)
+						if hit_move == "crush_charge_3":
+							var hit_release_fx := _crush_release_effect(sim, int(e.player))
+							if not hit_release_fx.is_empty():
+								spawn(hit_release_fx, int(e.x), int(e.height), [1, 1, 1, 1], hit_attacker.facing)
+					if hit_move == "special3" or int(sim.fighters[1-int(e.player)].stats.hp)==0:
 						finish(sim,e,fb,"hit")
 			elif kind in ["weapon_launch","weapon_return","reveal","reveal_block"] and e.has("effect"):
 				spawn(str(e.effect),int(e.x),int(e.height),[1,1,1,1],int(e.get("effect_facing",1)))
@@ -167,11 +188,17 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			var hold: int = charger.motion.crush_hold
 			var trigger := false
 			if hold >= 32:
-				trigger = (hold == 32) or (charger.state_tick % 6 == 0)
+				trigger = (hold == 32) or (charger.state_tick % 4 == 0)
 			elif hold >= 20:
-				trigger = (hold == 20) or (charger.state_tick % 8 == 0)
+				trigger = (hold == 20) or (charger.state_tick % 6 == 0)
 			else:
 				trigger = (hold == 4) or (charger.state_tick % 8 == 0)
+			if hold == 20:
+				spawn("dust", charger.x, 0, [1, 1, 1, 1], charger.facing)
+				_trigger_shake(2, 4)
+			elif hold == 32:
+				spawn("dust", charger.x, 0, [1, 1, 1, 1], charger.facing)
+				_trigger_shake(3, 6)
 			if not trigger:
 				continue
 			for existing_variant: Variant in particles:
@@ -186,6 +213,28 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			spawn(fx_id, charger.x + charger.facing * point.x, charger.height + point.y, tint, charger.facing)
 			if not particles.is_empty():
 				particles.back()["track_crush_player"] = i
+		for i in range(2):
+			var attacker: UfeFighter = sim.fighters[i]
+			if sim.hitstop > 0 or attacker.state != "attack" or not (attacker.move_id in ["crush", "crush_charge_2", "crush_charge_3"]):
+				continue
+			if attacker.move_tick == 8:
+				spawn("dust", attacker.x, 0, [1, 1, 1, 1], attacker.facing)
+				if attacker.move_id == "crush_charge_2":
+					_trigger_shake(2, 3)
+				elif attacker.move_id == "crush_charge_3":
+					_trigger_shake(3, 4)
+			elif attacker.move_tick == 12:
+				var release_fx := _crush_release_effect(sim, i)
+				if not release_fx.is_empty():
+					spawn(release_fx, attacker.x + attacker.facing * 78, attacker.height + 84, [1, 1, 1, 1], attacker.facing)
+				if attacker.move_id in ["crush_charge_2", "crush_charge_3"]:
+					spawn("dust", attacker.x + attacker.facing * 24, 0, [1, 1, 1, 1], attacker.facing)
+				if attacker.move_id == "crush":
+					_trigger_shake(2, 4)
+				elif attacker.move_id == "crush_charge_2":
+					_trigger_shake(3, 6)
+				else:
+					_trigger_shake(5, 8)
 		for i in range(2):
 			var f:=sim.fighters[i]
 			if previous.size()==2:

@@ -2,8 +2,8 @@ class_name UfeFeelRules
 extends RefCounted
 ## 全角色共用的手感分档。招式 JSON 仍是逐帧真源；这里只改模板复制出来的
 ## 硬直/推退/停顿，并给出普通技接必杀的取消路线。不按角色名分支。
-const REVISION := 5
-const GLOBAL_DAMAGE_PERCENT := 35
+const REVISION := 6
+const GLOBAL_DAMAGE_PERCENT := 20
 const WAKE_INVULNERABLE_TICKS := 28
 const AIR_TECH_INVULNERABLE_TICKS := 18
 const COMBO_ESCAPE_HITS := 8

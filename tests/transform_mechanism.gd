@@ -183,11 +183,16 @@ func test_replay_format6() -> void:
 	var hit_count := 0
 	var transform_tick := -1
 	var cosmo_tick := -1
-	for tick in range(4400):
+	for tick in range(7200):
 		var input := neutral(); var other := neutral()
 		var f := sim.fighters[0]
 		if not f.transformed_this_round:
-			input = UfeInputFrame.make(0,0,UfeInputFrame.TRANSFORM if UfeBattleTransform.can_transform(f) and f.state in UfeBattleFormCatalog.GROUND_STATES else UfeInputFrame.CHARGE)
+			if UfeBattleTransform.can_transform(f) and f.state in UfeBattleFormCatalog.GROUND_STATES:
+				input = UfeInputFrame.make(0, 0, UfeInputFrame.TRANSFORM)
+			elif absi(sim.fighters[1].x - f.x) > 450:
+				input = UfeInputFrame.make(signi(sim.fighters[1].x - f.x), 0)
+			else:
+				input = UfeInputFrame.make(0, 0, UfeInputFrame.CHARGE)
 			if int(f.stats.hp) > 500 and tick % 85 == 30: other = UfeInputFrame.make(0,0,UfeInputFrame.RANGED)
 		elif f.state != "transform":
 			if absi(sim.fighters[1].x - f.x) > 450:

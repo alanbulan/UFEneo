@@ -290,7 +290,11 @@ def main():
 
     if not args.dry_run:
         for clip, entry in clips.items():
-            p = FIGHTER_ASSETS / fighter / "animations" / clip / "atlas.png"
+            tex = str(entry.get("texture", ""))
+            if tex.startswith("res://"):
+                p = ROOT / tex[len("res://"):]
+            else:
+                p = FIGHTER_ASSETS / fighter / "animations" / clip / "atlas.png"
             entry["atlas_sha256"] = sha256_file(p)
 
     manifest_path = anim_root / "manifest.json"
