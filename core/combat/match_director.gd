@@ -253,6 +253,8 @@ func _advance(index: int, input: UfeInputFrame, command: Dictionary) -> void:
 	if not f.move_id.is_empty() and _convert_held_crush(f, input):
 		skip_state_step = true
 	elif not f.move_id.is_empty():
+		_convert_early_ranged(f, input, other)
+	if not skip_state_step and not f.move_id.is_empty():
 		# 在推进和末tick清招前捕获；不声明的旧招继续使用原状态恢复。
 		if f.definition.moves[f.move_id].has("stamina_regen"):
 			stamina_regen = int(f.definition.moves[f.move_id].stamina_regen)
@@ -403,6 +405,73 @@ func _convert_held_crush(f: UfeFighter, input: UfeInputFrame) -> bool:
 	f.motion.crush_tier = 1
 	f.enter("crush_charge")
 	return true
+
+## 同时按 I+方向 时若 I 比方向早 1–3 tick 落下，未发射弹体/攻击框前无缝转为对应方向技，不延迟普通 I。
+func _convert_early_ranged(f: UfeFighter, input: UfeInputFrame, other: UfeFighter) -> bool:
+	if f.height != 0 or f.move_id not in ["pulse", "ranged_forward", "low_pulse"]:
+		return false
+	if f.move_tick < 1 or f.move_tick > 3:
+		return false
+	if f.combat.connected or f.combat.confirmed or f.combat.blocked:
+		return false
+	if (input.buttons & (UfeInputFrame.TRANSFORM | UfeInputFrame.SPECIAL)) != 0:
+		return false
+	var pressed_age: int = f.resolver.age - int(f.resolver.press_ticks.get(str(UfeInputFrame.RANGED), -100))
+	if pressed_age < 0 or pressed_age > 3:
+		return false
+	var direction := 5 + input.x * f.facing + input.y * 3
+	if direction not in [1, 3, 7, 8, 9]:
+		return false
+	var current_move: Dictionary = f.definition.moves.get(f.move_id, {})
+	var current_frames: Array = current_move.get("frames", [])
+	for step_i in range(mini(f.move_tick + 1, current_frames.size())):
+		var step_frame: Dictionary = current_frames[step_i]
+		if not step_frame.get("shots", []).is_empty() or not step_frame.get("hitboxes", []).is_empty():
+			return false
+	var best_entry: Dictionary = {}
+	for entry_var: Variant in f.definition.command_table:
+		var entry: Dictionary = entry_var as Dictionary
+		if not bool(entry.get("direction_skill", false)) or int(entry.get("buttons", 0)) != UfeInputFrame.RANGED:
+			continue
+		var states_raw: Array = entry.get("states", [])
+		var ground_usable := states_raw.any(func(s: Variant): return str(s) in ["idle", "walk", "crouch", "charge", "turn", "*"])
+		if not ground_usable:
+			continue
+		var dirs_raw: Array = entry.get("directions", [])
+		if not dirs_raw.any(func(d: Variant): return int(d) == direction):
+			continue
+		if str(entry.get("move", "")) == f.move_id:
+			continue
+		if best_entry.is_empty() or int(entry.get("priority", 0)) > int(best_entry.get("priority", 0)):
+			best_entry = entry
+	if best_entry.is_empty():
+		return false
+	var target_id := str(best_entry.get("move", ""))
+	if not f.definition.moves.has(target_id):
+		return false
+	var target_move: Dictionary = f.definition.moves[target_id]
+	if bool(target_move.get("air_only", false)) or target_move.has("followup_from"):
+		return false
+	if UfeReturningProjectile.blocks_move(self, f, target_id):
+		return false
+	if target_move.has("capture"):
+		if not UfeCaptureResolver.can_start(f, target_move) or not UfeCaptureResolver.receiver_supported(other, target_move.capture):
+			return false
+	var refund_energy := maxi(0, int(current_move.get("energy_cost", 0)))
+	var refund_stamina := maxi(0, int(current_move.get("stamina_cost", 0)))
+	var available_energy := mini(3000, f.stats.energy + refund_energy)
+	var available_stamina := mini(UfeStaminaRules.MAXIMUM, f.stats.stamina + refund_stamina)
+	var req_energy := maxi(int(best_entry.get("min_energy", 0)), int(target_move.get("energy_cost", 0)))
+	var req_stamina := maxi(0, int(target_move.get("stamina_cost", 0)))
+	if available_energy < req_energy or available_stamina < req_stamina:
+		return false
+	f.stats.energy = available_energy
+	f.stats.stamina = available_stamina
+	f.combat.stamina_delay = 0
+	f.clear_move()
+	f.enter("idle")
+	_start(f, target_id)
+	return f.move_id == target_id
 
 func _separate() -> void:
 	var a := fighters[0]

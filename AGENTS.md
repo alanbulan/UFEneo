@@ -52,7 +52,7 @@
 
 - 固定侧视、2D 像素整帧。禁止切肢、骨骼拼片、IK、旋转贴肢，以及静止人物加特效冒充动作。持武器时人物与武器一起生成。
 - 生图、生视频统一走 Google Flow（经 `chrome-devtools` MCP 操控本机 Chrome），图片用 Nano Banana，视频用 Flow 内视频模型并做 A/B 择优；禁止内置 `image-generator` 子代理和 `magpie-image`。下载后立即移入 `art/fighters/<id>/flow-<日期>/`，登记 SHA、模型、提示词；提示词不写作品名、角色名、技能专名。
-- 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作。流程是：定稿待机像素锚 → `sprite-gen video-canvas` 绿幕首帧 → Flow 出片 → `sprite-gen video-frames` 去背 → 循环用 `video-loop` → `tools/art/character_pipeline.py stage` 统一比例落格、量化到本人 ≤32 色 → `tools/check/sprite_quality.py` 硬门。美术帧数和每帧 tick 仍服从帧数据，走路循环帧 `ticks` 方差必须为 0，每一帧相对前一帧要有可见手、臂或腿位移。`extract-video` 仅作备用维护路径。
+- 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作，且 2026-11-24 裁定**后续使用视频模型（Flow 视频模型）生成动作或招式视频时必须开启带声音生成**，便于后续直接从视频提取对应动作音效、减少单独找声返工。流程是：定稿待机像素锚 → `sprite-gen video-canvas` 绿幕首帧 → Flow 出片（带声）→ `sprite-gen video-frames` 去背 → 循环用 `video-loop` → `tools/art/character_pipeline.py stage` 统一比例落格、量化到本人 ≤32 色 → `tools/check/sprite_quality.py` 硬门。美术帧数和每帧 tick 仍服从帧数据，走路循环帧 `ticks` 方差必须为 0，每一帧相对前一帧要有可见手、臂或腿位移。`extract-video` 仅作备用维护路径。
 - 动作帧只引用一张身份锚：官方皮套照定格斗待机，再转成待机像素整帧。4× 锚只保证配色和像素块；原生宽 <60 px 不得单独作动作参考。待机是格斗架势：脚外缘间距约为站高的 0.65–0.80，前后脚屈膝，双拳在胸前。定架势最多再借 1 张已装机成品的站姿和画风。
 - 侧视必须用来自真实侧视的参考。标志结构的前后朝向先按官方来源写死，再按同一视角、同一地标核验。提示词约 150–250 字，只写该帧动作，并要求四肢粗细与锚一致。角色没有的部件不得写入。
 - 动作帧只画人物本体，不烘焙光束、光晕、颗粒、蓄气圈；飞行道具与打击光效统一由 `third_party/pixelfx` 离线烘焙进 `assets/fx/phase3`。投射类招式手里不画能量球或飞行物。
@@ -82,7 +82,7 @@
 ## 生成与声音
 
 - 生成按项目客户端和本机配置执行。凭据只在本机 `~/.codex/secrets`，不复制、不打印、不提交。
-- 音源要记录上传者、平台、URL、作品与集数、时间码、SHA、取得日期。原剧转载标 `source_kind=episode` 并注明 reprint；二创标 `derivative`；项目自制标 `original`。不把二创或转载标成原剧原声。
+- 音源要记录上传者、平台、URL、作品与集数、时间码、SHA、取得日期。原剧转载标 `source_kind=episode` 并注明 reprint；二创标 `derivative`；项目自制标 `original`。从 Flow 带声视频提取出的动作音效需保留对应原视频路径/SHA 与台账登记、满足 `true_peak_dbfs <= -1.8`，未经人工听审不得将 `listening_reviewed` 写成 `true`，且不把二创或转载标成原剧原声。
 - `sources.json` 里 installed 记录的 id 必须是 `runtime.json` `sounds` 的键，并互相指回。未装的标 `pending_install`。
 - 图鉴试听只复用已装合规音源，不把 `listening_reviewed` 写成 true。选声顺序见 HANDBOOK 音频节。
 - 只在需要看运行时录短视频，审完即删。

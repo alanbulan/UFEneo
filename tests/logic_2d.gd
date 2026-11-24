@@ -163,8 +163,30 @@ func run() -> void:
 	check(sim.fighters[0].move_id=="special3" and sim.fighters[0].stats.energy==0 and sim.fighters[0].combat.power==1,"三级必杀使用独立数据并消耗三格")
 	sim = UfeContentDatabase.match_for()
 	check(sim.remaining == 10800,"默认对局时长为 3 分钟 (10800 tick)")
-	check(int(sim.fighters[0].definition.moves.light1.damage) == UfeFeelRules.scaled_damage(65),"普通技伤害按 55% 下调")
-	check(int(sim.fighters[0].definition.moves.special3.damage) == UfeFeelRules.scaled_damage(480),"三格必杀伤害按 55% 下调")
+	check(int(sim.fighters[0].definition.moves.light1.damage) == UfeFeelRules.scaled_damage(65) and int(sim.fighters[0].definition.moves.light1.damage) == 22,"普通技伤害按 35% 下调")
+	check(int(sim.fighters[0].definition.moves.special3.damage) == UfeFeelRules.scaled_damage(480) and int(sim.fighters[0].definition.moves.special3.damage) == 168,"三格必杀伤害按 35% 下调")
+	# 佐菲 W+I 零能量直出护壁，且支持 I 比 W 早到 1..2 tick 的同时输入转招容错。
+	sim = UfeContentDatabase.match_for("zoffy","ultraman")
+	check(int(sim.fighters[0].definition.moves.motion_22.energy_cost) == 0,"佐菲 W+I 充能护壁不再额外耗能")
+	sim.step([UfeInputFrame.make(0,1,UfeInputFrame.RANGED),neutral()])
+	check(sim.fighters[0].move_id == "motion_22" and sim.fighters[0].height == 0,"佐菲 0 能量按 W+I 直接起护壁")
+	for lead_ticks in [1, 2]:
+		var conv := UfeContentDatabase.match_for("zoffy","ultraman")
+		var actor_z := conv.fighters[0]
+		var start_stam := int(actor_z.stats.stamina)
+		var expected_cost := int(actor_z.definition.moves.motion_22.stamina_cost)
+		conv.step([UfeInputFrame.make(0,0,UfeInputFrame.RANGED),neutral()])
+		check(actor_z.move_id == "pulse","单独按 I 无延迟先起 pulse ("+str(lead_ticks)+")")
+		for k in range(1, lead_ticks):
+			conv.step([UfeInputFrame.make(0,0,UfeInputFrame.RANGED),neutral()])
+		conv.step([UfeInputFrame.make(0,1,UfeInputFrame.RANGED),neutral()])
+		check(actor_z.move_id == "motion_22" and int(actor_z.stats.stamina) == start_stam - expected_cost,"W 晚到 "+str(lead_ticks)+" tick 仍转为护壁且无损退换体力")
+		check(conv.projectiles.is_empty(),"转招前未误发火球 ("+str(lead_ticks)+")")
+	var plain_i := UfeContentDatabase.match_for("zoffy","ultraman")
+	plain_i.step([UfeInputFrame.make(0,0,UfeInputFrame.RANGED),neutral()])
+	check(plain_i.fighters[0].move_id == "pulse","普通单按 I 仍零延迟启动")
+	advance(plain_i, 20)
+	check(plain_i.projectiles.size() == 1 and str(plain_i.projectiles[0].move) == "pulse","普通 I 正常放出单发火球")
 	# 倒地起身获无敌保护；期间不可被命中，且主动出手立即清零无敌。
 	sim = UfeContentDatabase.match_for()
 	sim.fighters[0].x = 540

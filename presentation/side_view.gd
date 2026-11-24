@@ -180,10 +180,8 @@ func update_view() -> void:
 			sprite.region_rect = Rect2(rect[0],rect[1],rect[2],rect[3])
 			sprite.scale = Vector2.ONE
 			var anchor: Array = animation.anchor
-			sprite.offset = Vector2(-int(anchor[0]),-int(anchor[1]))
-			# 捕获小人的根在剪影中心；偏心裁片朝左时，锚点也须在格内镜像。
-			if f.motion.has_capture_victim() and animation.key == "capture_shrinking":
-				UfeEffectGeometry.apply_anchor(sprite,{"anchor":anchor},rect,f.facing)
+			var offset_x: int = -int(anchor[0]) if f.facing >= 0 else int(anchor[0]) - int(rect[2])
+			sprite.offset = Vector2(offset_x, -int(anchor[1]))
 		else:
 			sprite.texture = models[i]
 			sprite.region_enabled = false
@@ -191,7 +189,8 @@ func update_view() -> void:
 			sprite.scale = Vector2.ONE if native else Vector2(0.5,0.5)
 			@warning_ignore("integer_division")
 			var fallback_anchor: Array = view_configs[i].get("anchor", [sprite.texture.get_width()/2,int(view_configs[i].get("anchor_y",sprite.texture.get_height()-24))])
-			sprite.offset = Vector2(-int(fallback_anchor[0]),-int(fallback_anchor[1]))
+			var fb_x: int = -int(fallback_anchor[0]) if f.facing >= 0 else int(fallback_anchor[0]) - sprite.texture.get_width()
+			sprite.offset = Vector2(fb_x, -int(fallback_anchor[1]))
 		sprite.flip_h = f.facing < 0
 		var hit_jitter := 0
 		if simulation.hitstop>0 and f.state in ["hit","blockstun","crouch_blockstun","launch"]:
@@ -508,7 +507,7 @@ func _animation(f: UfeFighter, manifest: Dictionary) -> Dictionary:
 		tick -= int(clip.ticks[index])
 		index += 1
 	# 走路允许只重排显示时长；模拟中的受击框/回放数据保持原样。
-	if intro_tick<0 and not bool(clip.get("timeline_driven",false)) and f.state not in ["victory","defeat","timeout"] and (not f.move_id.is_empty() or (f.definition.state_frames.has(key) and f.state!="walk") or (f.state=="dash" and f.definition.state_frames.has("dash")) or (f.state=="air" and key in ["vertical_jump","flip_back"])): index = clampi(int(pose.move_sprite)-int(clip.get("simulation_sprite_offset",0)),0,clip.rects.size()-1)
+	if intro_tick<0 and not bool(clip.get("timeline_driven",false)) and f.state not in ["victory","defeat","timeout"] and f.state != "crush_charge" and (not f.move_id.is_empty() or (f.definition.state_frames.has(key) and f.state!="walk") or (f.state=="dash" and f.definition.state_frames.has("dash")) or (f.state=="air" and key in ["vertical_jump","flip_back"])): index = clampi(int(pose.move_sprite)-int(clip.get("simulation_sprite_offset",0)),0,clip.rects.size()-1)
 	if f.state=="air" and key=="chase_takeoff":index=clip.rects.size()-1
 	if not grounded_pose.is_empty():index=clampi(int(grounded_pose.sprite)-int(clip.get("simulation_sprite_offset",0)),0,clip.rects.size()-1)
 	@warning_ignore("integer_division")

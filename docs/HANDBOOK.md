@@ -168,8 +168,8 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 1. **定帧数据与体感**：按 [REBUILD_2D_PLAN.md](../REBUILD_2D_PLAN.md) 2.5 节与 `core/combat/feel_rules.gd` 写定帧数据与手感档，在训练模式实测双向帧差、取消与滑动推退。
 2. **官方皮套照定待机架势**：以 `art/fighters/<id>/sources/` 官方非玩具侧视参考定格斗待机架势（两脚外缘间距 ÷ 站高 = `0.65–0.80`，前后脚屈膝，双拳胸前护架，视线朝前）。`tools/art/identity_anchor.py` 产出的 4× 图鉴锚若原生宽 `<60 px` 则仅保证配色与像素块，不得单独作身材参考。
 3. **Google Flow（Nano Banana）定待机身份锚**：统一走 Google Flow（经 `chrome-devtools` MCP 操控本机 Chrome）出图并选出待机锚，提示词不写作品名、角色名、技能专名；禁止内置 `image-generator` 子代理和 `magpie-image`。下载后立即移入 `art/fighters/<id>/flow-<日期>/` 并登记 SHA、模型与提示词；经 `tools/art/character_pipeline.py anchor` 对比分辨率、色数、连通块与轮廓比例后，定稿 **唯一 1 张侧视像素待机整帧** 作为后续全部动作的唯一身份锚。
-4. **Google Flow 图生视频 + `sprite-gen` 生产动作（只引用同一张待机像素锚）**：
-   - 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作，并通过 Flow 内视频模型做 A/B 择优。标准流程：`sprite-gen video-canvas` 制作纯绿幕首帧 → Flow 出片 → 下载并移入 `art/fighters/<id>/flow-<日期>/` → `sprite-gen video-frames` 去背 → 循环剪辑用 `sprite-gen video-loop` → `character_pipeline.py stage` 统一比例落格、量化到本人 `≤ 32` 色调色板 → `sprite_quality.py` 硬门。提示词约 `150–250` 字，不出现作品名、角色名与技能专名，只写外观和动作，并要求四肢粗细与锚一致、不写入角色没有的部件。
+4. **Google Flow 图生视频 + `sprite-gen` 生产动作（只引用同一张待机像素锚，出片必带声音）**：
+   - 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作，并通过 Flow 内视频模型做 A/B 择优；2026-11-24 进一步规定**后续使用视频模型生成动作或招式视频时必须开启带声音生成**，便于直接从原视频提取对应动作音效，减少单独配音返工。标准流程：`sprite-gen video-canvas` 制作纯绿幕首帧 → Flow 出片（开启带声生成）→ 下载并移入 `art/fighters/<id>/flow-<日期>/` → `sprite-gen video-frames` 去背 → 循环剪辑用 `sprite-gen video-loop` → `character_pipeline.py stage` 统一比例落格、量化到本人 `≤ 32` 色调色板 → `sprite_quality.py` 硬门（若采纳随片声音，须提取至本地音频制作源再走第 5 节质检与人工听审）。提示词约 `150–250` 字，不出现作品名、角色名与技能专名，只写外观和动作，并要求四肢粗细与锚一致、不写入角色没有的部件。
    - `tools/art/character_pipeline.py extract-video`（`video_frames.py`）仅保留作备用维护路径；主游戏真实短录屏是验证材料，审阅或废弃后及时永久删除，保留必要的小型数值记录。
 5. **同比例落格、装配与数据派生**：
    ```bash
@@ -211,10 +211,10 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 | 字段 / 分类 | 规范要求 |
 | --- | --- |
 | `sources.json` 必填字段 | `id`、`path`、`sha256`、`duration_seconds`、`sample_rate`、`true_peak_dbfs`、`source_kind`、`license`、`listening_reviewed`（可选 `integrated_lufs`） |
-| `source_kind = original` | 项目自制（合成、录音或自制编曲），保留工程参数与种子 |
+| `source_kind = original` | 项目自制（合成、录音、自制编曲或从本机 Flow 带声生成视频提取的动作音效），保留工程参数/原视频来源信息 |
 | `source_kind = episode` | 原剧/官方音源；公开转载副本必须同时写 `reprint: true` 并登记 `platform`、`uploader`、`source_url`、`source_timecode`、`raw_sha256`、`captured_utc` |
 | `source_kind = derivative` | 二创、翻奏、MAD 等；严禁把二创或转载冒充原剧原声 |
-| 图鉴试听与审听诚实 | `ui/kit/catalogue_sound.gd` 只复用已装合规音源；逻辑或格式检查通过不得把 `listening_reviewed` 写成 `true` |
+| 图鉴试听与审听诚实 | `ui/kit/catalogue_sound.gd` 只复用已装合规音源；从视频提取音效或逻辑/格式检查通过，均不得把 `listening_reviewed` 写成 `true` |
 
 ### 5.2 音频规格、质检门与 Kits 边界
 

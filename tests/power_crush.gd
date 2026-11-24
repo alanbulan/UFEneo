@@ -196,6 +196,48 @@ func test_zoffy_real_contacts() -> void:
 						var damage := int(actor.definition.moves[move_id].damage) if extra_gap == 0 else 0
 						check(victim.stats.hp == victim.definition.max_health - damage, label + "/真实几何结算档位伤害")
 
+func test_zoffy_crush_charge_view_alignment() -> void:
+	for facing in [1, -1]:
+		var sim := UfeContentDatabase.match_for("zoffy", "ultraman")
+		var actor := sim.fighters[0]
+		actor.facing = facing
+		var view := UfeSideView.new()
+		view.bind_match(sim)
+		root.add_child(view)
+		hold_crush(sim, 4)
+		var manifest: Dictionary = view.manifests[0]
+		var clip: Dictionary = manifest.clips.crush_charge
+		var points: Array = clip.power_points
+		var expected := [[4, 0], [22, 1], [35, 2]]
+		for pair_idx in range(expected.size()):
+			var target_hold: int = int(expected[pair_idx][0])
+			var expected_idx: int = int(expected[pair_idx][1])
+			while int(actor.motion.crush_hold) < target_hold:
+				sim.step([crush_input(true), UfeInputFrame.make()])
+				view.feedback.advance_effects(1)
+				view.update_view()
+			view.feedback.advance_effects(1)
+			view.update_view()
+			var anim: Dictionary = view._animation(actor, manifest)
+			check(actor.state == "crush_charge" and str(anim.key) == "crush_charge" and int(anim.index) == expected_idx, "佐菲蓄力画面随时间推进至对应帧/%d/%d" % [facing, expected_idx])
+			var rect: Array = anim.rect
+			var anc: Array = anim.anchor
+			var expected_off_x: float = float(-int(anc[0])) if facing >= 0 else float(int(anc[0]) - int(rect[2]))
+			check(view.fighters[0].flip_h == (facing < 0) and is_equal_approx(view.fighters[0].offset.x, expected_off_x), "佐菲偏心蓄力精灵双向围绕锚点镜像/%d/%d" % [facing, expected_idx])
+			var pp: Array = points[expected_idx]
+			var tracked := view.feedback.particles.filter(func(p: Variant): return int((p as Dictionary).get("track_crush_player", -1)) == 0)
+			check(not tracked.is_empty(), "佐菲蓄力低中高档均保持闪烁追踪/%d/%d" % [facing, expected_idx])
+			if not tracked.is_empty():
+				var p: Dictionary = tracked[0] as Dictionary
+				check(int(p.x) == actor.x + facing * int(pp[0]) and int(p.height) == actor.height + int(pp[1]), "追踪闪星严密对齐拳心坐标/%d/%d" % [facing, expected_idx])
+		sim.step([UfeInputFrame.make(), UfeInputFrame.make()])
+		view.feedback.advance_effects(1)
+		view.update_view()
+		var leftover := view.feedback.particles.filter(func(p: Variant): return int((p as Dictionary).get("track_crush_player", -1)) == 0)
+		check(leftover.is_empty(), "松开蓄力后拳心闪星立即清除/%d" % facing)
+		root.remove_child(view)
+		view.free()
+
 func run() -> void:
 	test_loaded_numbers()
 	test_tap_is_immediate()
@@ -204,5 +246,6 @@ func run() -> void:
 	test_guard_break_and_overlay()
 	test_replay()
 	test_zoffy_real_contacts()
+	test_zoffy_crush_charge_view_alignment()
 	print("POWER_CRUSH " + ("PASS" if errors.is_empty() else str(errors)))
 	quit(0 if errors.is_empty() else 1)

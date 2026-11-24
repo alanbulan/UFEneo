@@ -171,7 +171,7 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			elif hold >= 20:
 				trigger = (hold == 20) or (charger.state_tick % 8 == 0)
 			else:
-				trigger = (hold == 4) or (charger.state_tick % 10 == 0)
+				trigger = (hold == 4) or (charger.state_tick % 8 == 0)
 			if not trigger:
 				continue
 			for existing_variant: Variant in particles:
