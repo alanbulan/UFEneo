@@ -3,19 +3,59 @@
   "display_name": "初代奥特曼 · C型",
   "template": "humanoid",
   "max_health": 1000,
-  "walk_speed": 2,
+  "walk_speed": 2,
   "body_radius": 30,
   "presentation": {
     "model": "res://assets/fighters/ultraman/model-native.png",
     "manifest": "res://assets/fighters/ultraman/animations/manifest.json",
     "native": true,
     "cell": 192,
-    "anchor_y": 184
+    "anchor_y": 184,
+    "anchor": [
+      96,
+      184
+    ],
+    "target_height": 140,
+    "height_policy": "统一 192×192 昭和标尺（锚点待机高 140 px），保持既有已审剪辑同比例。",
+    "impact_sparks": {
+      "light": "ultraman_hit_light",
+      "medium": "ultraman_hit_medium",
+      "heavy": "ultraman_hit_heavy",
+      "crush": "ultraman_hit_heavy",
+      "guard": "ultraman_hit_guard"
+    },
+    "crush_charge_effect": "ultraman_fx_crush_charge",
+    "crush_release_effect": "ultraman_fx_crush_wave",
+    "palette": "res://content/fighters/ultraman/palette.json",
+    "aliases": {
+      "walk": "walk_forward",
+      "win": "victory",
+      "hit_crouch": "crouch_hit",
+      "back_counter": "dodge_counter",
+      "guard_counter": "dodge_counter",
+      "hit_air": "launch_rise"
+    }
   },
   "unsupported_moves": [
     "air_special"
   ],
   "unsupported_reasons": {
     "air_special": "未找到原剧在空中发射斯派修姆光线/一兆度火球的可靠资料，本轮依用户要求不做；跳跃中P不触发。"
-  }
+  },
+  "playable": true,
+  "pilot_playable": true,
+  "pilot_manual_ready": true,
+  "walks_installed": true,
+  "select_visible": true,
+  "selection_visible": true,
+  "jump_speed": 16,
+  "production_status": "anchor_v2_192_pixelfx_overhaul",
+  "numeric_status": "192×192 昭和标尺（anchor-v2 站高 140 px）；全套 118 动作、13 组 PixelFX 特效、75 条带声 Flow 音效与 51 招佐菲标准总装。",
+  "forms": [
+    "default"
+  ],
+  "identity_notes": "anchor-v2 圆头Type C待机像素整帧身份锚；全套动作按同一 scale=0.364583 落格，≤32 色共用色板。",
+  "reference_file": "content/fighters/ultraman/profile.json",
+  "model_review_pending": false,
+  "pilot_lock_reason": ""
 }

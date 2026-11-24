@@ -1,63 +1,55 @@
-# 初代专属技与演出依据
+# 初代奥特曼（C型 · anchor-v2）招式与演出依据
 
-身份：assets/fighters/ultraman/model-native.png及已审待机，192画布、站高144；远侧压暗按palette.json。既有站立、下蹲、空中、状态和投技保持已审。
+身份：C型圆头初代奥特曼（`anchor-v2`，192×192 昭和标尺，待机站高 `140 px`，`<=32` 色共用调色板；[model-native.png](../../../assets/fighters/ultraman/model-native.png) 与 [manifest.json](../../../assets/fighters/ultraman/animations/manifest.json)）。全套动作（106 独立剪辑 + 12 运行时别名 = 118 条目，585 帧）与 13 组离线 PixelFX 特效由 Google Flow（Nano Banana + 带声视频生成）重铸落格；`root_delegated_by_user`（尚未由用户逐帧目视复验，不标 `user_approved`）。
 
-## 本批原始资料
+## 原始官方依据
 
-- 中文维基简体版《奥特曼》：https://zh.wikipedia.org/zh-cn/奥特曼，核对作品和身份；该页没有逐招技能说明，不以它证明具体手势。
-- 中文萌娘百科《奥特曼(初代)》：https://zh.moegirl.org.cn/奥特曼(初代)，简体页面列出“切割光线：一掌朝前、另一手交叠上方、指尖箭形光弹”“拘束之环：自身旋转、圆环拘束”“奥特攻击光线：右拳绿色螺旋光线、随后胸前交叉以念力引爆”。奥特屏障在其经历中有记载；本批采用双掌支撑的侧视防御改编，不冒称第39话使用过该屏障。
-- 实际原文节选、URL和原始抓取归档hash在art/shared/stage3/batches/specials/reference/sources.json；未读取成功的Fandom返回403，未用于依据。中文维基没有逐招数据的限制已保留。
-- art/shared/references/motion/ultraman-1966/episode-39原片用于核对拘束/瞬移对抗、最后战败倒地；本批扫描截图在reference/episode39。原剧构图不是固定侧视，起手/收招按街机人形比例重编，不冒称每格自动提取。
+- **圆谷官方角色档案**：https://tsuburaya-prod.com/heroes/ultraman （《奥特曼》1966：身高 40m、体重 35,000t、擅长 **Spacium Beam（斯派修姆光线）** 与 **Ultra Slash（八分光轮）**）。
+- **辅助文字检索线索（仅作查找定位）**：中文萌娘百科《奥特曼(初代)》条目与《奥特曼》1966 正片分集（第 1 集、第 16 集、第 19/23 集、第 25 集、第 39 集）对照各技能原剧姿势与用途：
+  - 第 1 集起招牌十字手势光线：**斯派修姆光线**；
+  - 第 16 集（巴尔坦星人二代）等手腕发射与投掷旋转光盘：**八分光轮 / 双发八分光轮**；
+  - 第 19/23 集扑火救援高压水流：**奥特水流（Ultra Water Stream）**；
+  - 第 25 集（对雷德王二代）双掌远程念力定身悬空：**奥特念力捕抓（Ultra Air Catch）**；
+  - 第 39 集（对杰顿）光束手刀/环状拘束/防御护壁与战败倒地：`motion_236`、`motion_214`、`motion_22`、`defeat`。
+- **空中必杀（`air_special`）维持不开放**：`tsuburaya-prod.com/heroes/ultraman` 与《奥特曼》1966 本篇未核实到可靠的「空中发射斯派修姆光线 / 空中八分光轮必杀」官方依据；按用户裁定保持在 `definition.json` `unsupported_moves: ["air_special"]` 禁用状态，空中按 `P` 不触发、不耗能量、不用地面帧冒充。
 
-## 指令与机制
+## 佐菲标准全招式矩阵（共 51 招）
 
-| 输入 | 招式 | 人物帧 | 内容与改编边界 |
+手感与帧差基线统一由 [feel_rules.gd](../../../core/combat/feel_rules.gd) 与 [command_table.json](command_table.json)、[move_manifest.json](move_manifest.json) 驱动：
+
+| 类别 | 招式 ID | 帧数 | 主要性质与取消路线 |
 |---|---|---:|---|
-| 236□ | 切割光线 | 8 | 叠掌自指尖发射白青箭形弹；独立于6I圆盘，不是斯派修姆 |
-| 623△ | 奥特攻击光线 | 8 | 右拳发绿螺旋光线，随后胸前交叉；命中效果按街机一次攻击结算，非必杀 |
-| 214I | 拘束之环 | 8 | 身体高速旋转，周身成环后飞出拘束；第39集98.6–99.4秒剪辑镜头为依据 |
-| 22○ | 奥特屏障 | 8 | 双掌支撑盾壁，消耗150/1000格能量；正面飞行物反射归自己，背面不防；展开可近身推击 |
-| 防御+投技（U+L） | 挑衅 | 6 | 独立招手，不增加能量，体力消耗5；训练与对局皆可 |
+| 站立轻连段（5段） | `light1` / `light2` / `light3` / `light4` / `light5` | 20 / 20 / 20 / 22 / 26 | 轻手→直拳→踢→重劈手刀→昭和飞踢收尾倒地；可逐段取消接重击/指令/必杀 |
+| 站立重连段（3段） | `heavy` / `heavy2` / `heavy3` | 28 / 20 / 24 | 重拳→踏步冲膝→重侧踹倒地；`heavy` / `heavy2` 可派生下一段或升击/下劈踢 |
+| 地面派生与特殊技 | `axe_kick` / `launcher` / `spin_heavy` / `tackle` / `crush` | 24 / 23 / 28 / 26 / 33 | `axe_kick` 为 `W+K` `overhead` 破蹲防；`launcher` 浮空追击；`crush` 站按 `O` 4+ tick 蓄力（`crush_charge` + `ultraman_fx_crush_charge` / 释出 `ultraman_fx_crush_wave`） |
+| 蹲姿连段与下段 | `crouch_light` / `crouch_light2` / `sweep` / `slide` | 18 / 18 / 28 / 26 | `crouch_light` → `crouch_light2` → `sweep` / `slide` / `low_pulse` |
+| 冲刺与反击 | `dash_light` / `dash_heavy` / `back_counter` / `dodge_counter` / `guard_counter` / `burst` | 20 / 12 / 22 / 20 / 24 / 18 | `guard_counter` 耗 1000 能量防反；`burst` 耗 2000 能量吹飞推开（无 `charge_aura`） |
+| 空中与追击 | `vertical_light` / `vertical_heavy` / `diagonal_light` / `diagonal_heavy` / `air_crush` / `dive` / `chase_light1` / `chase_light2` / `chase_end` | 18 / 21 / 20 / 23 / 20 / 19 / 20 / 16 / 16 | `chase_light1 → chase_light2 → chase_end` 砸地弹地衔接落地扫腿 |
+| 投技与起身反击 | `throw_forward` / `throw_back` / `dash_throw` / `air_throw` / `wake_low` / `wake_mid` | 32 / 32 / 24 / 24 / 22 / 24 | `grabbed` 腰抓点 `[[-6,122],[-6,128],[-5,94]]` 对齐；普通投保留 `L` |
+| `I` 键基础远程 | `pulse` / `ranged_forward` / `low_pulse` / `air_pulse` | 27 / 32 / 23 / 20 | 全部 `kind="projectile"`、`hitboxes: []`；`ranged_forward` 保留 `slash`（6I 八分光轮），`low_pulse` 发射点低于 `pulse`，`air_pulse` 斜下发射（`vy=-10`） |
+| `I+方向` 指令远程技 | `motion_236` / `motion_623` / `motion_214` / `motion_22` / `motion_41236` | 40 / 40 / 40 / 40 / 40 | 严格全 `I` 纯远程（0 近战攻击框、无 `target` 抓取）：`I+↗` 切割光线、`I+↘` 奥特攻击光线、`I+↙` 拘束之环、`I+↑` 奥特屏障（`projectile_guard="reflect"`）、`I+↖` 第 25 集奥特念力捕抓（`ultraman_fx_air_catch`，纯远程浮空波） |
+| 三格独立必杀（`P`） | `special` / `special2` / `special3` | 72 / 80 / 96 | 一级 `奥特水流`（1000 能，180 伤 / 18 削，`ultraman_fx_water_stream`）；二级 `双发八分光轮`（2000 能，300 伤 / 30 削，`ultraman_fx_twin_slash`）；三级 `斯派修姆光线`（3000 能，480 伤 / 48 削，`ultraman_fx_spacium_beam`，全程 `pause_clock=true`） |
+| 其他 | `taunt` | 30 | 防御+投技（`U+L`）挑衅，体力 5，0 伤害 |
 
-各专属40tick、体力40，非屏障不消耗能量；攻击框/飞行物框、取消和音效在本角色moves目录。仅命中确认后收招可接special入口；专属与演出批已获用户审片通过，本轮必杀另见下节。
+> [!IMPORTANT]
+> 本角色已严格执行「全 `I` 必纯远程」硬门：废除旧版 `motion_41236` 近身过肩摔（已改为第 25 集远程反重力 `奥特念力捕抓` `ultraman_fx_air_catch`、`launch=true`、`hitboxes=[]`、`target=null`），全部 9 个 `I` 相关槽位均无近战碰撞框或贴身投技。`Q` 周身蓄能环仅存在于 `charge_start` / `charge` / `charge_stop` 专属层（[charge_overlay_policy.json](../../presentation/charge_overlay_policy.json) 中 `anchor=[0,0]`，实测 0 px 重叠）；`burst` 与所有其它动作均无 `charge_aura`。
 
-登场8/48tick、胜利8/56tick、失败4/32tick、时间到4/32tick。原剧英雄风格与第39话倒地作为方向，固定侧视姿势重新生成；挑衅为街机改编。登场/结束演出时钟在表现层，播放时不额外推进战斗模拟或回放输入；角色判定帧数据仍由既有内容指纹管理。
+## 发射部位与逐帧坐标（`anchor-v2` 实测 `<= 2 px`）
 
+详细逐帧标点见同目录 [emission_points.json](emission_points.json)，全部经现装 `atlas.png` `alpha>=200` 验证 `dist_sq <= 4`：
 
-## 必杀批（2026-10-22，已审）
-
-- 斯派修姆光线：第39话斯派修姆剧集资料见 art/shared/references/effects/ultraman/spacium-beam；竖掌与水平前臂构成十字，从掌缘发射暖白平行光纹。实际用 third_party/rtmlib 的本机 DWPose-s 提取胸像上肢；观测点及可信范围见 art/shared/stage3/batches/supers/reference.json，镜头外下肢按144像素街机侧视站姿编排。
-- 地面 P（初代键盘P / 杰顿小键盘6），或轻击+重击同时按：按当前完整能量格数选一/二/三级，分别消费1000/2000/3000。不是按住蓄力任意选择等级。
-- 一级：起手6格、持续4格循环两遍、收势4格，共72tick；二级：额外蓄力2格，再接一级结构，共80tick；三级：独立起手8格、持续4格循环三遍、收势4格，共96tick。每格4tick。
-- 一/二/三级命中180/300/480，防御削血18/30/48，可防御；消耗体力50，地面命中倒地。必杀命中停顿10/12/16tick，防御停顿5/6/8tick。逐tick数据在自身moves/special、special2、special3.json，图集不决定伤害或位移。
-- 三级使用GPT像素专用背景和人物特写，起手阶段冻结对手，整个96tick演出暂停回合计时；时间暂停和对手冻结属于确定性规则，表现层只读取，不回写模拟。全屏光线/大火球与实体判定同步。
-- 空中必杀：未查到原剧在空中发射该必杀的可靠依据，本轮不做。空中P不触发、不消耗能量；矩阵标“不适用”而不是用其他动画冒充。
-- 通用光线采用已核实GPT来源的起手、持续、接触三段，持续段现为已审中心白色、青蓝边缘连续无缝纹样，沿用返工批的接缝记录。
-
-## 验收门B补齐：41236× 奥特过肩大投（2026-10-22，待审）
-
-- 原剧依据：本地第39话1060–1077秒近身缠斗、抱举负重与翻摔；取低位进入、转背负重、前弯投出的身体语言，按固定侧视街机节奏重编。“奥特过肩大投”为游戏命名，不宣称原剧有同名逐帧招式。资料和边界见 art/shared/stage3/batches/gate_b_patch/reference/sources.json。
-- 独立攻击8格 / 40tick：护架→伸手→沉身转背→肩上负重→过肩掀出→前摔→缓冲→复位。与普通抱腰举摔不同，不复用攻击帧。180伤害，高于普通投；体力45、能量0，不能站/蹲防，地面捕获，起跳可避开，双方同时投或被抓后3tick内×可拆。
-- 被投方复用其自身已审 grabbed / thrown_forward / thrown_back / thrown_dash 正式姿势，按本轮用户授权；每tick目标姿势和实测抓点写入角色自己的 moves/motion_41236.json。由通用整数抓点公式对齐，无角色配对偏移表，落地结算一次。
-
-
-## 发射部位依据与逐帧坐标（2026-10-26）
-
-发射部位、原文依据和逐tick标点以同目录 `emission_points.json` 为准。偏心闪光的亮芯在图集内另有位移，检查时计入 `atlas_point`，不能把图集中心当作身体部位。
-
-| 招式 | 发射部位 |
-|---|---|
-| air_pulse | 斜向下前伸右掌指尖 |
-| burst | 全身爆气光环，脚底/身体构图根点 |
-| low_pulse | 低姿前伸右掌掌心 |
-| motion_214 | 身体高速旋转，周身成环后飞出拘束 |
-| motion_22 | 双掌前方的屏障中心（构图锚点） |
-| motion_236 | 前伸右手指尖，左掌交叠上方 |
-| motion_623 | 右拳拳面中心 |
-| pulse | 前伸右掌掌心 |
-| ranged_forward | 举起右掌掌心凝聚光轮，再由前伸右掌指尖掷出 |
-| special | 竖直右手小指侧掌缘 |
-| special2 | 竖直右手小指侧掌缘 |
-| special3 | 竖直右手小指侧掌缘 |
-
-拘束之环按第39集战斗剪辑98.6–99.4秒返工：身体高速旋转，胸腰和膝部周身成环，再从躯干中心飞向对手。该时码是已登记剪辑内时码；来源与SHA见 art/fighters/ultraman/references/emission-motion-214/source.json。新整帧及特效待指挥审片。奥特屏障的中心点是游戏构图锚点。
+| 招式 / 状态 | 触发 tick | 标定部位 | 发射/蓄能点 `(x, y)` | 绑定特效 |
+|---|---:|---|---|---|
+| `pulse` | 6 | 前伸右掌心 | `[57, 114]` | `pulse` |
+| `ranged_forward` | 13 | 前伸劈掌指尖（八分光轮） | `[74, 110]` | `slash` |
+| `low_pulse` | 6 | 蹲姿前伸掌心 | `[63, 95]` | `pulse` |
+| `air_pulse` | 10 | 空中斜下前伸右掌 | `[91, 178]` | `pulse` |
+| `motion_236` | 13 | 前伸手刀外缘（切割光线） | `[60, 108]` | `special_arrow` |
+| `motion_623` | 18 | 斜上指向手掌（奥特攻击光线） | `[46, 140]` | `special_spiral` |
+| `motion_214` | 18 | 双掌前推（拘束之环） | `[68, 106]` | `special_rings` |
+| `motion_41236` | 13 | 双掌平推正中（奥特念力捕抓） | `[51, 111]` | `ultraman_fx_air_catch` |
+| `special` | 24..55 | 双掌合拢喷口（奥特水流） | `[69, 97]` / `[64, 98]` | `ultraman_fx_water_stream` |
+| `special2` | 35 | 高举前掷手腕（双发八分光轮） | `[55, 120]` | `ultraman_fx_twin_slash` |
+| `special3` | 32..79 | 十字交叉右手外缘（斯派修姆光线） | `[38, 102]` | `ultraman_fx_spacium_beam` |
+| `crush_charge` | sprite 0..2 | 后引蓄力右拳核心 | `[-20, 96] / [-26, 108] / [-24, 109]` | `ultraman_fx_crush_charge` |
+| `charge*` (Q) | 0 | 周身蓄能专用层 | `[0, 0]` | `ultraman_fx_q_charge_*` |
