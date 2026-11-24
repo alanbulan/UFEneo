@@ -64,7 +64,7 @@ func run() -> void:
 	check(UfeMatchDirector.projectile_box(p)==Rect2i(82,42,30,16),"飞行物左向镜像世界框")
 	var moves := sim.fighters[0].definition.moves
 	check(int(moves.low_pulse.projectile.spawn[1])<int(moves.pulse.projectile.spawn[1]),"低姿光弹发射高度")
-	check(moves.ranged_forward.projectile.effect=="slash","八分光轮特效绑定")
+	check(moves.ranged_forward.projectile.effect=="ultraman_fx_slash_flight","八分光轮特效绑定")
 	check(moves.crouch_light.frames[7].cancel.has("crouch_light2") and moves.crouch_light2.frames[7].cancel.has("sweep"),"下轻二连与扫腿取消")
 	# 站防不能挡下段；蹲防挡下段但不能挡回旋中段；超重击破防。
 	for setup in [["idle","sweep","hit"],["crouch","sweep","block"],["crouch","spin_heavy","hit"],["guard","crush","hit"]]:

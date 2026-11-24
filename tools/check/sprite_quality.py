@@ -20,6 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import statistics
 import sys
 from typing import Any
 
@@ -35,6 +36,12 @@ DEFAULT_STRAY_ISLAND_AREA = 16
 STANDING_ANCHOR_TOLERANCE = 0.08
 STANDING_ADJACENT_TOLERANCE = 0.10
 DEFAULT_MIN_WALK_DIFF_PX = 20
+INTENTIONAL_BODY_SCALE_CLIPS = frozenset({"capture_shrinking", "capture_restore"})
+AREA_RATIO_ERR_MAX = 1.38
+AREA_RATIO_WARN_MAX = 1.28
+AREA_RATIO_ERR_MIN = 0.40
+AREA_RATIO_LOW_GUARD = 0.68
+IDLE_INTERNAL_AREA_TOLERANCE = 0.12
 
 # 非站姿豁免列表（蹲、躺、被投、腾空、倒地、滚翻等），只登记不按站姿站高门判错。
 NON_STANDING_TOKENS = (
@@ -70,6 +77,9 @@ def analyze_frame(arr: np.ndarray, *, max_stray_area: int = DEFAULT_STRAY_ISLAND
             "binary_alpha": False,
             "height": 0,
             "width": 0,
+            "area": 0,
+            "thick_max": 0.0,
+            "thick_p85": 0.0,
             "glow_out200": 0,
             "glow_out16": 0,
             "components": 0,
@@ -79,6 +89,17 @@ def analyze_frame(arr: np.ndarray, *, max_stray_area: int = DEFAULT_STRAY_ISLAND
     ys, xs = np.nonzero(visible)
     height = int(ys.max() - ys.min() + 1)
     width = int(xs.max() - xs.min() + 1)
+    solid128 = (alpha >= 128).astype(np.uint8)
+    area = int(solid128.sum())
+    if area > 0:
+        pad = np.pad(solid128, 1, mode="constant")
+        dt = cv2.distanceTransform(pad, cv2.DIST_L2, 5)[1:-1, 1:-1]
+        dt_vals = dt[solid128 > 0]
+        thick_max = round(float(dt_vals.max()), 3)
+        thick_p85 = round(float(np.percentile(dt_vals, 85)), 3)
+    else:
+        thick_max = 0.0
+        thick_p85 = 0.0
 
     solid200 = (alpha >= 200).astype(np.uint8)
     n200, labels200, stats200, _ = cv2.connectedComponentsWithStats(solid200, connectivity=4)
@@ -112,6 +133,9 @@ def analyze_frame(arr: np.ndarray, *, max_stray_area: int = DEFAULT_STRAY_ISLAND
         "binary_alpha": set(alpha_values).issubset({0, 255}) and 255 in alpha_values,
         "height": height,
         "width": width,
+        "area": area,
+        "thick_max": thick_max,
+        "thick_p85": thick_p85,
         "glow_out200": glow_out200,
         "glow_out16": glow_out16,
         "components": max(0, n_comp - 1),
@@ -155,6 +179,9 @@ def inspect_clip_sequence(
     *,
     ticks: list[int] | None = None,
     anchor_height: int | None = None,
+    idle_area: float | None = None,
+    idle_thick: float | None = None,
+    idle_thick_p85: float | None = None,
     allow_soft_alpha: bool = False,
     allow_multi_component: bool | None = None,
     max_stray_area: int = DEFAULT_STRAY_ISLAND_AREA,
@@ -177,6 +204,7 @@ def inspect_clip_sequence(
     multi_ok = allow_multi_component if allow_multi_component is not None else allows_multi_component(clip_name)
 
     prev_standing_h: int | None = None
+    idle_frame0_area: float | None = None
     for idx, arr in enumerate(frames):
         info = analyze_frame(arr, max_stray_area=max_stray_area)
         frame_standing = standing_clip
@@ -190,6 +218,17 @@ def inspect_clip_sequence(
         if info["empty"]:
             errors.append(f"{clip_name}[{idx:02d}]: 帧全透明无像素")
             continue
+
+        if clip_name == "idle":
+            if idx == 0:
+                idle_frame0_area = float(info["area"])
+            elif idle_frame0_area and idle_frame0_area > 0:
+                idle_drift = abs(info["area"] - idle_frame0_area) / idle_frame0_area
+                if idle_drift > IDLE_INTERNAL_AREA_TOLERANCE:
+                    errors.append(
+                        f"idle[{idx:02d}]: 待机内部面积相对 idle[0] 偏差 {idle_drift:.1%} "
+                        f"(>{IDLE_INTERNAL_AREA_TOLERANCE:.0%}, area={info['area']} vs {int(idle_frame0_area)})"
+                    )
 
         if palette_colors is not None:
             visible = arr[:, :, 3] >= (128 if allow_soft_alpha else 1)
@@ -209,6 +248,42 @@ def inspect_clip_sequence(
             )
         if not multi_ok and info["components"] > 1:
             warnings.append(f"{clip_name}[{idx:02d}]: 连通块 {info['components']} (>1)")
+
+        if idle_area and idle_area > 0 and clip_name not in INTENTIONAL_BODY_SCALE_CLIPS:
+            area_ratio = info["area"] / idle_area
+            thick_ratio = (info["thick_max"] / idle_thick) if (idle_thick and idle_thick > 0) else 1.0
+            tp85_ratio = (info["thick_p85"] / idle_thick_p85) if (idle_thick_p85 and idle_thick_p85 > 0) else 1.0
+            wide_span = bool(anchor_height and anchor_height > 0 and info["width"] > 1.32 * anchor_height)
+            tucked_ok = (
+                (not frame_standing)
+                and tp85_ratio >= 0.84
+                and thick_ratio >= 0.72
+                and (not anchor_height or max(info["width"], info["height"]) <= 0.95 * anchor_height)
+            )
+            info["area_ratio"] = round(area_ratio, 3)
+            info["thick_ratio"] = round(thick_ratio, 3)
+            info["tp85_ratio"] = round(tp85_ratio, 3)
+            err_hi = (
+                area_ratio > AREA_RATIO_ERR_MAX
+                or (area_ratio > AREA_RATIO_WARN_MAX and (thick_ratio > 1.18 or tp85_ratio > 1.22 or wide_span))
+                or (area_ratio > 1.18 and thick_ratio > 1.34 and tp85_ratio > 1.38)
+            )
+            err_lo = (
+                area_ratio < AREA_RATIO_ERR_MIN
+                or (area_ratio < AREA_RATIO_LOW_GUARD and (frame_standing or tp85_ratio < 0.84 or thick_ratio < 0.72))
+            )
+            warn_hi = (not err_hi) and area_ratio > 1.30
+            warn_lo = (not err_lo) and area_ratio < 0.62 and (not tucked_ok)
+            if err_hi or err_lo:
+                errors.append(
+                    f"{clip_name}[{idx:02d}]: 跨剪辑体型越界 area={area_ratio:.2f}x "
+                    f"(thick={thick_ratio:.2f}x, tp85={tp85_ratio:.2f}x, {info['width']}x{info['height']})"
+                )
+            elif warn_hi or warn_lo:
+                warnings.append(
+                    f"{clip_name}[{idx:02d}]: 跨剪辑体型偏离 area={area_ratio:.2f}x "
+                    f"(thick={thick_ratio:.2f}x, tp85={tp85_ratio:.2f}x, {info['width']}x{info['height']})"
+                )
 
         h = info["height"]
         if not frame_standing:
@@ -376,6 +451,9 @@ def run_check(args: argparse.Namespace) -> dict[str, Any]:
     exempt_frames: list[dict[str, Any]] = []
 
     anchor_height = args.anchor_height
+    idle_area: float | None = None
+    idle_thick: float | None = None
+    idle_thick_p85: float | None = None
     if args.anchor is not None:
         anchor_path = args.anchor if args.anchor.is_absolute() else ROOT / args.anchor
         with Image.open(anchor_path) as opened:
@@ -384,11 +462,25 @@ def run_check(args: argparse.Namespace) -> dict[str, Any]:
         if ys.size == 0:
             raise ValueError(f"锚点图无可见像素：{anchor_path}")
         anchor_height = int(ys.max() - ys.min() + 1)
+        anchor_info = analyze_frame(arr, max_stray_area=args.max_stray_area)
+        idle_area = float(anchor_info["area"])
+        idle_thick = float(anchor_info["thick_max"])
+        idle_thick_p85 = float(anchor_info["thick_p85"])
 
     if args.fighter:
         clips_data, idle_h = _load_fighter_clips(args.fighter)
         if anchor_height is None:
             anchor_height = idle_h
+        if "idle" in clips_data and clips_data["idle"][0]:
+            idle_metrics = [
+                analyze_frame(f, max_stray_area=args.max_stray_area)
+                for f in clips_data["idle"][0]
+            ]
+            idle_metrics = [m for m in idle_metrics if not m["empty"] and m["area"] > 0]
+            if idle_metrics:
+                idle_area = float(statistics.median(m["area"] for m in idle_metrics))
+                idle_thick = float(statistics.median(m["thick_max"] for m in idle_metrics))
+                idle_thick_p85 = float(statistics.median(m["thick_p85"] for m in idle_metrics))
         selected = set(args.clip) if args.clip else None
         selected_clips = {
             clip: data for clip, data in clips_data.items() if selected is None or clip in selected
@@ -402,6 +494,7 @@ def run_check(args: argparse.Namespace) -> dict[str, Any]:
                 continue
             rep = inspect_clip_sequence(
                 clip_name, frames, ticks=ticks, anchor_height=anchor_height,
+                idle_area=idle_area, idle_thick=idle_thick, idle_thick_p85=idle_thick_p85,
                 allow_soft_alpha=args.allow_soft_alpha,
                 allow_multi_component=True if args.allow_multi_component else None,
                 max_stray_area=args.max_stray_area,
@@ -437,6 +530,7 @@ def run_check(args: argparse.Namespace) -> dict[str, Any]:
         clip_name = args.clip[0] if args.clip else "sequence"
         rep = inspect_clip_sequence(
             clip_name, frames, ticks=ticks, anchor_height=anchor_height,
+            idle_area=idle_area, idle_thick=idle_thick, idle_thick_p85=idle_thick_p85,
             allow_soft_alpha=args.allow_soft_alpha,
             allow_multi_component=args.allow_multi_component,
             max_stray_area=args.max_stray_area,

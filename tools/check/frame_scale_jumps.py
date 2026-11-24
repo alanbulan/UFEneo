@@ -246,7 +246,8 @@ def _median(values: list[float]) -> float:
     return float(statistics.median(values))
 
 
-def analyze_clip(fighter: str, name: str, clip: dict, verbose: bool = False) -> dict:
+def analyze_clip(fighter: str, name: str, clip: dict, verbose: bool = False,
+                 ref_median: dict | None = None) -> dict:
     texture_path = ROOT / str(clip["texture"]).removeprefix("res://")
     atlas = Image.open(texture_path).convert("RGBA")
     atlas_array = np.asarray(atlas)
@@ -268,10 +269,16 @@ def analyze_clip(fighter: str, name: str, clip: dict, verbose: bool = False) -> 
             "anomalies": [],
             "suspects": [],
         }
-    median_width = _median([row["measurement"]["head_width"] for row in measured])
-    median_area = _median([row["measurement"]["head_area"] for row in measured])
-    median_height = _median([row["measurement"]["height"] for row in measured])
-    median_thickness = _median([row["measurement"]["thickness"] for row in measured])
+    if ref_median is not None:
+        median_width = ref_median["head_width"]
+        median_area = ref_median["head_area"]
+        median_height = ref_median["height"]
+        median_thickness = ref_median["thickness"]
+    else:
+        median_width = _median([row["measurement"]["head_width"] for row in measured])
+        median_area = _median([row["measurement"]["head_area"] for row in measured])
+        median_height = _median([row["measurement"]["height"] for row in measured])
+        median_thickness = _median([row["measurement"]["thickness"] for row in measured])
     intentional = name in INTENTIONAL_SCALE_CLIPS
     anomalies, suspects = [], []
     for row in rows:
@@ -368,21 +375,28 @@ def analyze_clip(fighter: str, name: str, clip: dict, verbose: bool = False) -> 
     return result
 
 
-def scan(fighters: list[str], clips: list[str], verbose: bool = False) -> dict:
+def scan(fighters: list[str], clips: list[str], verbose: bool = False,
+         cross_clip: bool = False) -> dict:
     report = {"schema": 1, "tool": "frame_scale_jumps", "threshold": THRESHOLD,
-              "corroborate": CORROBORATE, "fighters": []}
+              "corroborate": CORROBORATE, "cross_clip": bool(cross_clip), "fighters": []}
     for fighter in fighters:
         manifest_path = ROOT / "assets/fighters" / fighter / "animations/manifest.json"
         if not manifest_path.is_file():
             continue
         manifest = read_json(manifest_path)
+        all_clips = manifest.get("clips", {})
+        ref_median = None
+        if cross_clip and "idle" in all_clips:
+            idle_rep = analyze_clip(fighter, "idle", all_clips["idle"], verbose=False)
+            if idle_rep.get("status") != "unmeasured" and idle_rep.get("median"):
+                ref_median = idle_rep["median"]
         clip_rows = []
-        for name, clip in manifest.get("clips", {}).items():
+        for name, clip in all_clips.items():
             if clips and name not in clips:
                 continue
-            clip_rows.append(analyze_clip(fighter, name, clip, verbose=verbose))
+            clip_rows.append(analyze_clip(fighter, name, clip, verbose=verbose, ref_median=ref_median))
         report["fighters"].append({"fighter": fighter, "manifest": manifest_path.relative_to(ROOT).as_posix(),
-                                   "clips": clip_rows})
+                                   "ref_median": ref_median, "clips": clip_rows})
         if verbose:
             print(f"{fighter}: {len(clip_rows)} clips")
     all_clips = [clip for fighter in report["fighters"] for clip in fighter["clips"]]
@@ -635,6 +649,7 @@ def main() -> int:
     parser.add_argument("--clip", action="append", default=[], help="只扫这些 clip，可重复")
     parser.add_argument("--output", default=str(DEFAULT_REPORT), help="JSON 报告路径")
     parser.add_argument("--verbose", action="store_true", help="逐帧打印异常")
+    parser.add_argument("--cross-clip", action="store_true", help="以本角 idle 中位数作为跨 clip 尺度参照")
     parser.add_argument("--fix", action="store_true", help="自动修复确定的整帧尺度突变（须同时给 --fighter/--clip/--frames）")
     parser.add_argument("--force", action="store_true", help="人眼已复核时，允许修复厚度/朝向旁证不足的确定突变帧")
     parser.add_argument("--frames", nargs="+", type=int, default=[], help="要修复的帧号")
@@ -643,7 +658,7 @@ def main() -> int:
     args = parser.parse_args()
 
     fighters = args.fighter or playable_fighters()
-    report = scan(fighters, args.clip, verbose=args.verbose)
+    report = scan(fighters, args.clip, verbose=args.verbose, cross_clip=args.cross_clip)
     output = Path(args.output)
     if not output.is_absolute():
         output = ROOT / output
