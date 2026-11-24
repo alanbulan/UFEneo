@@ -43,7 +43,7 @@
 | `pulse` | 6 | 前伸右掌心 | `[57, 114]` | `ultraman_fx_pulse_{start,flight,trail}` |
 | `ranged_forward` | 13 | 前伸劈掌指尖（八分光轮） | `[74, 110]` | `ultraman_fx_slash_{charge,flight,trail}` |
 | `low_pulse` | 6 | 蹲姿前伸掌心 | `[63, 95]` | `ultraman_fx_pulse_{start,flight,trail}` |
-| `air_pulse` | 10 | 空中斜下前伸右掌 | `[91, 178]` | `ultraman_fx_pulse_{start,flight,trail}` |
+| `air_pulse` | 10 | 空中斜下前伸右掌 | `[91, 118]` | `ultraman_fx_pulse_{start,flight,trail}` |
 | `motion_236` | 13 | 前伸手刀外缘（切割光线） | `[60, 108]` | `ultraman_fx_arrow_{start,flight,trail}` |
 | `motion_623` | 18 | 斜上指向手掌（奥特攻击光线） | `[46, 140]` | `ultraman_fx_rise_spiral` |
 | `motion_214` | 18 | 双掌前推（拘束之环） | `[68, 106]` | `ultraman_fx_catch_ring_flight` |

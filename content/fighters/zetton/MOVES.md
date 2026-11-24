@@ -27,7 +27,7 @@
 | 冲刺与反击 | `dash_light` / `dash_heavy` / `back_counter` / `dodge_counter` / `guard_counter` / `burst` | 22 / 24 / 24 / 22 / 24 / 18 | `dodge_counter` 为 `level="mid"` 中段，站蹲初代均命中；`burst` 使用 `zetton_fx_burst_wave`（无旧蓄力环） |
 | 空中与追击 | `vertical_light` / `vertical_heavy` / `diagonal_light` / `diagonal_heavy` / `air_crush` / `dive` / `chase_light1` / `chase_light2` / `chase_end` | 20 / 23 / 22 / 26 / 22 / 21 / 18 / 18 / 22 | `jump_speed=14`（常规跳顶点 105 px）；保留 `launcher → chase_* → sweep` 完整浮空追击链 |
 | 投技与起身反击 | `throw_forward` / `throw_back` / `dash_throw` / `air_throw` / `wake_low` / `wake_mid` | 32 / 32 / 24 / 24 / 22 / 24 | 保留 `grabbed` / `thrown_*` 逐帧腰部抓点与 1–3 tick 拆投窗口 |
-| `I` 键基础远程 | `pulse` / `ranged_forward` / `low_pulse` / `air_pulse` | 35 / 42 / 32 / 22 | 全为 `kind="projectile"`、`hitboxes: []`；`low_pulse` 自 `[66,67]` 发射后贴 `ground_height=14` 水平飞行 |
+| `I` 键基础远程 | `pulse` / `ranged_forward` / `low_pulse` / `air_pulse` | 35 / 42 / 32 / 22 | 全为 `kind="projectile"`、`hitboxes: []`；`low_pulse` 自 `[38,85]` 发射后贴 `ground_height=14` 水平飞行 |
 | `I+方向` 严格纯远程 | `motion_236` / `motion_623` / `motion_214` / `motion_22` / `motion_41236` | 40 / 40 / 40 / 40 / 40 | 全 `I` 零近战 `hitboxes`、零贴身 `target` 投技：`236` 脸灯双发波（0 能）、`623` 吸波反击（150 能）、`214` 瞬移后掌弹（100 能）、`22` 前向挡弹与近程屏障波（150 能，`gap=280` 不越界）、`41236` 第 39 话胸部多向光弹齐射（0 能） |
 | 三格独立必杀（`P`） | `special` / `special2` / `special3` | 72 / 80 / 96 | 1 级 `额灯破坏光弹`（`zetton_fx_super1_orb`，180/18）；2 级 `波状光线`（`zetton_fx_wave_beam` 连续 `520 px` 光束，300/30）；3 级 `一兆度火球`（锁定 `zetton_super_fire` lv3，480/48，全 96 tick `pause_clock=true`、`0..30` 冻结对手、`t=32` 发射） |
 | 挑衅 | `taunt` | 30 | `U+L` 挑衅手势，体力 5，0 伤害 |
@@ -43,8 +43,8 @@
 |---|---:|---|---|---|
 | `pulse` | 11 | 面部橙色竖向发光带中央 | `[27, 121]` | `zetton_fireball` |
 | `ranged_forward` | 12 | 前推右掌外缘 | `[73, 102]` | `zetton_beam` |
-| `low_pulse` | 8 | 低伏面部发光带 | `[66, 67]` | `zetton_fireball` |
-| `air_pulse` | 7 | 空中面部发光带 | `[25, 142]` | `zetton_fireball` |
+| `low_pulse` | 8 | 低伏面部发光带 | `[38, 85]` | `zetton_fireball` |
+| `air_pulse` | 7 | 空中面部发光带 | `[15, 138]` | `zetton_fireball` |
 | `motion_236` | 13 / 24 | 面部竖向发光带（双发） | `[44, 122]` / `[42, 123]` | `zetton_beam` |
 | `motion_623` | 24 | 吸收反击前掌发射端 | `[76, 102]` | `zetton_beam` |
 | `motion_214` | 24 | 瞬移显形后前推双掌指尖 | `[68, 114]` | `zetton_fx_multi_bolt` |
