@@ -17,8 +17,9 @@ const VOICE_CANDIDATES: Array[String] = [
 const RUNTIME_PATH := "res://content/audio/runtime.json"
 const SOURCES_PATH := "res://content/audio/sources.json"
 # 亚刻的 intro 是合体前卢提昂对白，不是亚刻本人登场声；
-# 欧米伽的 intro 当前是光线释放喊声，不拿技能声冒充试听。
-const NON_SELF_INTRO := ["ultraman-arc", "ultraman-omega"]
+# 欧米伽的 intro 当前是光线释放喊声，不拿技能声冒充试听；
+# 杰顿的 intro.wav 为未人工听审（listening_reviewed: false）的 Flow 动作伴声，非原剧「Z-TOOOON」咆哮，图鉴试听继续走 PICK_SOUND。
+const NON_SELF_INTRO := ["ultraman-arc", "ultraman-omega", "zetton"]
 static var cache: Dictionary = {}
 static var runtime_data: Dictionary = {}
 static var installed_records: Dictionary = {}

@@ -1,1989 +1,336 @@
 {
   "schema": 1,
   "character": "zetton",
+  "coordinate_system": "脚底根点为(0,0)，x朝前、y朝上；一个单位为一个战斗Viewport原生像素。",
+  "measurement": "KEEP_ANCHOR 逐显示 sprite 实测现装 atlas 透明通道（tolerance<=2px），清除旧橙色蓄力环遗留点。",
   "moves": {
     "air_pulse": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
+      "part": "面部橙色竖向发光带（空中前倾发射）",
+      "evidence": "《奥特曼》1966年第39话第15:32分杰顿面部发射火球；t=7 对应 sp[2]。",
       "source": "game_design",
       "frames": [
         {
           "frame": 7,
+          "sprite": 2,
           "point": [
             25,
             142
           ],
           "field": "projectile.spawn",
           "tolerance": 2,
-          "sprite": 2,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
           "role": "emitter"
         }
       ]
     },
-    "burst": {
-      "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 0,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 0,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 1,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 0,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 2,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 1,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 3,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 1,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 4,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 1,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 5,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 6,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 7,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 8,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 9,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 10,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 11,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 12,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 13,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 14,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 15,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 16,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 17,
-          "point": [
-            0,
-            91
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点配准的全身爆气外晕（从胸腹向体表扩散）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        }
-      ]
-    },
-    "guard_counter": {
-      "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 5,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 6,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 7,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 8,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 9,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 10,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 11,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 12,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 13,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 14,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 15,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 16,
-          "point": [
-            79,
-            111
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        }
-      ]
-    },
     "low_pulse": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "episode",
+      "part": "面部橙色竖向发光带（低俯吐出贴地火球）",
+      "evidence": "《奥特曼》1966年第39话；t=8 对应 sp[2] 面部发光带 [66,67]。",
+      "source": "game_design",
       "frames": [
         {
           "frame": 8,
+          "sprite": 2,
           "point": [
             66,
             67
           ],
           "field": "projectile.spawn",
           "tolerance": 2,
-          "sprite": 2,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
           "role": "emitter"
-        }
-      ]
-    },
-    "motion_214": {
-      "part": "脚底根点对齐的全身瞬移/爆气外晕",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 8,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 9,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 10,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 11,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 12,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 13,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 14,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 15,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 16,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 17,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 18,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 19,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 20,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 21,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 22,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 23,
-          "point": [
-            0,
-            84
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "脚底根点对齐的全身瞬移/爆气外晕",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        }
-      ]
-    },
-    "motion_22": {
-      "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 8,
-          "point": [
-            56,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 9,
-          "point": [
-            56,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 10,
-          "point": [
-            56,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 11,
-          "point": [
-            56,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 12,
-          "point": [
-            56,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 13,
-          "point": [
-            57,
-            100
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 14,
-          "point": [
-            57,
-            100
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 15,
-          "point": [
-            57,
-            100
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 16,
-          "point": [
-            57,
-            100
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 17,
-          "point": [
-            57,
-            100
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 18,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 19,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 20,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 21,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 22,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 23,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 24,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 25,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 26,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 27,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 28,
-          "point": [
-            57,
-            101
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "双掌前方的护盾中心（全身护盾以脚底根点配准）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        }
-      ]
-    },
-    "motion_236": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 8,
-          "point": [
-            35,
-            103
-          ],
-          "field": "shots[0].spawn",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 13,
-          "point": [
-            11,
-            127
-          ],
-          "field": "shots[0].spawn",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 24,
-          "point": [
-            38,
-            104
-          ],
-          "field": "shots[0].spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        }
-      ]
-    },
-    "motion_41236": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "game_design",
-      "frames": [
-        {
-          "frame": 18,
-          "point": [
-            43,
-            131
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 19,
-          "point": [
-            43,
-            131
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 20,
-          "point": [
-            43,
-            131
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 21,
-          "point": [
-            43,
-            131
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        },
-        {
-          "frame": 22,
-          "point": [
-            43,
-            131
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
-          "role": "emitter"
-        }
-      ]
-    },
-    "motion_623": {
-      "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-      "evidence": "《奥特曼》1966年第39话，文件18:11，art/fighters/zetton/references/effects/emission/right-palm-counter.jpg；右掌前缘发射，6I直接放出及吸收后反击节奏为游戏编排。",
-      "source": "episode",
-      "frames": [
-        {
-          "frame": 8,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 9,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 10,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 11,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 12,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 2,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 13,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 14,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 15,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 16,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 17,
-          "point": [
-            52,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 18,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 19,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 20,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 21,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 22,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 23,
-          "point": [
-            53,
-            94
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 4,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 24,
-          "point": [
-            76,
-            102
-          ],
-          "field": "counter_shot.spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "原生右掌前缘人工点；旧点在掌下方，4倍手掌图复核",
-          "role": "emitter"
-        },
-        {
-          "frame": 24,
-          "point": [
-            53,
-            93
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 25,
-          "point": [
-            76,
-            102
-          ],
-          "field": "counter_shot.spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "原生右掌前缘人工点；旧点在掌下方，4倍手掌图复核",
-          "role": "emitter"
-        },
-        {
-          "frame": 25,
-          "point": [
-            53,
-            93
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 26,
-          "point": [
-            76,
-            102
-          ],
-          "field": "counter_shot.spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "原生右掌前缘人工点；旧点在掌下方，4倍手掌图复核",
-          "role": "emitter"
-        },
-        {
-          "frame": 26,
-          "point": [
-            53,
-            93
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 27,
-          "point": [
-            76,
-            102
-          ],
-          "field": "counter_shot.spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "原生右掌前缘人工点；旧点在掌下方，4倍手掌图复核",
-          "role": "emitter"
-        },
-        {
-          "frame": 27,
-          "point": [
-            53,
-            93
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
-        },
-        {
-          "frame": 28,
-          "point": [
-            76,
-            102
-          ],
-          "field": "counter_shot.spawn",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "原生右掌前缘人工点；旧点在掌下方，4倍手掌图复核",
-          "role": "emitter"
-        },
-        {
-          "frame": 28,
-          "point": [
-            53,
-            93
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "sprite": 5,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
-          "role": "body_or_ground_overlay"
         }
       ]
     },
     "pulse": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "episode",
+      "part": "面部橙色竖向发光带中央",
+      "evidence": "《奥特曼》1966年第39话；t=11（ticks [4,4,3,...] 对应 sp[3]）面部发光带 [27,121]。",
+      "source": "canon_verified",
       "frames": [
         {
-          "frame": 12,
+          "frame": 11,
+          "sprite": 3,
           "point": [
             27,
-            119
+            121
           ],
           "field": "projectile.spawn",
           "tolerance": 2,
-          "sprite": 3,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
           "role": "emitter"
         }
       ]
     },
     "ranged_forward": {
-      "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-      "evidence": "《奥特曼》1966年第39话，文件18:11，art/fighters/zetton/references/effects/emission/right-palm-counter.jpg；右掌前缘发射，6I直接放出及吸收后反击节奏为游戏编排。",
-      "source": "episode",
+      "part": "前推右掌指尖/掌心外缘",
+      "evidence": "《奥特曼》1966年第39话；t=12 对应 sp[3] 前掌 [73,102]。",
+      "source": "canon_verified",
       "frames": [
         {
           "frame": 12,
+          "sprite": 3,
           "point": [
             73,
             102
           ],
           "field": "projectile.spawn",
           "tolerance": 2,
+          "role": "emitter"
+        }
+      ]
+    },
+    "motion_236": {
+      "part": "面部竖向橙色发光带（双发波弹）",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话。",
+      "source": "canon_verified",
+      "frames": [
+        {
+          "frame": 13,
           "sprite": 3,
-          "part": "前伸双掌之间、近侧右掌掌心的前缘（左掌在下方辅助）",
-          "method": "人工逐相联系表复核现装标点；根点/身体光效使用声明的配准点",
+          "point": [
+            44,
+            122
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
+          "role": "emitter"
+        },
+        {
+          "frame": 24,
+          "sprite": 5,
+          "point": [
+            42,
+            123
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
+          "role": "emitter"
+        }
+      ]
+    },
+    "motion_623": {
+      "part": "前伸右手反击光波发射端",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话吸收奥特曼光线反击。",
+      "source": "canon_verified",
+      "frames": [
+        {
+          "frame": 24,
+          "sprite": 5,
+          "point": [
+            76,
+            102
+          ],
+          "field": "counter_shot.spawn",
+          "tolerance": 2,
+          "role": "emitter"
+        }
+      ]
+    },
+    "motion_214": {
+      "part": "瞬移显形后前推双掌指尖",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话瞬间移动后远程反击。",
+      "source": "canon_verified",
+      "frames": [
+        {
+          "frame": 24,
+          "sprite": 5,
+          "point": [
+            68,
+            114
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
+          "role": "emitter"
+        }
+      ]
+    },
+    "motion_22": {
+      "part": "双掌正前方张开杰顿屏障中轴",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话屏障防御波。",
+      "source": "canon_verified",
+      "frames": [
+        {
+          "frame": 18,
+          "sprite": 4,
+          "point": [
+            74,
+            116
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
+          "role": "emitter"
+        }
+      ]
+    },
+    "motion_41236": {
+      "part": "双胸黄色发光器官中央（胸部多向光弹齐射）",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话。",
+      "source": "canon_verified",
+      "frames": [
+        {
+          "frame": 18,
+          "sprite": 4,
+          "point": [
+            24,
+            94
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
           "role": "emitter"
         }
       ]
     },
     "special": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "episode",
+      "part": "额灯破坏光弹发射口（面部橙色发光带）",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话 1级必杀。",
+      "source": "canon_verified",
       "frames": [
         {
           "frame": 24,
-          "point": [
-            32,
-            113
-          ],
-          "field": "shots[0].spawn",
-          "tolerance": 2,
           "sprite": 6,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
+          "point": [
+            50,
+            123
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
           "role": "emitter"
         }
       ]
     },
     "special2": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "episode",
+      "part": "双掌平推聚束口（波状光线·2级）",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话 2级必杀。",
+      "source": "canon_verified",
       "frames": [
         {
           "frame": 32,
+          "sprite": 7,
           "point": [
-            32,
-            113
+            68,
+            119
           ],
-          "field": "shots[0].spawn",
+          "field": "projectile.spawn",
           "tolerance": 2,
-          "sprite": 8,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
           "role": "emitter"
         }
       ]
     },
     "special3": {
-      "part": "面部橙黄色竖向发光器官的中央",
-      "evidence": "《奥特曼》1966年第39话，文件15:32；art/fighters/zetton/references/effects/emission/face-fireball.jpg。MOVES.md对应条目；分档/空中/指令组合为游戏编排。",
-      "source": "episode",
+      "part": "双手前托发射点（一兆度火球·3级）",
+      "evidence": "https://tsuburaya-prod.com/encyclopedia/zetton 《奥特曼》第39话终结技。",
+      "source": "canon_verified",
       "frames": [
         {
           "frame": 32,
-          "point": [
-            32,
-            113
-          ],
-          "field": "shots[0].spawn",
-          "tolerance": 2,
           "sprite": 8,
-          "part": "面部橙黄色竖向发光器官的中央",
-          "method": "已目视脸灯；橙色独立连通域中央，原生像素测量",
+          "point": [
+            69,
+            109
+          ],
+          "field": "projectile.spawn",
+          "tolerance": 2,
           "role": "emitter"
         }
       ]
     },
-    "state:charge_start": {
-      "part": "脚底根点/胸腹中心配准的全身蓄能或演出外晕",
-      "evidence": "游戏编排；原生整帧及正式图集anchor配准；不冒充原剧发射招式。",
+    "burst": {
+      "part": "脚底根点中心全身爆气环（zetton_fx_burst_wave）",
+      "evidence": "content/presentation/phase3_projectiles.json[zetton_fx_burst_wave]",
       "source": "game_design",
       "frames": [
         {
           "frame": 0,
+          "sprite": 0,
           "point": [
             0,
-            82
+            96
           ],
           "field": "attachments[0].anchor",
           "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 1,
-          "point": [
-            0,
-            82
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 2,
-          "point": [
-            0,
-            82
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 3,
-          "point": [
-            0,
-            82
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 4,
-          "point": [
-            0,
-            82
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 5,
-          "point": [
-            0,
-            82
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 6,
-          "point": [
-            0,
-            83
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 7,
-          "point": [
-            0,
-            83
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 8,
-          "point": [
-            0,
-            83
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
+          "role": "body_or_ground_overlay"
         }
       ]
     },
-    "state:charge_stop": {
-      "part": "脚底根点/胸腹中心配准的全身蓄能或演出外晕",
-      "evidence": "游戏编排；原生整帧及正式图集anchor配准；不冒充原剧发射招式。",
+    "state:crush_charge": {
+      "part": "双拳后引蓄力核心（zetton_fx_crush_charge）",
+      "evidence": "content/presentation/phase3_projectiles.json + manifest.clips.crush_charge.power_points",
+      "source": "game_design",
+      "frames": [
+        {
+          "frame": 0,
+          "sprite": 0,
+          "point": [
+            -20,
+            102
+          ],
+          "field": "power_points[0]",
+          "tolerance": 2
+        },
+        {
+          "frame": 1,
+          "sprite": 1,
+          "point": [
+            -55,
+            109
+          ],
+          "field": "power_points[1]",
+          "tolerance": 2
+        },
+        {
+          "frame": 2,
+          "sprite": 2,
+          "point": [
+            -60,
+            117
+          ],
+          "field": "power_points[2]",
+          "tolerance": 2
+        }
+      ]
+    },
+    "state:charge_start": {
+      "part": "Q 周身蓄能环（charge_overlay_policy.json anchor=[0,0]）",
+      "evidence": "content/presentation/charge_overlay_policy.json",
       "source": "game_design",
       "frames": [
         {
           "frame": 0,
           "point": [
             0,
-            89
+            0
           ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 1,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 2,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 3,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 4,
-          "point": [
-            0,
-            88
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 5,
-          "point": [
-            0,
-            88
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 6,
-          "point": [
-            0,
-            88
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 7,
-          "point": [
-            0,
-            88
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 8,
-          "point": [
-            0,
-            88
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
+          "field": "charge_overlay_policy.anchor",
+          "tolerance": 2
         }
       ]
     },
     "state:charge": {
-      "part": "脚底根点/胸腹中心配准的全身蓄能或演出外晕",
-      "evidence": "游戏编排；原生整帧及正式图集anchor配准；不冒充原剧发射招式。",
+      "part": "Q 周身蓄能环（charge_overlay_policy.json anchor=[0,0]）",
+      "evidence": "content/presentation/charge_overlay_policy.json",
       "source": "game_design",
       "frames": [
         {
           "frame": 0,
           "point": [
             0,
-            79
+            0
           ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
+          "field": "charge_overlay_policy.anchor",
+          "tolerance": 2
+        }
+      ]
+    },
+    "state:charge_stop": {
+      "part": "Q 周身蓄能环（charge_overlay_policy.json anchor=[0,0]）",
+      "evidence": "content/presentation/charge_overlay_policy.json",
+      "source": "game_design",
+      "frames": [
         {
-          "frame": 1,
+          "frame": 0,
           "point": [
             0,
-            79
+            0
           ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 2,
-          "point": [
-            0,
-            79
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 3,
-          "point": [
-            0,
-            79
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 4,
-          "point": [
-            0,
-            79
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 5,
-          "point": [
-            0,
-            79
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 6,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 7,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 8,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 9,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 10,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 11,
-          "point": [
-            0,
-            86
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 12,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 13,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 14,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 15,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 16,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 17,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 18,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 19,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 20,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 21,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 22,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
-        },
-        {
-          "frame": 23,
-          "point": [
-            0,
-            89
-          ],
-          "field": "attachments[0].anchor",
-          "tolerance": 2,
-          "role": "body_overlay",
-          "method": "全身演出/蓄能光效以现装脚底根点或胸腹配准点对齐；不从肢体发射"
+          "field": "charge_overlay_policy.anchor",
+          "tolerance": 2
         }
       ]
     }

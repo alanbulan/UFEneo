@@ -8,7 +8,7 @@
   "hitstun": 28,
   "blockstun": 20,
   "pushback": 8,
-  "stun": 55,
+  "stun": 100,
   "stamina_cost": 50,
   "energy_cost": 3000,
   "kind": "projectile",
@@ -17,6 +17,29 @@
   "launch": false,
   "bounce": false,
   "knockdown": true,
+  "chip_damage": 48,
+  "manual_projectiles": true,
+  "super_level": 3,
+  "air_allowed": false,
+  "feedback": {
+    "spark": "zetton_hit_heavy",
+    "block_spark": "zetton_hit_guard",
+    "hitstop": 16,
+    "blockstop": 14,
+    "shake": 6,
+    "flash": 3,
+    "color": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "audio": {
+    "hit": "hit_heavy",
+    "block": "guard"
+  },
+  "data_source": "《奥特曼》第39话杰顿终极招式一兆度火球，3格全演出时停必杀。",
   "frames": [
     {
       "sprite": 0,
@@ -25,36 +48,36 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -21,
-          112,
-          63,
+          -48,
+          1,
+          91,
           57
         ],
         [
-          -24,
+          -31,
           56,
-          63,
+          90,
           57
         ],
         [
-          -45,
-          0,
-          97,
-          57
+          -29,
+          111,
+          62,
+          55
         ]
       ],
       "cancel": [],
       "events": [
         {
           "kind": "sound",
-          "id": "fireball"
+          "id": "beam_start"
         }
       ],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 0,
@@ -63,31 +86,31 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -21,
-          112,
-          63,
+          -48,
+          1,
+          91,
           57
         ],
         [
-          -24,
+          -31,
           56,
-          63,
+          90,
           57
         ],
         [
-          -45,
-          0,
-          97,
-          57
+          -29,
+          111,
+          62,
+          55
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 0,
@@ -96,31 +119,31 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -21,
-          112,
-          63,
+          -48,
+          1,
+          91,
           57
         ],
         [
-          -24,
+          -31,
           56,
-          63,
+          90,
           57
         ],
         [
-          -45,
-          0,
-          97,
-          57
+          -29,
+          111,
+          62,
+          55
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 0,
@@ -129,559 +152,592 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -21,
-          112,
-          63,
+          -48,
+          1,
+          91,
           57
+        ],
+        [
+          -31,
+          56,
+          90,
+          57
+        ],
+        [
+          -29,
+          111,
+          62,
+          55
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          54
+        ],
+        [
+          -26,
+          53,
+          72,
+          55
+        ],
+        [
+          -21,
+          106,
+          69,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          54
+        ],
+        [
+          -26,
+          53,
+          72,
+          55
+        ],
+        [
+          -21,
+          106,
+          69,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          54
+        ],
+        [
+          -26,
+          53,
+          72,
+          55
+        ],
+        [
+          -21,
+          106,
+          69,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 1,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          54
+        ],
+        [
+          -26,
+          53,
+          72,
+          55
+        ],
+        [
+          -21,
+          106,
+          69,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -69,
+          56,
+          134,
+          57
+        ],
+        [
+          -71,
+          111,
+          136,
+          55
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -69,
+          56,
+          134,
+          57
+        ],
+        [
+          -71,
+          111,
+          136,
+          55
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -69,
+          56,
+          134,
+          57
+        ],
+        [
+          -71,
+          111,
+          136,
+          55
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 2,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -69,
+          56,
+          134,
+          57
+        ],
+        [
+          -71,
+          111,
+          136,
+          55
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 3,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 4,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -85,
+          56,
+          145,
+          57
+        ],
+        [
+          -85,
+          111,
+          144,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 5,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
         ],
         [
           -24,
-          56,
-          63,
-          57
-        ],
-        [
-          -45,
-          0,
-          97,
-          57
+          107,
+          94,
+          54
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -88,
-          114,
-          149,
-          58
-        ],
-        [
-          -71,
-          57,
-          141,
-          58
-        ],
-        [
-          -48,
-          0,
-          101,
-          58
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -88,
-          114,
-          149,
-          58
-        ],
-        [
-          -71,
-          57,
-          141,
-          58
-        ],
-        [
-          -48,
-          0,
-          101,
-          58
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -88,
-          114,
-          149,
-          58
-        ],
-        [
-          -71,
-          57,
-          141,
-          58
-        ],
-        [
-          -48,
-          0,
-          101,
-          58
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 1,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -88,
-          114,
-          149,
-          58
-        ],
-        [
-          -71,
-          57,
-          141,
-          58
-        ],
-        [
-          -48,
-          0,
-          101,
-          58
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          90,
-          56,
-          46
-        ],
-        [
-          -49,
-          45,
-          90,
-          46
-        ],
-        [
-          -39,
-          0,
-          87,
-          46
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          90,
-          56,
-          46
-        ],
-        [
-          -49,
-          45,
-          90,
-          46
-        ],
-        [
-          -39,
-          0,
-          87,
-          46
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          90,
-          56,
-          46
-        ],
-        [
-          -49,
-          45,
-          90,
-          46
-        ],
-        [
-          -39,
-          0,
-          87,
-          46
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 2,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          90,
-          56,
-          46
-        ],
-        [
-          -49,
-          45,
-          90,
-          46
-        ],
-        [
-          -39,
-          0,
-          87,
-          46
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -21,
-          101,
-          78,
-          50
-        ],
-        [
-          -35,
-          50,
-          72,
-          52
-        ],
-        [
-          -55,
-          0,
-          99,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -21,
-          101,
-          78,
-          50
-        ],
-        [
-          -35,
-          50,
-          72,
-          52
-        ],
-        [
-          -55,
-          0,
-          99,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -21,
-          101,
-          78,
-          50
-        ],
-        [
-          -35,
-          50,
-          72,
-          52
-        ],
-        [
-          -55,
-          0,
-          99,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 3,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -21,
-          101,
-          78,
-          50
-        ],
-        [
-          -35,
-          50,
-          72,
-          52
-        ],
-        [
-          -55,
-          0,
-          99,
-          51
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "portrait",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -33,
-          115,
-          60,
-          58
-        ],
-        [
-          -29,
-          58,
-          96,
-          58
-        ],
-        [
-          -53,
-          0,
-          103,
-          59
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -33,
-          115,
-          60,
-          58
-        ],
-        [
-          -29,
-          58,
-          96,
-          58
-        ],
-        [
-          -53,
-          0,
-          103,
-          59
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -33,
-          115,
-          60,
-          58
-        ],
-        [
-          -29,
-          58,
-          96,
-          58
-        ],
-        [
-          -53,
-          0,
-          103,
-          59
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 4,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -33,
-          115,
-          60,
-          58
-        ],
-        [
-          -29,
-          58,
-          96,
-          58
-        ],
-        [
-          -53,
-          0,
-          103,
-          59
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 5,
@@ -690,31 +746,31 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -11,
-          105,
-          80,
-          53
+          -49,
+          1,
+          92,
+          55
         ],
         [
-          -54,
-          52,
-          102,
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -24,
+          107,
+          94,
           54
-        ],
-        [
-          -57,
-          0,
-          112,
-          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 5,
@@ -723,31 +779,31 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -11,
-          105,
-          80,
-          53
+          -49,
+          1,
+          92,
+          55
         ],
         [
-          -54,
-          52,
-          102,
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -24,
+          107,
+          94,
           54
-        ],
-        [
-          -57,
-          0,
-          112,
-          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 5,
@@ -756,64 +812,97 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -11,
-          105,
-          80,
-          53
+          -49,
+          1,
+          92,
+          55
         ],
         [
-          -54,
-          52,
-          102,
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -24,
+          107,
+          94,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 6,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
           54
         ],
         [
-          -57,
-          0,
-          112,
+          -25,
+          53,
+          96,
+          55
+        ],
+        [
+          -22,
+          106,
+          93,
           53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
-      "sprite": 5,
+      "sprite": 6,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -11,
-          105,
-          80,
-          53
-        ],
-        [
-          -54,
-          52,
-          102,
+          -50,
+          1,
+          93,
           54
         ],
         [
-          -57,
-          0,
-          112,
+          -25,
+          53,
+          96,
+          55
+        ],
+        [
+          -22,
+          106,
+          93,
           53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 6,
@@ -822,31 +911,31 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -36,
-          95,
-          120,
-          47
+          -50,
+          1,
+          93,
+          54
         ],
         [
-          -64,
-          47,
-          119,
-          49
+          -25,
+          53,
+          96,
+          55
         ],
         [
-          -64,
-          0,
-          116,
-          48
+          -22,
+          106,
+          93,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 6,
@@ -855,97 +944,130 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -36,
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          96,
+          55
+        ],
+        [
+          -22,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true,
+      "freeze_opponent": true,
+      "cinematic_stage": "portrait"
+    },
+    {
+      "sprite": 7,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
           95,
-          120,
-          47
+          55
         ],
         [
-          -64,
-          47,
-          119,
-          49
-        ],
-        [
-          -64,
-          0,
-          116,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
-      "sprite": 6,
+      "sprite": 7,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -36,
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
           95,
-          120,
-          47
+          55
         ],
         [
-          -64,
-          47,
-          119,
-          49
-        ],
-        [
-          -64,
-          0,
-          116,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
-      "sprite": 6,
+      "sprite": 7,
       "dx": 0,
       "dy": 0,
       "hitboxes": [],
       "hurtboxes": [
         [
-          -36,
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
           95,
-          120,
-          47
+          55
         ],
         [
-          -64,
-          47,
-          119,
-          49
-        ],
-        [
-          -64,
-          0,
-          116,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
       "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "cinematic_stage": "portrait"
     },
     {
       "sprite": 7,
@@ -954,130 +1076,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -11,
-          98,
-          83,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -57,
-          49,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -57,
-          0,
-          110,
-          50
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 7,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -11,
-          98,
-          83,
-          49
-        ],
-        [
-          -57,
-          49,
-          106,
-          50
-        ],
-        [
-          -57,
-          0,
-          110,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 7,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -11,
-          98,
-          83,
-          49
-        ],
-        [
-          -57,
-          49,
-          106,
-          50
-        ],
-        [
-          -57,
-          0,
-          110,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 7,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -11,
-          98,
-          83,
-          49
-        ],
-        [
-          -57,
-          49,
-          106,
-          50
-        ],
-        [
-          -57,
-          0,
-          110,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": true,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1086,40 +1107,39 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [
         {
           "kind": "sound",
-          "id": "fireball"
+          "id": "pulse"
         }
       ],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
       "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
       "shots": [
         {
           "spawn": [
-            32,
-            113
+            69,
+            109
           ],
           "speed": 12,
           "life": 48,
@@ -1170,9 +1190,7 @@
             1
           ]
         }
-      ],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      ]
     },
     {
       "sprite": 8,
@@ -1181,32 +1199,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1215,32 +1230,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1249,440 +1261,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 9,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -5,
-          96,
-          68,
-          49
-        ],
-        [
-          -54,
-          48,
-          106,
-          49
-        ],
-        [
-          -54,
-          0,
-          107,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 9,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -5,
-          96,
-          68,
-          49
-        ],
-        [
-          -54,
-          48,
-          106,
-          49
-        ],
-        [
-          -54,
-          0,
-          107,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 9,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -5,
-          96,
-          68,
-          49
-        ],
-        [
-          -54,
-          48,
-          106,
-          49
-        ],
-        [
-          -54,
-          0,
-          107,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 9,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -5,
-          96,
-          68,
-          49
-        ],
-        [
-          -54,
-          48,
-          106,
-          49
-        ],
-        [
-          -54,
-          0,
-          107,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1691,32 +1292,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1725,32 +1323,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1759,32 +1354,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 8,
@@ -1793,32 +1385,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -7,
-          100,
-          69,
-          50
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -56,
-          50,
-          106,
-          50
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -56,
-          0,
+          -21,
           107,
-          50
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -1827,32 +1416,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -1861,32 +1447,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -1895,32 +1478,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -1929,440 +1509,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 10,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -8,
-          94,
-          83,
-          48
-        ],
-        [
-          -52,
-          47,
-          105,
-          48
-        ],
-        [
-          -54,
-          0,
-          111,
-          48
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 11,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -3,
-          106,
-          65,
-          53
-        ],
-        [
-          -44,
-          53,
-          81,
-          53
-        ],
-        [
-          -43,
-          0,
-          103,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 8,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -7,
-          100,
-          69,
-          50
-        ],
-        [
-          -56,
-          50,
-          106,
-          50
-        ],
-        [
-          -56,
-          0,
-          107,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 8,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -7,
-          100,
-          69,
-          50
-        ],
-        [
-          -56,
-          50,
-          106,
-          50
-        ],
-        [
-          -56,
-          0,
-          107,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 8,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -7,
-          100,
-          69,
-          50
-        ],
-        [
-          -56,
-          50,
-          106,
-          50
-        ],
-        [
-          -56,
-          0,
-          107,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 8,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -7,
-          100,
-          69,
-          50
-        ],
-        [
-          -56,
-          50,
-          106,
-          50
-        ],
-        [
-          -56,
-          0,
-          107,
-          50
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -2371,32 +1540,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -2405,32 +1571,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -2439,32 +1602,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 9,
@@ -2473,32 +1633,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -5,
-          96,
-          68,
-          49
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -54,
-          48,
-          106,
-          49
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
+          -21,
           107,
-          49
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 10,
@@ -2507,32 +1664,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -8,
-          94,
-          83,
-          48
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -52,
-          47,
-          105,
-          48
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
-          111,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 10,
@@ -2541,32 +1695,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -8,
-          94,
-          83,
-          48
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -52,
-          47,
-          105,
-          48
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
-          111,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 10,
@@ -2575,32 +1726,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -8,
-          94,
-          83,
-          48
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -52,
-          47,
-          105,
-          48
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
-          111,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 10,
@@ -2609,32 +1757,153 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -8,
-          94,
-          83,
-          48
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -52,
-          47,
-          105,
-          48
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -54,
-          0,
-          111,
-          48
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 10,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 11,
@@ -2643,32 +1912,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -3,
-          106,
-          65,
-          53
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -44,
-          53,
-          81,
-          53
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -43,
-          0,
-          103,
+          -21,
+          107,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 11,
@@ -2677,32 +1943,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -3,
-          106,
-          65,
-          53
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -44,
-          53,
-          81,
-          53
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -43,
-          0,
-          103,
+          -21,
+          107,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 11,
@@ -2711,32 +1974,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -3,
-          106,
-          65,
-          53
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -44,
-          53,
-          81,
-          53
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -43,
-          0,
-          103,
+          -21,
+          107,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 11,
@@ -2745,32 +2005,153 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -3,
-          106,
-          65,
-          53
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -44,
-          53,
-          81,
-          53
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -43,
-          0,
-          103,
+          -21,
+          107,
+          91,
           53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "attachments": [],
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 11,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 12,
@@ -2779,31 +2160,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -19,
-          101,
-          48,
-          51
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -46,
-          51,
-          87,
-          51
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -48,
-          0,
-          96,
-          52
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 12,
@@ -2812,31 +2191,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -19,
-          101,
-          48,
-          51
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -46,
-          51,
-          87,
-          51
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -48,
-          0,
-          96,
-          52
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 12,
@@ -2845,31 +2222,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -19,
-          101,
-          48,
-          51
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -46,
-          51,
-          87,
-          51
+          -25,
+          54,
+          95,
+          55
         ],
         [
-          -48,
-          0,
-          96,
-          52
+          -21,
+          107,
+          91,
+          53
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 12,
@@ -2878,295 +2253,680 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -19,
-          101,
-          48,
-          51
+          -50,
+          1,
+          93,
+          55
         ],
         [
-          -46,
-          51,
-          87,
-          51
+          -25,
+          54,
+          95,
+          55
         ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 12,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          55
+        ],
+        [
+          -25,
+          54,
+          95,
+          55
+        ],
+        [
+          -21,
+          107,
+          91,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 13,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -50,
+          1,
+          93,
+          54
+        ],
+        [
+          -25,
+          53,
+          95,
+          55
+        ],
+        [
+          -23,
+          106,
+          93,
+          53
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 14,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -49,
+          1,
+          92,
+          56
+        ],
+        [
+          -27,
+          55,
+          94,
+          56
+        ],
+        [
+          -24,
+          109,
+          61,
+          54
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
         [
           -48,
-          0,
-          96,
-          52
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 13,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -13,
-          92,
-          84,
-          46
+          1,
+          91,
+          57
         ],
         [
-          -52,
-          46,
-          102,
-          47
-        ],
-        [
-          -51,
-          0,
-          100,
-          47
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 13,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -13,
-          92,
-          84,
-          46
-        ],
-        [
-          -52,
-          46,
-          102,
-          47
-        ],
-        [
-          -51,
-          0,
-          100,
-          47
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 13,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -13,
-          92,
-          84,
-          46
-        ],
-        [
-          -52,
-          46,
-          102,
-          47
-        ],
-        [
-          -51,
-          0,
-          100,
-          47
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 13,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -13,
-          92,
-          84,
-          46
-        ],
-        [
-          -52,
-          46,
-          102,
-          47
-        ],
-        [
-          -51,
-          0,
-          100,
-          47
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -25,
-          106,
-          63,
-          53
+          -31,
+          56,
+          89,
+          57
         ],
         [
           -29,
-          53,
-          82,
-          53
-        ],
-        [
-          -51,
-          0,
-          92,
-          53
+          111,
+          62,
+          56
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -25,
-          106,
-          63,
-          53
-        ],
-        [
-          -29,
-          53,
-          82,
-          53
-        ],
-        [
-          -51,
-          0,
-          92,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -25,
-          106,
-          63,
-          53
-        ],
-        [
-          -29,
-          53,
-          82,
-          53
-        ],
-        [
-          -51,
-          0,
-          92,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
-    },
-    {
-      "sprite": 14,
-      "dx": 0,
-      "dy": 0,
-      "hitboxes": [],
-      "hurtboxes": [
-        [
-          -25,
-          106,
-          63,
-          53
-        ],
-        [
-          -29,
-          53,
-          82,
-          53
-        ],
-        [
-          -51,
-          0,
-          92,
-          53
-        ]
-      ],
-      "cancel": [],
-      "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 15,
@@ -3175,31 +2935,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -28,
-          106,
-          65,
-          54
+          -48,
+          1,
+          91,
+          57
         ],
         [
-          -28,
-          53,
+          -31,
+          56,
           89,
-          54
+          57
         ],
         [
-          -47,
-          0,
-          96,
-          54
+          -29,
+          111,
+          62,
+          56
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 15,
@@ -3208,31 +2966,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -28,
-          106,
-          65,
-          54
+          -48,
+          1,
+          91,
+          57
         ],
         [
-          -28,
-          53,
+          -31,
+          56,
           89,
-          54
+          57
         ],
         [
-          -47,
-          0,
-          96,
-          54
+          -29,
+          111,
+          62,
+          56
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 15,
@@ -3241,31 +2997,29 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -28,
-          106,
-          65,
-          54
+          -48,
+          1,
+          91,
+          57
         ],
         [
-          -28,
-          53,
+          -31,
+          56,
           89,
-          54
+          57
         ],
         [
-          -47,
-          0,
-          96,
-          54
+          -29,
+          111,
+          62,
+          56
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     },
     {
       "sprite": 15,
@@ -3274,49 +3028,122 @@
       "hitboxes": [],
       "hurtboxes": [
         [
-          -28,
-          106,
-          65,
-          54
+          -48,
+          1,
+          91,
+          57
         ],
         [
-          -28,
-          53,
+          -31,
+          56,
           89,
-          54
+          57
         ],
         [
-          -47,
-          0,
-          96,
-          54
+          -29,
+          111,
+          62,
+          56
         ]
       ],
       "cancel": [],
       "events": [],
-      "pause_clock": true,
-      "freeze_opponent": false,
-      "cinematic_stage": "beam",
-      "impact_effect": "impact_heavy",
-      "block_effect": "impact_guard"
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -31,
+          56,
+          89,
+          57
+        ],
+        [
+          -29,
+          111,
+          62,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -31,
+          56,
+          89,
+          57
+        ],
+        [
+          -29,
+          111,
+          62,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
+    },
+    {
+      "sprite": 15,
+      "dx": 0,
+      "dy": 0,
+      "hitboxes": [],
+      "hurtboxes": [
+        [
+          -48,
+          1,
+          91,
+          57
+        ],
+        [
+          -31,
+          56,
+          89,
+          57
+        ],
+        [
+          -29,
+          111,
+          62,
+          56
+        ]
+      ],
+      "cancel": [],
+      "events": [],
+      "impact_effect": "zetton_hit_heavy",
+      "block_effect": "zetton_hit_guard",
+      "pause_clock": true
     }
-  ],
-  "feedback": {
-    "spark": "impact_heavy",
-    "block_spark": "impact_guard",
-    "hitstop": 16,
-    "blockstop": 8,
-    "shake": 4,
-    "flash": 2,
-    "color": [
-      1,
-      1,
-      1,
-      1
-    ]
-  },
-  "chip_damage": 48,
-  "manual_projectiles": true,
-  "super_level": 3,
-  "air_allowed": false
+  ]
 }

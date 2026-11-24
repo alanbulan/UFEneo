@@ -4,19 +4,51 @@
   "template": "humanoid",
   "max_health": 1000,
   "walk_speed": 2,
-  "jump_speed": 14,
+  "jump_speed": 14,
   "body_radius": 32,
   "presentation": {
     "model": "res://assets/fighters/zetton/model-native.png",
     "manifest": "res://assets/fighters/zetton/animations/manifest.json",
     "native": true,
     "cell": 256,
-    "anchor_y": 248
+    "anchor_y": 248,
+    "anchor": [
+      128,
+      248
+    ],
+    "target_height": 165,
+    "height_policy": "KEEP_ANCHOR 256×256 昭和标尺（既有定稿待机锚点高 165 px 保持不变，全套同比例对齐）。",
+    "impact_sparks": {
+      "light": "zetton_hit_light",
+      "medium": "zetton_hit_medium",
+      "heavy": "zetton_hit_heavy",
+      "crush": "zetton_hit_heavy",
+      "guard": "zetton_hit_guard"
+    },
+    "crush_charge_effect": "zetton_fx_crush_charge",
+    "crush_release_effect": "zetton_fx_crush_wave",
+    "palette": "res://content/fighters/zetton/palette.json",
+    "aliases": {
+      "walk": "walk_forward",
+      "win": "victory",
+      "hit_crouch": "crouch_hit",
+      "back_counter": "dodge_counter",
+      "guard_counter": "dodge_counter",
+      "hit_air": "launch_rise"
+    }
   },
   "unsupported_moves": [
     "air_special"
   ],
   "unsupported_reasons": {
     "air_special": "未找到原剧在空中发射斯派修姆光线/一兆度火球的可靠资料，本轮依用户要求不做；跳跃中P不触发。"
-  }
+  },
+  "playable": true,
+  "pilot_playable": true,
+  "pilot_manual_ready": true,
+  "walks_installed": true,
+  "select_visible": true,
+  "selection_visible": true,
+  "reference_file": "content/fighters/zetton/profile.json",
+  "production_status": "track2_flow_installed"
 }
