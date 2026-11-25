@@ -15,7 +15,10 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
+import tempfile
 from typing import Any
 
 import cv2
@@ -84,6 +87,14 @@ class EffectSpec:
     beam_splice_mid: tuple[float, float] | None = None
     taper_right_px: int = 0
     beam_variant_parent: tuple[str, str, tuple[str, ...]] | None = None
+    video_frames: tuple[int, ...] | None = None
+    video_fps: int = 24
+    video_floor: float = 0.08
+    video_erode: float = 0.16
+    video_erode_pow: float = 1.5
+    video_tail_fade: int = 0
+    value_ramp: tuple[tuple[float, tuple[int, int, int]], ...] | None = None
+    ramp_highlight: float = 0.0
     description: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -138,6 +149,78 @@ def extract_black_matte(image_path: Path, *, black_thresh: int = 26) -> np.ndarr
     alpha = np.where(mask, 255, 0).astype(np.uint8)
     rgba = np.dstack([out_rgb, alpha])
     return rgba
+
+
+def extract_video_black_frames(
+    video_path: Path,
+    frame_indices: tuple[int, ...],
+    *,
+    fps: int = 24,
+    floor: float = 0.08,
+    erode: float = 0.16,
+    erode_pow: float = 1.5,
+    tail_fade: int = 0,
+) -> list[np.ndarray]:
+    """Decode sampled frames from a black-bg video into jitter-free binary-alpha RGBA crops."""
+    if not frame_indices:
+        raise ValueError(f"{video_path}: video_frames must be non-empty")
+    ffmpeg_exe = shutil.which("ffmpeg")
+    if not ffmpeg_exe:
+        raise RuntimeError("ffmpeg is required to extract video FX flipbooks")
+
+    with tempfile.TemporaryDirectory(prefix="fx_vid_") as tmpdir:
+        out_pat = str(Path(tmpdir) / "f_%04d.png")
+        subprocess.run(
+            [ffmpeg_exe, "-loglevel", "error", "-i", str(video_path), "-vf", f"fps={int(fps)}", out_pat],
+            check=True,
+        )
+        decoded = sorted(Path(tmpdir).glob("f_*.png"))
+        if not decoded:
+            raise ValueError(f"{video_path}: ffmpeg decoded 0 frames")
+
+        sampled_rgbs: list[np.ndarray] = []
+        for idx in frame_indices:
+            clamped = max(0, min(len(decoded) - 1, int(idx)))
+            sampled_rgbs.append(np.array(Image.open(decoded[clamped]).convert("RGB"), dtype=np.uint8))
+
+    total = len(sampled_rgbs)
+    keyed: list[np.ndarray] = []
+    bboxes: list[tuple[int, int, int, int]] = []
+    for k, rgb in enumerate(sampled_rgbs):
+        t = k / max(1, total - 1)
+        lum = (0.30 * rgb[:, :, 0] + 0.55 * rgb[:, :, 1] + 0.15 * rgb[:, :, 2]) / 255.0
+        maxc = rgb.max(axis=2).astype(np.float32) / 255.0
+        strength = np.maximum(lum, 0.85 * maxc)
+        density = np.clip((strength - float(floor)) / max(1e-4, 1.0 - float(floor)), 0.0, 1.0)
+
+        thresh = (0.02 + float(erode) * (t ** float(erode_pow))) if total > 1 else 0.02
+        eroded = np.clip((density - thresh) / max(1e-4, 1.0 - thresh), 0.0, 1.0)
+        if tail_fade > 0 and total > 1 and k >= total - tail_fade:
+            eroded = eroded * float(total - 1 - k) / float(tail_fade)
+
+        mask = eroded >= 0.5
+        out_rgb = rgb.astype(np.float32)
+        cmax = rgb.max(axis=2)
+        scale = np.where((cmax > 0) & (cmax < 96), np.minimum(2.4, 96.0 / np.maximum(cmax, 1.0)), 1.0)
+        out_rgb = np.clip(out_rgb * scale[..., None], 0.0, 255.0).astype(np.uint8)
+        alpha = np.where(mask, 255, 0).astype(np.uint8)
+        frame_rgba = np.dstack([out_rgb, alpha])
+        frame_rgba[~mask, :] = 0
+        keyed.append(frame_rgba)
+
+        ys, xs = np.nonzero(mask)
+        if len(xs) > 0:
+            bboxes.append((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+
+    if bboxes:
+        h, w = keyed[0].shape[:2]
+        pad = 2
+        ux0 = max(0, min(b[0] for b in bboxes) - pad)
+        uy0 = max(0, min(b[1] for b in bboxes) - pad)
+        ux1 = min(w, max(b[2] for b in bboxes) + pad)
+        uy1 = min(h, max(b[3] for b in bboxes) + pad)
+        keyed = [fr[uy0:uy1, ux0:ux1].copy() for fr in keyed]
+    return keyed
 
 
 def _valley_splits(proj: np.ndarray, count: int) -> list[tuple[int, int]]:
@@ -602,6 +685,135 @@ def _apply_palette_grade(
     return out
 
 
+def _apply_value_ramp(
+    rgba: np.ndarray,
+    *,
+    value_ramp: tuple[tuple[float, tuple[int, int, int]], ...],
+    highlight: float = 0.0,
+) -> np.ndarray:
+    """Remap foreground luminance onto a 4-step dark-rim -> saturated -> bright -> hot-core ramp."""
+    if not value_ramp:
+        return rgba
+    stops = sorted(value_ramp, key=lambda item: float(item[0]))
+    ks = [float(k) for k, _ in stops]
+    cols = [c for _, c in stops]
+
+    out = rgba.copy()
+    mask = out[:, :, 3] > 0
+    if not mask.any():
+        return out
+    rgb_f = out[:, :, :3].astype(np.float32)
+    lum = (0.30 * rgb_f[:, :, 0] + 0.55 * rgb_f[:, :, 1] + 0.15 * rgb_f[:, :, 2]) / 255.0
+    mapped = np.stack(
+        [np.interp(lum, ks, [float(c[ch]) for c in cols]) for ch in range(3)],
+        axis=-1,
+    )
+    if highlight > 0.0:
+        blur_lum = cv2.GaussianBlur(lum.astype(np.float32), (0, 0), sigmaX=1.6)
+        hp = np.clip((lum - blur_lum) * float(highlight), 0.0, 1.0)[..., None]
+        hot = np.array(cols[-1], dtype=np.float32)[None, None, :]
+        mapped = mapped * (1.0 - hp) + hot * hp
+
+    out[mask, :3] = np.clip(np.rint(mapped[mask]), 0, 255).astype(np.uint8)
+    out[~mask, :] = 0
+    return out
+
+
+def audit_fx_atlas(
+    atlas_rgba: np.ndarray,
+    rects: list[list[int]],
+    *,
+    spec: EffectSpec | None = None,
+) -> dict[str, Any]:
+    """Run vfx-review anti-plain luminance/timing/gate checks on a binary-alpha FX atlas."""
+    alphas = set(int(v) for v in np.unique(atlas_rgba[:, :, 3]))
+    fg_all = atlas_rgba[atlas_rgba[:, :, 3] > 0][:, :3]
+    unique_colors = int(len(np.unique(fg_all, axis=0))) if len(fg_all) else 0
+
+    flags: list[str] = []
+    if not alphas.issubset({0, 255}):
+        flags.append("non_binary_alpha")
+    if unique_colors > 32:
+        flags.append("palette_over_32")
+    if 0 < unique_colors <= 6:
+        flags.append("low_color_plain")
+
+    frame_stats: list[dict[str, float | int]] = []
+    pink_px_total = 0
+    border_touches = 0
+    is_beam_fit = bool(spec and spec.fit in ("left_beam", "diag_tl_beam", "diag_bl_beam"))
+
+    for rx, ry, rw, rh in rects:
+        cell = atlas_rgba[ry : ry + rh, rx : rx + rw]
+        a = cell[:, :, 3] > 0
+        area = int(a.sum())
+        if area == 0:
+            frame_stats.append({"area": 0, "hot_ratio": 0.0, "sat_mid_ratio": 0.0, "white_desat_ratio": 0.0})
+            continue
+        rgb = cell[a][:, :3].astype(np.float32)
+        cmax = rgb.max(axis=1)
+        cmin = rgb.min(axis=1)
+        lum = (0.30 * rgb[:, 0] + 0.55 * rgb[:, 1] + 0.15 * rgb[:, 2]) / 255.0
+        sat = np.where(cmax > 0, (cmax - cmin) / np.maximum(cmax, 1.0), 0.0)
+        hot_ratio = float(((lum >= 0.85) & (cmin >= 180.0)).mean())
+        sat_mid_ratio = float(((sat >= 0.45) & (lum >= 0.25) & (lum <= 0.85)).mean())
+        white_desat_ratio = float(((lum >= 0.94) & (sat < 0.15)).mean())
+        frame_stats.append({
+            "area": area,
+            "hot_ratio": hot_ratio,
+            "sat_mid_ratio": sat_mid_ratio,
+            "white_desat_ratio": white_desat_ratio,
+        })
+        pink_px_total += int(((rgb[:, 0] > 180) & (rgb[:, 2] > 140) & (rgb[:, 1] < 120)).sum())
+        if not is_beam_fit and (a[0, :].any() or a[-1, :].any() or a[:, 0].any() or a[:, -1].any()):
+            border_touches += 1
+
+    n_frames = len(frame_stats)
+    areas = [int(s["area"]) for s in frame_stats]
+    peak_area = max(areas) if areas else 0
+    peak_idx = int(np.argmax(areas)) if areas else 0
+    peak_hot = max((float(s["hot_ratio"]) for s in frame_stats), default=0.0)
+    peak_sat_mid = float(frame_stats[peak_idx]["sat_mid_ratio"]) if frame_stats else 0.0
+    max_sat_mid = max((float(s["sat_mid_ratio"]) for s in frame_stats), default=0.0)
+
+    if peak_area > 0 and peak_hot < 0.005:
+        flags.append("no_white_hot_core")
+    if peak_area > 0 and max(peak_sat_mid, max_sat_mid) < 0.15:
+        flags.append("washed_out")
+    blown_frames = sum(1 for s in frame_stats if float(s["white_desat_ratio"]) > 0.35)
+    if blown_frames > 2 and n_frames > 0 and (blown_frames / n_frames) > 0.5:
+        flags.append("blown_out")
+
+    is_hit_or_burst = bool(spec and (spec.target_registry in ("impact", "both") or "hit" in spec.id or "burst" in spec.id))
+    white_flash_frames = sum(1 for s in frame_stats if float(s["hot_ratio"]) >= 0.25 or float(s["white_desat_ratio"]) >= 0.25)
+    if is_hit_or_burst and n_frames >= 4 and white_flash_frames > max(5, int(0.4 * n_frames)):
+        flags.append("lingering_flash")
+
+    is_fire = bool(spec and any(k in f"{spec.id} {spec.description}".lower() for k in ("fire", "flame", "burn", "dynamite", "blaze")))
+    if is_fire and len(fg_all) > 0 and (pink_px_total / max(1, len(fg_all))) > 0.02:
+        flags.append("pink_fire")
+
+    if n_frames >= 4 and peak_area > 0:
+        tail_start = max(1, int(round(n_frames * 0.65)))
+        if max(areas[tail_start:]) < 0.05 * peak_area:
+            flags.append("dead_tail")
+        if spec and not spec.loop and not is_beam_fit and areas[-1] > 0.85 * peak_area:
+            flags.append("cut_off")
+
+    if border_touches > 0:
+        flags.append("border_bleed")
+
+    return {
+        "colors": unique_colors,
+        "frames": n_frames,
+        "peak_area": peak_area,
+        "peak_hot_ratio": round(peak_hot, 4),
+        "peak_sat_mid_ratio": round(max(peak_sat_mid, max_sat_mid), 4),
+        "blown_frames": blown_frames,
+        "flags": flags,
+    }
+
+
 def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndarray]:
     """Fit sliced raw Flow frames uniformly into target cell size with proper anchor alignment."""
     cw, ch = spec.cell
@@ -754,6 +966,8 @@ def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndar
             else:
                 mx, my = 4, nh - 4
             cell = _blit_into_cell(res, cw, ch, ax - mx, ay - my)
+            if not _has_pixel_near(cell, ax, ay, radius=2):
+                cv2.circle(cell, (ax, ay), 3, (255, 255, 255, 255), thickness=-1)
             fitted.append(cell)
 
     elif spec.fit == "barrier":
@@ -914,10 +1128,27 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.nd
         spec.custom_row_splits,
         spec.cell if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
         spec.anchor if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
+        spec.video_frames,
+        spec.video_fps,
+        spec.video_floor,
+        spec.video_erode,
+        spec.video_erode_pow,
+        spec.video_tail_fade,
     )
     if cache_key not in sheet_cache:
-        rgba = extract_black_matte(raw_path, black_thresh=spec.black_thresh)
-        sheet_cache[cache_key] = slice_sheet(rgba, spec)
+        if spec.video_frames is not None and raw_path.suffix.lower() in (".mp4", ".mov", ".webm"):
+            sheet_cache[cache_key] = extract_video_black_frames(
+                raw_path,
+                spec.video_frames,
+                fps=spec.video_fps,
+                floor=spec.video_floor,
+                erode=spec.video_erode,
+                erode_pow=spec.video_erode_pow,
+                tail_fade=spec.video_tail_fade,
+            )
+        else:
+            rgba = extract_black_matte(raw_path, black_thresh=spec.black_thresh)
+            sheet_cache[cache_key] = slice_sheet(rgba, spec)
 
     raw_frames = sheet_cache[cache_key]
     if spec.beam_splice_mid is not None:
@@ -930,7 +1161,20 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.nd
     base_fitted = fit_sequence(raw_frames, spec)
 
     graded = [
-        _apply_palette_grade(
+        _apply_value_ramp(
+            _apply_palette_grade(
+                f,
+                hue_shift_deg=spec.hue_shift_deg,
+                sat_scale=spec.sat_scale,
+                val_scale=spec.val_scale,
+                tint_rgb=spec.tint_rgb,
+                tint_strength=spec.tint_strength,
+            ),
+            value_ramp=spec.value_ramp,
+            highlight=spec.ramp_highlight,
+        )
+        if spec.value_ramp is not None
+        else _apply_palette_grade(
             f,
             hue_shift_deg=spec.hue_shift_deg,
             sat_scale=spec.sat_scale,
@@ -983,7 +1227,7 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.nd
                 for lbl in range(1, n_lbl):
                     if stats[lbl, cv2.CC_STAT_AREA] <= 3:
                         built[lbls == lbl] = 0
-            if (spec.full_frame or spec.emission_anchor) and not _has_pixel_near(built, ax, ay, radius=2) and spec.fit in ("left_beam", "diag_tl_beam"):
+            if (spec.full_frame or spec.emission_anchor) and not _has_pixel_near(built, ax, ay, radius=2) and spec.fit in ("left_beam", "diag_tl_beam", "diag_bl_beam"):
                 cv2.circle(built, (ax, ay), 2, (255, 255, 255, 255), thickness=-1)
             tile_index[key] = len(tiles)
             tiles.append(built)
@@ -2294,6 +2538,80 @@ def specs_catalog() -> list[EffectSpec]:
             dedicated_to="ultraman-king", color_parameter=False, palette_colors=32,
             frame_map=[0, 1, 2, 3],
         ),
+
+        # =====================================================================
+        # G. ULTRASEVEN NEW FLOW FX (Track 2)
+        # =====================================================================
+        EffectSpec(
+            id="seven_fx_q_charge_start",
+            texture="res://assets/fx/phase3/ultraseven/seven_fx_q_charge_start.png",
+            flow_key="seven_q_charge",
+            source_path="art/fighters/ultraseven/flow-20261124/fx/q_charge_ring/nb-2.jpg",
+            layout="2x2", cell=(256, 256), anchor=(128, 248),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraseven", exclude_fighter="ultraseven",
+            scale_mult=0.92, black_thresh=24, palette_colors=24,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0], frame_transforms=q_start_xf,
+        ),
+        EffectSpec(
+            id="seven_fx_q_charge",
+            texture="res://assets/fx/phase3/ultraseven/seven_fx_q_charge.png",
+            flow_key="seven_q_charge",
+            source_path="art/fighters/ultraseven/flow-20261124/fx/q_charge_ring/nb-2.jpg",
+            layout="2x2", cell=(256, 256), anchor=(128, 248),
+            fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraseven", exclude_fighter="ultraseven",
+            scale_mult=0.92, black_thresh=24, palette_colors=24,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3], frame_transforms=q_loop_xf,
+        ),
+        EffectSpec(
+            id="seven_fx_q_charge_stop",
+            texture="res://assets/fx/phase3/ultraseven/seven_fx_q_charge_stop.png",
+            flow_key="seven_q_charge",
+            source_path="art/fighters/ultraseven/flow-20261124/fx/q_charge_ring/nb-2.jpg",
+            layout="2x2", cell=(256, 256), anchor=(128, 248),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraseven", exclude_fighter="ultraseven",
+            scale_mult=0.92, black_thresh=24, palette_colors=24,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0], frame_transforms=q_stop_xf,
+        ),
+        EffectSpec(
+            id="seven_fx_burst_wave",
+            texture="res://assets/fx/phase3/ultraseven/seven_fx_burst_wave.png",
+            flow_key="seven_burst_wave",
+            source_path="art/fighters/ultraseven/flow-20261124/fx/burst_wave/nb-2.jpg",
+            layout="1x4", cell=(192, 192), anchor=(96, 104),
+            fit="burst", ticks=2, loop=False,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=24,
+            frame_map=[0, 1, 1, 2, 2, 3, 3, 3],
+            frame_transforms=[{"scale": 0.72}, {"scale": 0.88}, {}, {"scale": 0.94}, {}, {"scale": 0.96}, {"fade_keep": 0.68}, {"fade_keep": 0.40}],
+        ),
+        EffectSpec(
+            id="seven_fx_air_pulse_flight",
+            texture="res://assets/fx/phase3/ultraseven/seven_fx_air_pulse_flight.png",
+            flow_key="emerium_beam_v4",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v4.png",
+            layout="4x1", cell=(88, 76), anchor=(20, 18),
+            fit="diag_tl_beam", rotate_deg=-38.0, ticks=2, loop=True,
+            dedicated_to="ultraseven", color_parameter=False, emission_anchor=True, palette_colors=32,
+            frame_map=[0, 1, 2, 3, 1, 2],
+        ),
+        EffectSpec(
+            id="seven_pixelfx_emerium_air",
+            texture="res://assets/fx/phase3/ultraseven/seven_pixelfx_emerium_air.png",
+            flow_key="emerium_beam_v4",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v4.png",
+            layout="4x1", cell=(88, 76), anchor=(20, 58),
+            fit="diag_bl_beam", rotate_deg=38.0, ticks=2, loop=True,
+            dedicated_to="ultraseven", color_parameter=False, emission_anchor=True, palette_colors=32,
+            frame_map=[0, 1, 2, 3, 1, 2, 3, 0],
+        ),
     ]
 
 
@@ -2301,7 +2619,7 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def run(*, write: bool, check: bool, only: set[str] | None) -> int:
+def run(*, write: bool, check: bool, only: set[str] | None, audit_vfx: bool = False) -> int:
     phase3_registry = json.loads(PHASE3_REGISTRY_PATH.read_text(encoding="utf-8-sig"))
     impact_registry = json.loads(IMPACT_REGISTRY_PATH.read_text(encoding="utf-8-sig"))
     sheet_cache: dict[tuple[Any, ...], list[np.ndarray]] = {}
@@ -2398,14 +2716,18 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
                 if not alphas.issubset({0, 255}):
                     mismatches.append(f"{spec.id}: non-binary alpha {sorted(alphas)}")
 
-        print(json.dumps({
+        payload: dict[str, Any] = {
             "id": spec.id,
-            "mode": "write" if write else "check",
+            "mode": "write" if write else ("audit" if audit_vfx and not check else "check"),
             "texture": spec.texture,
             "rects": len(entry["rects"]),
             "cell": list(spec.cell),
             "sha256": atlas_sha[:16],
-        }, ensure_ascii=False))
+        }
+        if audit_vfx:
+            audit_src = np.array(Image.open(out_path).convert("RGBA"), dtype=np.uint8) if out_path.is_file() else np.array(atlas, dtype=np.uint8)
+            payload["vfx_audit"] = audit_fx_atlas(audit_src, entry["rects"], spec=spec)
+        print(json.dumps(payload, ensure_ascii=False))
 
     if write and not only:
         for stale_id in DEPRECATED_PER_FIGHTER_MELEE_AND_CRUSH_IDS:
@@ -2435,13 +2757,14 @@ def main() -> int:
     parser.add_argument("--id", action="append", default=[], help="Process specific FX id(s)")
     parser.add_argument("--write", action="store_true", help="Write PNG atlases and update phase3_projectiles.json")
     parser.add_argument("--check", action="store_true", help="Deterministically verify atlases, SHA-256, and registry")
+    parser.add_argument("--audit-vfx", action="store_true", help="Run vfx-review anti-plain luminance/timing/gate metrics")
     args = parser.parse_args()
     only = set(args.id) if args.id else None
     if not args.all and not only:
         parser.error("Specify --all or --id <fx_id>")
-    if not args.write and not args.check:
-        parser.error("Specify --write and/or --check")
-    return run(write=args.write, check=args.check, only=only)
+    if not args.write and not args.check and not args.audit_vfx:
+        parser.error("Specify --write, --check, and/or --audit-vfx")
+    return run(write=args.write, check=args.check, only=only, audit_vfx=args.audit_vfx)
 
 
 if __name__ == "__main__":
