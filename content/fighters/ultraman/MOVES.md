@@ -26,7 +26,7 @@
 | 冲刺与反击 | `dash_light` / `dash_heavy` / `back_counter` / `dodge_counter` / `guard_counter` / `burst` | 20 / 12 / 22 / 20 / 24 / 18 | `guard_counter` 耗 1000 能量防反；`burst` 耗 2000 能量吹飞推开（挂接 `ultraman_fx_burst_wave`，无 `charge_aura`） |
 | 空中与追击 | `vertical_light` / `vertical_heavy` / `diagonal_light` / `diagonal_heavy` / `air_crush` / `dive` / `chase_light1` / `chase_light2` / `chase_end` | 18 / 21 / 20 / 23 / 20 / 19 / 20 / 16 / 16 | `chase_light1 → chase_light2 → chase_end` 砸地弹地衔接落地扫腿 |
 | 投技与起身反击 | `throw_forward` / `throw_back` / `dash_throw` / `air_throw` / `wake_low` / `wake_mid` | 32 / 32 / 24 / 24 / 22 / 24 | `grabbed` 腰抓点 `[[-6,122],[-6,128],[-5,94]]` 对齐；普通投保留 `L` |
-| `I` 键基础远程 | `pulse` / `ranged_forward` / `low_pulse` / `air_pulse` | 27 / 32 / 23 / 20 | 全部 `kind="projectile"`、`hitboxes: []`；`pulse`/`low_pulse`/`air_pulse`（`vy=-10`）绑定 `ultraman_fx_pulse_{start,flight,trail}`，`ranged_forward` 绑定 `ultraman_fx_slash_{charge,flight,trail}`（6I 八分光轮），`low_pulse` 发射点低于 `pulse` |
+| `I` 键基础远程 | `pulse` / `ranged_forward` / `low_pulse` / `air_pulse` | 27 / 32 / 23 / 20 | 全部 `kind="projectile"`、`hitboxes: []`；`pulse`/`low_pulse` 绑定 `ultraman_fx_pulse_{start,flight,trail}`，`air_pulse`（`vy=-10`）绑定 `ultraman_fx_air_pulse_flight` + `ultraman_fx_pulse_{start,trail}`，`ranged_forward` 绑定 `ultraman_fx_slash_{charge,flight,trail}`（6I 八分光轮），`low_pulse` 发射点低于 `pulse` |
 | `I+方向` 指令远程技 | `motion_236` / `motion_623` / `motion_214` / `motion_22` / `motion_41236` | 40 / 40 / 40 / 40 / 40 | 严格全 `I` 纯远程（0 近战攻击框、无 `target` 抓取）：`I+↗` 切割光线（`ultraman_fx_arrow_*`）、`I+↘` 奥特攻击光线（`ultraman_fx_rise_spiral`）、`I+↙` 拘束之环（`ultraman_fx_catch_ring_flight`）、`I+↑` 奥特屏障（`ultraman_fx_barrier`，`projectile_guard="reflect"`）、`I+↖` 第 25 集奥特念力捕抓（`ultraman_fx_air_catch`，纯远程浮空波） |
 | 三格独立必杀（`P`） | `special` / `special2` / `special3` | 72 / 80 / 96 | 一级 `奥特水流`（1000 能，180 伤 / 18 削，`ultraman_fx_water_stream`）；二级 `双发八分光轮`（2000 能，300 伤 / 30 削，`ultraman_fx_twin_slash`）；三级 `斯派修姆光线`（3000 能，480 伤 / 48 削，`ultraman_fx_spacium_beam`，全程 `pause_clock=true`） |
 | 其他 | `taunt` | 30 | 防御+投技（`U+L`）挑衅，体力 5，0 伤害 |
@@ -43,7 +43,7 @@
 | `pulse` | 6 | 前伸右掌心 | `[57, 114]` | `ultraman_fx_pulse_{start,flight,trail}` |
 | `ranged_forward` | 13 | 前伸劈掌指尖（八分光轮） | `[74, 110]` | `ultraman_fx_slash_{charge,flight,trail}` |
 | `low_pulse` | 6 | 蹲姿前伸掌心 | `[63, 95]` | `ultraman_fx_pulse_{start,flight,trail}` |
-| `air_pulse` | 10 | 空中斜下前伸右掌 | `[91, 118]` | `ultraman_fx_pulse_{start,flight,trail}` |
+| `air_pulse` | 10 | 空中斜下前伸右掌 | `[91, 118]` | `ultraman_fx_air_pulse_flight` / `ultraman_fx_pulse_{start,trail}` |
 | `motion_236` | 13 | 前伸手刀外缘（切割光线） | `[60, 108]` | `ultraman_fx_arrow_{start,flight,trail}` |
 | `motion_623` | 18 | 斜上指向手掌（奥特攻击光线） | `[46, 140]` | `ultraman_fx_rise_spiral` |
 | `motion_214` | 18 | 双掌前推（拘束之环） | `[68, 106]` | `ultraman_fx_catch_ring_flight` |

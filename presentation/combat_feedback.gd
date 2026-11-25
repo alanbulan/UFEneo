@@ -217,16 +217,19 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			var attacker: UfeFighter = sim.fighters[i]
 			if sim.hitstop > 0 or attacker.state != "attack" or not (attacker.move_id in ["crush", "crush_charge_2", "crush_charge_3"]):
 				continue
+			var release_spec: Dictionary = _crush_release_spec(i, animation_manifests)
+			var release_tick: int = int(release_spec.get("tick", 12))
+			var release_pt: Vector2i = release_spec.get("point", Vector2i(78, 84)) as Vector2i
 			if attacker.move_tick == 8:
 				spawn("dust", attacker.x, 0, [1, 1, 1, 1], attacker.facing)
 				if attacker.move_id == "crush_charge_2":
 					_trigger_shake(2, 3)
 				elif attacker.move_id == "crush_charge_3":
 					_trigger_shake(3, 4)
-			elif attacker.move_tick == 12:
+			elif attacker.move_tick == release_tick:
 				var release_fx := _crush_release_effect(sim, i)
 				if not release_fx.is_empty():
-					spawn(release_fx, attacker.x + attacker.facing * 78, attacker.height + 84, [1, 1, 1, 1], attacker.facing)
+					spawn(release_fx, attacker.x + attacker.facing * release_pt.x, attacker.height + release_pt.y, [1, 1, 1, 1], attacker.facing)
 				if attacker.move_id in ["crush_charge_2", "crush_charge_3"]:
 					spawn("dust", attacker.x + attacker.facing * 24, 0, [1, 1, 1, 1], attacker.facing)
 				if attacker.move_id == "crush":
@@ -269,6 +272,24 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 		p.node.position=Vector2(int(p.x)-camera_x+320,304-int(p.height)+camera_y)
 	particles=particles.filter(func(p):return int(p.age)<UfeEffectTimeline.length(p.clip))
 	_compose_shake()
+
+func _crush_release_spec(fighter_index: int, animation_manifests: Array) -> Dictionary:
+	var fallback := {"tick": 12, "point": Vector2i(78, 84)}
+	if fighter_index >= 0 and fighter_index < animation_manifests.size():
+		var manifest_variant: Variant = animation_manifests[fighter_index]
+		if manifest_variant is Dictionary:
+			var clips_variant: Variant = (manifest_variant as Dictionary).get("clips", {})
+			if clips_variant is Dictionary:
+				var clip_variant: Variant = (clips_variant as Dictionary).get("crush", {})
+				if clip_variant is Dictionary:
+					var clip_dict: Dictionary = clip_variant as Dictionary
+					var tick: int = int(clip_dict.get("crush_release_tick", 12))
+					var pt_variant: Variant = clip_dict.get("crush_release_point", [])
+					if pt_variant is Array and (pt_variant as Array).size() >= 2:
+						var pt_arr: Array = pt_variant as Array
+						return {"tick": tick, "point": Vector2i(int(pt_arr[0]), int(pt_arr[1]))}
+					return {"tick": tick, "point": Vector2i(78, 84)}
+	return fallback
 
 func _crush_charge_power_point(f: UfeFighter, fighter_index: int, animation_manifests: Array) -> Vector2i:
 	# 蓄力闪烁点随当前 crush_charge 整帧的头标中心走；旧数组只作未登记角色的回退。
