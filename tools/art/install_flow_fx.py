@@ -79,6 +79,11 @@ class EffectSpec:
     exclude_clearance_px: int = 0
     exclude_policy_offset: tuple[int, int] = (0, 0)
     inner_hollow_ellipse: tuple[float, float] | None = None
+    custom_row_splits: tuple[int, ...] | None = None
+    max_aspect_stretch: float = 1.45
+    beam_splice_mid: tuple[float, float] | None = None
+    taper_right_px: int = 0
+    beam_variant_parent: tuple[str, str, tuple[str, ...]] | None = None
     description: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -291,6 +296,9 @@ def slice_sheet(rgba: np.ndarray, spec: EffectSpec) -> list[np.ndarray]:
         spans = _valley_splits(mask.sum(axis=0), 4)
         return [rgba[:, x0:x1] for x0, x1 in spans]
     if layout == "4x1":
+        if spec.custom_row_splits is not None and len(spec.custom_row_splits) == 5:
+            rs = spec.custom_row_splits
+            return [rgba[rs[i] : rs[i + 1], :] for i in range(4)]
         spans = _valley_splits(mask.sum(axis=1), 4)
         return [rgba[y0:y1, :] for y0, y1 in spans]
     if layout == "2x2":
@@ -332,6 +340,86 @@ def _crop_alpha(rgba: np.ndarray, *, pad: int = 0) -> tuple[np.ndarray, int, int
     y0 = max(0, int(ys.min()) - pad)
     y1 = min(rgba.shape[0], int(ys.max()) + 1 + pad)
     return rgba[y0:y1, x0:x1].copy(), x0, y0
+
+
+def _splice_beam_mid(rgba: np.ndarray, a: float, b: float) -> np.ndarray:
+    """Excise middle shaft band [a..b] of a beam while smoothly blending left muzzle and right spearhead."""
+    crop, _, _ = _crop_alpha(rgba)
+    ch, cw, _ = crop.shape
+    if cw < 64 or b <= a or a <= 0.05 or b >= 0.95:
+        return rgba
+    cut0 = int(round(cw * a))
+    cut1 = int(round(cw * b))
+    ov = min(14, max(4, cut0 // 4), max(4, (cw - cut1) // 4))
+    if cut0 + ov > cw or cut1 - ov < 0 or cut0 - ov < 0:
+        return rgba
+    left_main = crop[:, :cut0]
+    left_ov = crop[:, cut0 : cut0 + ov].astype(np.float32)
+    right_ov_raw = crop[:, cut1 - ov : cut1]
+    right_main_raw = crop[:, cut1:]
+    # Align vertical shaft core across the splice so slight arc waves connect cleanly.
+    _, lcy = _core_centroid(crop[:, max(0, cut0 - 12) : cut0 + 4])
+    _, rcy = _core_centroid(crop[:, max(0, cut1 - 4) : min(cw, cut1 + 12)])
+    dy = max(-8, min(8, int(round(lcy - rcy))))
+    right_full = np.hstack([right_ov_raw, right_main_raw])
+    if dy != 0:
+        shifted = np.zeros_like(right_full)
+        if dy > 0:
+            shifted[dy:, :] = right_full[:-dy, :]
+        else:
+            shifted[:dy, :] = right_full[-dy:, :]
+        right_full = shifted
+    right_ov = right_full[:, :ov].astype(np.float32)
+    right_main = right_full[:, ov:]
+
+    seam = np.zeros((ch, ov, 4), dtype=np.uint8)
+    for ix in range(ov):
+        t = (ix + 0.5) / float(ov)
+        la = left_ov[:, ix, 3] > 0
+        ra = right_ov[:, ix, 3] > 0
+        both = la & ra
+        only_l = la & ~ra
+        only_r = ra & ~la
+        col_rgb = np.zeros((ch, 3), dtype=np.float32)
+        if both.any():
+            col_rgb[both] = left_ov[both, ix, :3] * (1.0 - t) + right_ov[both, ix, :3] * t
+        if only_l.any() and t < 0.72:
+            col_rgb[only_l] = left_ov[only_l, ix, :3]
+        if only_r.any() and t > 0.28:
+            col_rgb[only_r] = right_ov[only_r, ix, :3]
+        vis = both | (only_l & (t < 0.72)) | (only_r & (t > 0.28))
+        seam[vis, ix, :3] = np.clip(col_rgb[vis], 0.0, 255.0).astype(np.uint8)
+        seam[vis, ix, 3] = 255
+    return np.hstack([left_main, seam, right_main])
+
+
+def _taper_right_edge(rgba: np.ndarray, taper_px: int) -> np.ndarray:
+    """Sculpt a clean jagged pixel spearhead on frames whose content clipped against the right edge."""
+    if taper_px <= 0:
+        return rgba
+    ys, xs = np.nonzero(rgba[:, :, 3] > 0)
+    if len(xs) == 0 or int(xs.max()) < rgba.shape[1] - 3:
+        return rgba
+    out = rgba.copy()
+    max_x = int(xs.max())
+    x_start = max(0, max_x - int(taper_px))
+    mid_slice = out[:, max(0, x_start - 16) : max_x + 1]
+    _, cy = _core_centroid(mid_slice)
+    vis_y = ys[xs >= max(0, x_start - 16)]
+    hh = max(12.0, ((int(vis_y.max()) - int(vis_y.min())) * 0.52) if len(vis_y) else (out.shape[0] * 0.35))
+    h = out.shape[0]
+    y_idx = np.arange(h, dtype=np.float32)
+    dist = np.abs(y_idx - cy)
+    for x in range(x_start, max_x + 1):
+        t = (x - x_start) / float(max(1, max_x - x_start))
+        jag = (((x * 19 + np.arange(h) * 37) % 11) - 5) * (0.9 * (1.0 - t))
+        allow_r = max(1.5, hh * (1.0 - t ** 0.88)) + jag
+        kill = dist > allow_r
+        if t > 0.84:
+            # Break outermost pixels cleanly into a razor tip.
+            kill = kill | ((dist > max(1.0, (1.0 - t) * 14.0)) & (((x + np.arange(h)) % 2) == 0))
+        out[kill, x, :] = 0
+    return out
 
 
 def _resize_binary_rgba(crop: np.ndarray, dst_w: int, dst_h: int) -> np.ndarray:
@@ -597,14 +685,19 @@ def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndar
             fitted.append(_blit_into_cell(res, cw, ch, dx, dy))
 
     elif spec.fit == "left_beam":
-        # Stretch beam shaft horizontally from muzzle inset (ax - 10) cleanly to reach limit (or cw - 4).
+        # Stretch beam shaft horizontally cleanly to reach limit while capping vertical/horizontal distortion.
+        max_w = max(c.shape[1] for c, _, _ in crops)
         max_h = max(c.shape[0] for c, _, _ in crops)
-        dx = max(2, ax - 10)
-        end_x = cw - 3
+        dx = 0 if ax == 0 else max(2, ax - 10)
         if spec.max_beam_reach is not None:
-            end_x = min(end_x, ax + int(spec.max_beam_reach) + 1)
+            end_x = min(cw - 3, ax + int(spec.max_beam_reach) + 1)
+        elif ax == 0:
+            end_x = cw
+        else:
+            end_x = cw - 3
         target_w = max(32, end_x - dx)
-        scale_y = min((ch - 8) / max(1.0, max_h), 1.0) * spec.scale_mult
+        scale_x = target_w / max(1.0, max_w)
+        scale_y = min((ch - 8) / max(1.0, max_h), 1.0, scale_x * spec.max_aspect_stretch) * spec.scale_mult
         for crop, _, _ in crops:
             nh = max(1, min(ch - 6, int(round(crop.shape[0] * scale_y))))
             res = _resize_binary_rgba(crop, target_w, nh)
@@ -818,6 +911,7 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.nd
         str(raw_path),
         spec.layout,
         spec.black_thresh,
+        spec.custom_row_splits,
         spec.cell if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
         spec.anchor if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
     )
@@ -826,6 +920,11 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.nd
         sheet_cache[cache_key] = slice_sheet(rgba, spec)
 
     raw_frames = sheet_cache[cache_key]
+    if spec.beam_splice_mid is not None:
+        a_mid, b_mid = spec.beam_splice_mid
+        raw_frames = [_splice_beam_mid(f, a_mid, b_mid) for f in raw_frames]
+    if spec.taper_right_px > 0:
+        raw_frames = [_taper_right_edge(f, spec.taper_right_px) for f in raw_frames]
     if abs(spec.rotate_deg) >= 1e-3:
         raw_frames = [_rotate_binary_rgba(f, spec.rotate_deg) for f in raw_frames]
     base_fitted = fit_sequence(raw_frames, spec)
@@ -949,9 +1048,17 @@ def _resolve_flow_path(flow_key: str) -> Path:
     raise FileNotFoundError(f"Missing Flow source image for key '{flow_key}' in {FLOW_DIRS}")
 
 
-def _beam_sequence_spec(total: int, *, lead_ratios: list[float], tail_count: int) -> tuple[list[int], list[dict[str, Any]]]:
+def _beam_sequence_spec(
+    total: int,
+    *,
+    lead_ratios: list[float],
+    tail_count: int,
+    rows: tuple[int, ...] = (0, 1, 2, 3),
+) -> tuple[list[int], list[dict[str, Any]]]:
     sustain = max(0, total - len(lead_ratios) - tail_count)
-    fmap = [i % 4 for i in range(len(lead_ratios))] + [i % 4 for i in range(sustain)] + [3 - (i % 2) for i in range(tail_count)]
+    n_rows = len(rows)
+    tail_rows = [rows[-(1 + (i % min(2, n_rows)))] for i in range(tail_count)]
+    fmap = [rows[i % n_rows] for i in range(len(lead_ratios))] + [rows[i % n_rows] for i in range(sustain)] + tail_rows
     xfs: list[dict[str, Any]] = [{"crop_left_ratio": r} for r in lead_ratios] + [{} for _ in range(sustain)]
     for t in range(tail_count):
         k = (t + 1) / max(1, tail_count)
@@ -960,9 +1067,9 @@ def _beam_sequence_spec(total: int, *, lead_ratios: list[float], tail_count: int
 
 
 def specs_catalog() -> list[EffectSpec]:
-    """Declarative catalog of ALL unified shared melee/crush FX + Zoffy/Ultraman/Zetton curated skill FX."""
+    """Declarative catalog of ALL unified shared melee/crush FX + Zoffy/Ultraman/Zetton & roster beam FX."""
     beam36_map, beam36_xf = _beam_sequence_spec(36, lead_ratios=[0.50, 0.50, 0.84, 0.84], tail_count=4)
-    beam26_map, beam26_xf = _beam_sequence_spec(26, lead_ratios=[0.56, 0.86], tail_count=4)
+    beam26_no2_map, beam26_no2_xf = _beam_sequence_spec(26, lead_ratios=[0.56, 0.86], tail_count=4, rows=(0, 1, 3))
     beam10_map, beam10_xf = _beam_sequence_spec(10, lead_ratios=[0.58, 0.88], tail_count=2)
     beam48_map, beam48_xf = _beam_sequence_spec(48, lead_ratios=[0.38, 0.68, 0.88], tail_count=5)
     beam32_map, beam32_xf = _beam_sequence_spec(32, lead_ratios=[0.48, 0.78], tail_count=5)
@@ -1185,31 +1292,44 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zoffy_fx_m87_beam",
             texture="res://assets/fx/phase3/zoffy/m87_beam.png",
-            flow_key="m87_beam", layout="4x1", cell=(608, 128), anchor=(18, 64),
+            flow_key="m87_beam_v2",
+            source_path="art/fighters/zoffy/flow-20261125/fx/m87_beam_v2.png",
+            layout="4x1", cell=(608, 208), anchor=(18, 104),
             fit="left_beam", max_beam_reach=560, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            palette_colors=32,
             frame_map=beam36_map, frame_transforms=beam36_xf,
         ),
         EffectSpec(
             id="zoffy_fx_zap_beam",
             texture="res://assets/fx/phase3/zoffy/zap_beam.png",
-            flow_key="zap_beam", layout="4x1", cell=(400, 112), anchor=(16, 56),
-            fit="left_beam", ticks=1, loop=False, full_frame=True, emission_anchor=True,
-            trim_right_ratio=0.06,
-            frame_map=beam26_map, frame_transforms=beam26_xf,
+            flow_key="zap_beam_v2",
+            source_path="art/fighters/zoffy/flow-20261125/fx/zap_beam_v2.png",
+            layout="4x1", cell=(400, 128), anchor=(16, 64),
+            fit="left_beam", max_beam_reach=360, beam_splice_mid=(0.45, 0.70), max_aspect_stretch=1.38,
+            ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            palette_colors=32,
+            frame_map=beam26_no2_map, frame_transforms=beam26_no2_xf,
         ),
         EffectSpec(
             id="zoffy_fx_specium_ray",
             texture="res://assets/fx/phase3/zoffy/specium_ray.png",
-            flow_key="specium_ray", layout="4x1", cell=(384, 88), anchor=(14, 44),
-            fit="left_beam", ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            flow_key="specium_ray_v2",
+            source_path="art/fighters/zoffy/flow-20261125/fx/specium_ray_v2.png",
+            layout="4x1", cell=(384, 104), anchor=(14, 52),
+            fit="left_beam", max_beam_reach=340, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            palette_colors=32,
             frame_map=beam10_map, frame_transforms=beam10_xf,
         ),
         EffectSpec(
             id="zoffy_fx_air_zap_beam",
             texture="res://assets/fx/phase3/zoffy/air_zap_beam.png",
-            flow_key="air_zap_beam", layout="2x2", cell=(272, 168), anchor=(16, 24),
-            fit="diag_tl_beam", ticks=1, loop=False, full_frame=True, emission_anchor=True,
-            frame_map=diag8_map, frame_transforms=diag8_xf,
+            flow_key="zap_beam_v2",
+            source_path="art/fighters/zoffy/flow-20261125/fx/zap_beam_v2.png",
+            layout="4x1", cell=(320, 196), anchor=(18, 28),
+            fit="diag_tl_beam", beam_splice_mid=(0.45, 0.65), rotate_deg=-26.6, scale_mult=1.08,
+            ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            palette_colors=32,
+            frame_map=[0, 1, 3, 1, 3, 1, 3, 0], frame_transforms=diag8_xf,
         ),
         EffectSpec(
             id="zoffy_fx_frost_cone",
@@ -1546,11 +1666,12 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="ultraman_fx_spacium_beam",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_spacium_beam.png",
-            flow_key="um_spacium_beam",
-            source_path="art/fighters/ultraman/flow-20261124/fx/spacium_beam/nb-1.jpg",
-            layout="4x1", cell=(720, 128), anchor=(18, 64),
-            fit="left_beam", max_beam_reach=680, ticks=1, loop=False, full_frame=True, emission_anchor=True,
-            dedicated_to="ultraman", color_parameter=False,
+            flow_key="spacium_beam_v3",
+            source_path="art/fighters/ultraman/flow-20261125/fx/spacium_beam_v3.png",
+            layout="4x1", cell=(720, 168), anchor=(18, 84),
+            fit="left_beam", max_beam_reach=680, max_aspect_stretch=1.40,
+            ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman", color_parameter=False, palette_colors=32,
             frame_map=beam48_map, frame_transforms=beam48_xf,
         ),
         EffectSpec(
@@ -1770,11 +1891,11 @@ def specs_catalog() -> list[EffectSpec]:
         EffectSpec(
             id="zetton_fx_wave_beam",
             texture="res://assets/fx/phase3/zetton/zetton_fx_wave_beam.png",
-            flow_key="zt_wave_beam",
-            source_path="art/fighters/zetton/flow-20261124/fx/wave_beam/nb-1.jpg",
-            layout="4x1", cell=(560, 128), anchor=(22, 64),
+            flow_key="wave_beam_v2",
+            source_path="art/fighters/zetton/flow-20261125/fx/wave_beam_v2.png",
+            layout="4x1", cell=(560, 176), anchor=(22, 88),
             fit="left_beam", max_beam_reach=520, ticks=1, loop=False, full_frame=True, emission_anchor=True,
-            dedicated_to="zetton", color_parameter=True,
+            dedicated_to="zetton", color_parameter=True, palette_colors=32,
             frame_map=beam28_map, frame_transforms=beam28_xf,
         ),
         EffectSpec(
@@ -1832,6 +1953,347 @@ def specs_catalog() -> list[EffectSpec]:
             ticks=3, loop=False, dedicated_to="zetton", color_parameter=True,
             frame_map=[0, 1, 2, 3],
         ),
+
+        # =====================================================================
+        # F. ROSTER SUPER & SPECIAL BEAMS (Upgraded Anti-Plain Full-Frame Beams)
+        # =====================================================================
+        EffectSpec(
+            id="seven_fx_wide1",
+            texture="res://assets/effects/ultraseven/fx_wide1/atlas.png",
+            flow_key="wide_beam_v2",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/wide_beam_v2.png",
+            layout="4x1", custom_row_splits=(0, 131, 278, 498, 768),
+            cell=(472, 128), anchor=(16, 64), fit="left_beam", max_beam_reach=448, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 1, 2],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="seven_fx_wide2",
+            texture="res://assets/effects/ultraseven/fx_wide2/atlas.png",
+            flow_key="wide_beam_v2",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/wide_beam_v2.png",
+            layout="4x1", custom_row_splits=(0, 131, 278, 498, 768),
+            cell=(588, 168), anchor=(18, 84), fit="left_beam", max_beam_reach=560, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="seven_fx_emerium",
+            texture="res://assets/effects/ultraseven/seven-emerium-super-pixelfx-20261102-v1/seven_fx_emerium/atlas.png",
+            flow_key="emerium_beam_v2",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v2.png",
+            layout="4x1", cell=(720, 136), anchor=(16, 68),
+            fit="left_beam", max_beam_reach=680, max_aspect_stretch=1.40, taper_right_px=72,
+            ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=32,
+            frame_map=beam48_map, frame_transforms=beam48_xf,
+        ),
+        EffectSpec(
+            id="seven_beam_core",
+            texture="res://assets/effects/ultraseven/seven_beam_core/atlas.png",
+            flow_key="emerium_beam_v2",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v2.png",
+            layout="4x1", cell=(476, 44), anchor=(14, 22),
+            fit="left_beam", max_beam_reach=450, max_aspect_stretch=1.35,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 0, 1],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="seven_shake_pixelfx_beam",
+            texture="res://assets/effects/ultraseven/seven-shake-pixelfx-20261102-v1/seven_shake_pixelfx_beam/atlas.png",
+            flow_key="stop_ray_v2",
+            source_path="art/fighters/ultraseven/flow-20261125/fx/stop_ray_v2.png",
+            layout="4x1", cell=(336, 88), anchor=(16, 44),
+            fit="left_beam", max_beam_reach=300, beam_splice_mid=(0.40, 0.72), max_aspect_stretch=1.38,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraseven", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="gaia_fx_stream_beam",
+            texture="res://assets/effects/ultraman-gaia/stream_beam/atlas.png",
+            flow_key="photon_stream_v2",
+            source_path="art/fighters/ultraman-gaia/flow-20261125/fx/photon_stream_v2.png",
+            layout="4x1", cell=(592, 144), anchor=(18, 72),
+            fit="left_beam", max_beam_reach=560, max_aspect_stretch=1.35,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-gaia", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 1, 2],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="gaia_fx_crusher_beam",
+            texture="res://assets/effects/ultraman-gaia/crusher_beam/atlas.png",
+            flow_key="photon_crusher_v2",
+            source_path="art/fighters/ultraman-gaia/flow-20261125/fx/photon_crusher_v2.png",
+            layout="4x1", cell=(584, 144), anchor=(24, 72),
+            fit="left_beam", max_beam_reach=560, max_aspect_stretch=1.45,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-gaia", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="king_fx_flasher_beam",
+            texture="res://assets/effects/ultraman-king/flasher_beam/atlas.png",
+            flow_key="king_flasher_v2",
+            source_path="art/fighters/ultraman-king/flow-20261125/fx/king_flasher_v2.png",
+            layout="4x1", cell=(512, 108), anchor=(16, 54),
+            fit="left_beam", max_beam_reach=480, max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-king", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="king_fx_rebirth_beam",
+            texture="res://assets/effects/ultraman-king/rebirth_beam/atlas.png",
+            flow_key="king_rebirth_v3",
+            source_path="art/fighters/ultraman-king/flow-20261125/fx/king_rebirth_v3.png",
+            layout="4x1", cell=(716, 160), anchor=(18, 80),
+            fit="left_beam", max_beam_reach=680, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-king", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="mother_fx_ray_beam",
+            texture="res://assets/effects/mother-of-ultra/ray_beam/atlas.png",
+            flow_key="mother_ray_v2",
+            source_path="art/fighters/mother-of-ultra/flow-20261125/fx/mother_ray_v2.png",
+            layout="4x1", cell=(392, 96), anchor=(16, 48),
+            fit="left_beam", max_beam_reach=360, beam_splice_mid=(0.42, 0.70), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="mother-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="mother_fx_buster_beam",
+            texture="res://assets/effects/mother-of-ultra/buster_beam/atlas.png",
+            flow_key="mother_buster_v2",
+            source_path="art/fighters/mother-of-ultra/flow-20261125/fx/mother_buster_v2.png",
+            layout="4x1", cell=(600, 144), anchor=(20, 72),
+            fit="left_beam", max_beam_reach=560, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="mother-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="father_fx_beam",
+            texture="res://assets/effects/father-of-ultra/fx-family-20261112-v1/beam/atlas.png",
+            flow_key="father_beam_v2",
+            source_path="art/fighters/father-of-ultra/flow-20261125/fx/father_beam_v2.png",
+            layout="4x1", cell=(516, 124), anchor=(18, 62),
+            fit="left_beam", max_beam_reach=480, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="father-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="father_fx_beam_420",
+            texture="res://assets/fx/phase3/father-of-ultra/father_fx_beam_420.png",
+            flow_key="father_beam_v2",
+            source_path="art/fighters/father-of-ultra/flow-20261125/fx/father_beam_v2.png",
+            layout="4x1", cell=(456, 116), anchor=(18, 58),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.44, 0.66), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("father_fx_beam", "father-of-ultra", ("420:1", "420:2")),
+            dedicated_to="father-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="father_fx_beam_280",
+            texture="res://assets/fx/phase3/father-of-ultra/father_fx_beam_280.png",
+            flow_key="father_beam_v2",
+            source_path="art/fighters/father-of-ultra/flow-20261125/fx/father_beam_v2.png",
+            layout="4x1", cell=(312, 96), anchor=(16, 48),
+            fit="left_beam", max_beam_reach=280, beam_splice_mid=(0.38, 0.72), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("father_fx_beam", "father-of-ultra", ("280:1",)),
+            dedicated_to="father-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 0, 1],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="justice_fx_beam",
+            texture="res://assets/effects/ultraman-justice/fx-family-20261112-v1/beam/atlas.png",
+            flow_key="justice_beam_v2",
+            source_path="art/fighters/ultraman-justice/flow-20261125/fx/justice_beam_v2.png",
+            layout="4x1", cell=(676, 144), anchor=(18, 72),
+            fit="left_beam", max_beam_reach=640, max_aspect_stretch=1.40,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-justice", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="justice_fx_beam_520",
+            texture="res://assets/fx/phase3/ultraman-justice/justice_fx_beam_520.png",
+            flow_key="justice_beam_v2",
+            source_path="art/fighters/ultraman-justice/flow-20261125/fx/justice_beam_v2.png",
+            layout="4x1", cell=(556, 132), anchor=(18, 66),
+            fit="left_beam", max_beam_reach=520, beam_splice_mid=(0.46, 0.62), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("justice_fx_beam", "ultraman-justice", ("520:1", "520:2")),
+            dedicated_to="ultraman-justice", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="justice_fx_beam_420",
+            texture="res://assets/fx/phase3/ultraman-justice/justice_fx_beam_420.png",
+            flow_key="justice_beam_v2",
+            source_path="art/fighters/ultraman-justice/flow-20261125/fx/justice_beam_v2.png",
+            layout="4x1", cell=(456, 116), anchor=(18, 58),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.42, 0.68), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("justice_fx_beam", "ultraman-justice", ("420:1",)),
+            dedicated_to="ultraman-justice", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="justice_fx_beam_360",
+            texture="res://assets/fx/phase3/ultraman-justice/justice_fx_beam_360.png",
+            flow_key="justice_beam_v2",
+            source_path="art/fighters/ultraman-justice/flow-20261125/fx/justice_beam_v2.png",
+            layout="4x1", cell=(392, 108), anchor=(16, 54),
+            fit="left_beam", max_beam_reach=360, beam_splice_mid=(0.38, 0.72), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("justice_fx_beam", "ultraman-justice", ("360:1",)),
+            dedicated_to="ultraman-justice", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 1],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="zero_fx_wide_beam",
+            texture="res://assets/effects/ultraman-zero/fx-family-pixelfx-20261112-v1/wide_beam/atlas.png",
+            flow_key="zero_wide_v2",
+            source_path="art/fighters/ultraman-zero/flow-20261125/fx/zero_wide_v2.png",
+            layout="4x1", cell=(452, 104), anchor=(16, 52),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.36, 0.68), max_aspect_stretch=1.32,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-zero", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="zero_fx_emerium_beam",
+            texture="res://assets/effects/ultraman-zero/fx-family-pixelfx-20261112-v1/emerium_beam/atlas.png",
+            flow_key="zero_emerium_v2",
+            source_path="art/fighters/ultraman-zero/flow-20261125/fx/zero_emerium_v2.png",
+            layout="4x1", cell=(452, 88), anchor=(16, 44),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.42, 0.66), max_aspect_stretch=1.35,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman-zero", color_parameter=False, palette_colors=32,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="black_king_fx2_ranged_loop",
+            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_480_2/atlas.png",
+            flow_key="heat_beam_v2",
+            source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v2.png",
+            layout="4x1", cell=(528, 96), anchor=(24, 48),
+            fit="left_beam", max_beam_reach=480, max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="black_king", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 1],
+        ),
+        EffectSpec(
+            id="black_king_fx2_super1_loop",
+            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_1/atlas.png",
+            flow_key="heat_beam_v2",
+            source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v2.png",
+            layout="4x1", cell=(688, 96), anchor=(24, 48),
+            fit="left_beam", max_beam_reach=640, max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="black_king", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="black_king_fx2_super2_loop",
+            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_2/atlas.png",
+            flow_key="heat_beam_v2",
+            source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v2.png",
+            layout="4x1", cell=(688, 136), anchor=(24, 68),
+            fit="left_beam", max_beam_reach=640, max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="black_king", color_parameter=False, palette_colors=32,
+            sat_scale=1.12, tint_rgb=(255, 110, 20), tint_strength=0.18,
+            frame_map=[1, 2, 3, 2],
+        ),
+        EffectSpec(
+            id="black_king_fx2_super3_loop",
+            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_3/atlas.png",
+            flow_key="heat_beam_v2",
+            source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v2.png",
+            layout="4x1", cell=(688, 176), anchor=(24, 88),
+            fit="left_beam", max_beam_reach=640, max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="black_king", color_parameter=False, palette_colors=32,
+            sat_scale=1.20, tint_rgb=(255, 65, 15), tint_strength=0.25,
+            frame_map=[2, 3, 2, 3],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="ex_gomora_line_flight",
+            texture="res://assets/effects/ex_gomora/line_wave_pixelfx_20261102_v3/atlas.png",
+            flow_key="oscillatory_wave_v2",
+            source_path="art/fighters/ex_gomora/flow-20261125/fx/oscillatory_wave_v2.png",
+            layout="4x1", cell=(384, 128), anchor=(24, 64),
+            fit="left_beam", max_beam_reach=336, beam_splice_mid=(0.38, 0.72), max_aspect_stretch=1.40,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            dedicated_to="ex_gomora", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="mother_air_ray_420",
+            texture="res://assets/fx/phase3/mother-of-ultra/mother_air_ray_420.png",
+            flow_key="mother_ray_v2",
+            source_path="art/fighters/mother-of-ultra/flow-20261125/fx/mother_ray_v2.png",
+            layout="4x1", cell=(452, 92), anchor=(16, 46),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.44, 0.66), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("beam_loop", "mother-of-ultra", ("420:1",)),
+            dedicated_to="mother-of-ultra", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="gaia_air_photon_420",
+            texture="res://assets/fx/phase3/ultraman-gaia/gaia_air_photon_420.png",
+            flow_key="photon_crusher_v2",
+            source_path="art/fighters/ultraman-gaia/flow-20261125/fx/photon_crusher_v2.png",
+            layout="4x1", cell=(452, 96), anchor=(16, 48),
+            fit="left_beam", max_beam_reach=420, beam_splice_mid=(0.42, 0.68), max_aspect_stretch=1.38,
+            ticks=4, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("beam_loop", "ultraman-gaia", ("420:1",)),
+            dedicated_to="ultraman-gaia", color_parameter=False, palette_colors=32,
+            frame_map=[1, 2, 3, 2],
+            frame_transforms=[{}, {}, {"flip_v": True}, {"flip_v": True}],
+        ),
+        EffectSpec(
+            id="king_air_flasher_280",
+            texture="res://assets/fx/phase3/ultraman-king/king_air_flasher_280.png",
+            flow_key="king_flasher_v2",
+            source_path="art/fighters/ultraman-king/flow-20261125/fx/king_flasher_v2.png",
+            layout="4x1", cell=(312, 84), anchor=(16, 42),
+            fit="left_beam", max_beam_reach=280, beam_splice_mid=(0.38, 0.72), max_aspect_stretch=1.38,
+            ticks=2, loop=True, full_frame=True, emission_anchor=True,
+            beam_variant_parent=("beam_loop", "ultraman-king", ("280:1",)),
+            dedicated_to="ultraman-king", color_parameter=False, palette_colors=32,
+            frame_map=[0, 1, 2, 3],
+        ),
     ]
 
 
@@ -1849,8 +2311,10 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
         return 1
 
     requests_meta: dict[str, Any] = {}
-    for req_dir in reversed(FLOW_DIRS):
-        req_path = req_dir / "requests.json"
+    req_paths = [d / "requests.json" for d in reversed(FLOW_DIRS)] + sorted(
+        (ROOT / "art/fighters").glob("*/flow-20261125/fx/requests.json")
+    )
+    for req_path in req_paths:
         if req_path.is_file():
             loaded = json.loads(req_path.read_text(encoding="utf-8-sig"))
             fx_dict = loaded.get("fx")
@@ -1875,7 +2339,7 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
 
         if spec.flow_key in requests_meta:
             meta = requests_meta[spec.flow_key]
-            entry["flow_source"] = meta.get("path", "")
+            entry["flow_source"] = meta.get("file", meta.get("path", ""))
             entry["flow_sha256"] = meta.get("sha256", "")
 
         if write:
@@ -1885,6 +2349,14 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
                 p3_entry = dict(entry)
                 p3_entry.pop("layer", None)
                 phase3_registry[spec.id] = p3_entry
+                if spec.beam_variant_parent is not None:
+                    parent_id, fighter_id, variant_keys = spec.beam_variant_parent
+                    parent_entry = phase3_registry.get(parent_id)
+                    if parent_entry is None:
+                        raise KeyError(f"{spec.id}: missing beam_variant_parent '{parent_id}' in phase3_projectiles.json")
+                    fv = parent_entry.setdefault("beam_fighter_variants", {}).setdefault(fighter_id, {})
+                    for vkey in variant_keys:
+                        fv[vkey] = dict(p3_entry)
             if spec.target_registry in ("impact", "both"):
                 impact_registry[spec.id] = dict(entry)
 
@@ -1904,6 +2376,15 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
                         mismatches.append(f"{spec.id}: phase3 atlas_sha256 mismatch")
                     if reg_entry.get("frame_boxes") != entry["frame_boxes"]:
                         mismatches.append(f"{spec.id}: phase3 frame_boxes mismatch")
+                if spec.beam_variant_parent is not None:
+                    parent_id, fighter_id, variant_keys = spec.beam_variant_parent
+                    fv = (phase3_registry.get(parent_id) or {}).get("beam_fighter_variants", {}).get(fighter_id, {})
+                    for vkey in variant_keys:
+                        ventry = fv.get(vkey)
+                        if not ventry:
+                            mismatches.append(f"{spec.id}: missing beam_fighter_variant {parent_id}/{fighter_id}/{vkey}")
+                        elif ventry.get("atlas_sha256") != atlas_sha:
+                            mismatches.append(f"{spec.id}: variant {parent_id}/{fighter_id}/{vkey} sha mismatch")
             if spec.target_registry in ("impact", "both"):
                 imp_entry = impact_registry.get(spec.id)
                 if not imp_entry:
