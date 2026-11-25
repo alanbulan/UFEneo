@@ -259,13 +259,13 @@ func test_zoffy_crush_charge_view_alignment() -> void:
 			view.feedback.advance_effects(1)
 			view.update_view()
 			if actor.move_tick == 12:
-				var waves := view.feedback.particles.filter(func(p: Variant): return str((p as Dictionary).get("id", "")) == "zoffy_fx_crush_wave")
+				var waves := view.feedback.particles.filter(func(p: Variant): return str((p as Dictionary).get("id", "")) == "crush_release_wave")
 				if not waves.is_empty():
 					var w: Dictionary = waves.back() as Dictionary
 					check(int(w.x) == actor.x + facing * 78 and int(w.height) == actor.height + 84, "超重击冲击波在拳前精准触发/%d" % facing)
 					saw_wave = true
 				break
-		check(saw_wave, "佐菲蓄力超重击出手触发zoffy_fx_crush_wave/%d" % facing)
+		check(saw_wave, "佐菲蓄力超重击出手触发crush_release_wave/%d" % facing)
 		root.remove_child(view)
 		view.free()
 

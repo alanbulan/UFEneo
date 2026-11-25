@@ -41,16 +41,19 @@ func run() -> void:
 		expect(feedback.particles[-1].node.material==null, "原色火花被角色tint压黑："+id)
 	feedback.spawn("impact_guard",0,80,[1,1,1,1])
 	expect(feedback.particles[-1].node.material!=null,"旧防御材质路径改变")
-	# 角色专属火花只换像素名：赛文五档都要有，且都得已登记、按原色播放。
-	var seven: Dictionary=UfeContentDatabase.read_json("res://content/fighters/ultraseven/definition.json")
-	var sparks: Dictionary=seven.get("presentation",{}).get("impact_sparks",{})
-	for key in ["light","medium","heavy","crush","guard"]:
-		expect(sparks.has(key),"赛文缺少档位火花："+key)
-		if not sparks.has(key):continue
-		var id: String=str(sparks[key])
-		expect(feedback.clips.has(id),"赛文火花未注册："+id)
-		if not feedback.clips.has(id):continue
-		expect(bool(feedback.clips[id].get("ordinary_melee_only",false)),"赛文火花缺少普通拳脚标记："+id)
-		expect(not bool(feedback.clips[id].get("color_parameter",true)),"赛文火花仍允许乘色："+id)
+	for extra_id in ["crush_charge_pulse", "crush_release_wave"]:
+		expect(feedback.clips.has(extra_id), "统一超重击特效未注册：" + extra_id)
+	# 全名册统一普攻与超重击反馈：禁止角色 definition.json 私自覆盖 impact_sparks 或 crush 特效。
+	var dir := DirAccess.open("res://content/fighters")
+	expect(dir != null, "无法打开角色目录")
+	if dir != null:
+		for fighter_id in dir.get_directories():
+			var def_path := "res://content/fighters/%s/definition.json" % fighter_id
+			if not FileAccess.file_exists(def_path): continue
+			var def_data: Dictionary = UfeContentDatabase.read_json(def_path)
+			var pres: Dictionary = def_data.get("presentation", {})
+			expect(not pres.has("impact_sparks"), "禁止角色私自覆盖普攻火花：" + fighter_id)
+			expect(not pres.has("crush_charge_effect"), "禁止角色私自覆盖超重蓄力特效：" + fighter_id)
+			expect(not pres.has("crush_release_effect"), "禁止角色私自覆盖超重冲击波：" + fighter_id)
 	print(JSON.stringify({"errors":problems,"simulation_changed":false,"visual_approval":false}))
 	quit(0 if problems.is_empty() else 1)

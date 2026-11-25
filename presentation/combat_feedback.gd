@@ -12,10 +12,6 @@ var last_tick: int = -1
 var previous: Array = []
 var shake := Vector2.ZERO
 var projectile_observations:Array=[]
-## 每个角色 definition.json 里登记的专属命中火花；按角色 id 缓存，命中时不读盘。
-var spark_overrides:Dictionary={}
-var crush_charge_overrides: Dictionary = {}
-var crush_release_overrides: Dictionary = {}
 
 func advance_flash(advance_fx: bool = true) -> Array:
 	# 闪白按模拟 tick 计，呈现帧不再把它缩短。
@@ -31,7 +27,7 @@ func advance_effects(ticks: int, hold_shake: bool = false) -> void:
 
 func reset_match() -> void:
 	for p in particles:p.node.queue_free()
-	particles.clear();projectile_observations.clear();previous.clear();spark_overrides.clear();crush_charge_overrides.clear();crush_release_overrides.clear()
+	particles.clear();projectile_observations.clear();previous.clear()
 	flash=[0,0];shake_ticks=0;shake_amp=2;shake_duration=1;last_tick=-1;shake=Vector2.ZERO
 
 func _ready() -> void:
@@ -58,34 +54,11 @@ func spawn(id: String, x: int, height: int, tint: Array = [1,1,1,1], facing: int
 	add_child(s)
 	particles.append({"id":id,"node":s,"clip":clip,"age":0,"x":x,"height":height})
 
-## 角色在自己的定义里登记 presentation.impact_sparks（light/medium/heavy/crush/guard）；
-## 只换像素名，不换档位、不换判定。没登记的角色继续用共享火花。
-func _fighter_spark(sim:UfeMatchDirector,player:int,kind:String,event:Dictionary,fb:Dictionary,default_id:String) -> String:
-	var fighter_id:=str(sim.fighters[player].definition.id)
-	if not spark_overrides.has(fighter_id):
-		var data:Dictionary=UfeContentDatabase.read_json("res://content/fighters/%s/definition.json"%fighter_id)
-		spark_overrides[fighter_id]=data.get("presentation",{}).get("impact_sparks",{})
-	var overrides:Dictionary=spark_overrides[fighter_id]
-	if overrides.is_empty():return default_id
-	var key:=str(UfeImpactFeedbackPolicy.tier(event,str(fb.get("spark","")))) if kind=="hit" else "guard"
-	var chosen:=str(overrides.get(key,""))
-	return chosen if clips.has(chosen) else default_id
+func _crush_charge_effect(_sim: UfeMatchDirector, _player: int) -> String:
+	return "crush_charge_pulse" if clips.has("crush_charge_pulse") else ""
 
-func _crush_charge_effect(sim: UfeMatchDirector, player: int) -> String:
-	var fighter_id: String = str(sim.fighters[player].definition.id)
-	if not crush_charge_overrides.has(fighter_id):
-		var data: Dictionary = UfeContentDatabase.read_json("res://content/fighters/%s/definition.json" % fighter_id)
-		crush_charge_overrides[fighter_id] = str(data.get("presentation", {}).get("crush_charge_effect", ""))
-	var chosen: String = str(crush_charge_overrides[fighter_id])
-	return chosen if (not chosen.is_empty() and clips.has(chosen)) else "crush_charge_pulse"
-
-func _crush_release_effect(sim: UfeMatchDirector, player: int) -> String:
-	var fighter_id: String = str(sim.fighters[player].definition.id)
-	if not crush_release_overrides.has(fighter_id):
-		var data: Dictionary = UfeContentDatabase.read_json("res://content/fighters/%s/definition.json" % fighter_id)
-		crush_release_overrides[fighter_id] = str(data.get("presentation", {}).get("crush_release_effect", ""))
-	var chosen: String = str(crush_release_overrides[fighter_id])
-	return chosen if (not chosen.is_empty() and clips.has(chosen)) else ""
+func _crush_release_effect(_sim: UfeMatchDirector, _player: int) -> String:
+	return "crush_release_wave" if clips.has("crush_release_wave") else ""
 
 func _trigger_shake(amp: int, dur: int) -> void:
 	if dur > shake_ticks or (dur == shake_ticks and amp > shake_amp):
@@ -151,8 +124,8 @@ func sync(sim: UfeMatchDirector, camera_x: int, camera_y: int, animation_manifes
 			if kind in ["hit","block"] and e.has("feedback"):
 				var fb: Dictionary=e.feedback
 				var tint:Array=fb.get("block_color",fb.get("color",[1,1,1,1])) if kind=="block" else fb.get("color",[1,1,1,1])
-				var default_spark:=str(fb.block_spark) if kind=="block" else impact_id(sim,e)
-				spawn(_fighter_spark(sim,int(e.player),kind,e,fb,default_spark),int(e.x),int(e.height),tint,int(e.get("effect_facing",sim.fighters[int(e.player)].facing)))
+				var chosen_spark:=str(fb.block_spark) if kind=="block" else impact_id(sim,e)
+				spawn(chosen_spark,int(e.x),int(e.height),tint,int(e.get("effect_facing",sim.fighters[int(e.player)].facing)))
 				if kind=="hit":
 					flash[1-int(e.player)]=clampi(int(fb.get("flash",2)),1,3)
 					var amp := int(fb.get("shake",0))

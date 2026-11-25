@@ -23,10 +23,21 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTRY_PATH = ROOT / "content/presentation/phase3_projectiles.json"
+PHASE3_REGISTRY_PATH = ROOT / "content/presentation/phase3_projectiles.json"
+IMPACT_REGISTRY_PATH = ROOT / "content/presentation/impact_effects.json"
 FLOW_DIR = ROOT / "art/fighters/zoffy/flow-20261123/fx"
 FLOW_DIRS = (ROOT / "art/fighters/zoffy/flow-20261124/fx", FLOW_DIR)
 REQUESTS_PATH = FLOW_DIR / "requests.json"
+
+DEPRECATED_PER_FIGHTER_MELEE_AND_CRUSH_IDS = (
+    "ultraman_hit_light", "ultraman_hit_medium", "ultraman_hit_heavy", "ultraman_hit_guard",
+    "zoffy_hit_light", "zoffy_hit_medium", "zoffy_hit_heavy", "zoffy_hit_guard",
+    "zetton_hit_light", "zetton_hit_medium", "zetton_hit_heavy", "zetton_hit_guard",
+    "seven_hit_light", "seven_hit_medium", "seven_hit_heavy", "seven_hit_guard",
+    "ultraman_fx_crush_charge", "ultraman_fx_crush_wave",
+    "zoffy_fx_crush_charge", "zoffy_fx_crush_wave",
+    "zetton_fx_crush_charge", "zetton_fx_crush_wave",
+)
 
 
 @dataclass(frozen=True)
@@ -34,12 +45,18 @@ class EffectSpec:
     id: str
     texture: str
     flow_key: str
-    layout: str  # "1x4", "4x1", "2x2"
+    layout: str  # "1x1", "1x4", "4x1", "2x2", "atlas_4", "twin_slash", "slash_trail", "ring_half_back", "ring_half_front"
     cell: tuple[int, int]
     anchor: tuple[int, int]
-    fit: str  # "sequence_center", "bottom_center", "left_beam", "diag_tl_beam", "left_center", "barrier", "burst"
+    fit: str  # "sequence_center", "bottom_center", "left_beam", "diag_tl_beam", "diag_bl_beam", "left_center", "barrier", "burst", "head_right", "presized"
     ticks: int | list[int]
     loop: bool
+    source_path: str | None = None
+    dedicated_to: str | None = "zoffy"
+    exclude_fighter: str = "zoffy"
+    target_registry: str = "phase3"  # "phase3", "impact", "both"
+    max_beam_reach: int | None = None
+    barrier_bounds: tuple[int, int, int, int] | None = None
     frame_map: list[int] | None = None
     frame_transforms: list[dict[str, Any]] | None = None
     full_frame: bool | None = None
@@ -55,19 +72,29 @@ class EffectSpec:
     scale_mult: float = 1.0
     rotate_deg: float = 0.0
     black_thresh: int = 26
-    palette_colors: int = 44
+    palette_colors: int = 28
     trail_trim_head: bool = False
     trim_right_ratio: float = 0.0
     exclude_fighter_clips: tuple[str, ...] = ()
     exclude_clearance_px: int = 0
     exclude_policy_offset: tuple[int, int] = (0, 0)
+    inner_hollow_ellipse: tuple[float, float] | None = None
     description: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
 
 
 def extract_black_matte(image_path: Path, *, black_thresh: int = 26) -> np.ndarray:
-    """Convert an RGB Flow sheet on #000000 into clean RGBA with binary alpha."""
-    rgb = np.array(Image.open(image_path).convert("RGB"), dtype=np.uint8)
+    """Convert an RGB Flow sheet on #000000 (or existing transparent PNG) into binary-alpha RGBA."""
+    img_rgba = np.array(Image.open(image_path).convert("RGBA"), dtype=np.uint8)
+    # Preserve authentic pixel art that already carries genuine Alpha transparency (e.g. slash, omega_burst_ring).
+    if (img_rgba[:, :, 3] < 255).any():
+        mask = img_rgba[:, :, 3] >= 128
+        out = np.zeros_like(img_rgba)
+        out[mask, :3] = img_rgba[mask, :3]
+        out[mask, 3] = 255
+        return out
+
+    rgb = img_rgba[:, :, :3]
     maxc = rgb.max(axis=2)
     minc = rgb.min(axis=2)
     chroma = maxc.astype(np.int16) - minc.astype(np.int16)
@@ -167,10 +194,99 @@ def _valley_splits(proj: np.ndarray, count: int) -> list[tuple[int, int]]:
     return [(cuts[i], cuts[i + 1]) for i in range(count)]
 
 
-def slice_sheet(rgba: np.ndarray, layout: str) -> list[np.ndarray]:
+def _compose_twin_slash_frames(frames4: list[np.ndarray], cw: int, ch: int, ax: int, ay: int) -> list[np.ndarray]:
+    """Compose staggered dual Ultra-Slash discs strictly keeping both inner holes 0px clear."""
+    out_frames: list[np.ndarray] = []
+    for idx in range(4):
+        canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
+        f_a = frames4[idx % len(frames4)]
+        f_b = frames4[(idx + 2) % len(frames4)]
+        # Place disc A upper-right (ax+17, ay-11), disc B lower-left (ax-13, ay+11) with subtle ice-cyan tint.
+        for src, ox, oy in ((f_a, ax + 17 - f_a.shape[1] // 2, ay - 11 - f_a.shape[0] // 2),
+                            (f_b, ax - 13 - f_b.shape[1] // 2, ay + 11 - f_b.shape[0] // 2)):
+            for sy in range(src.shape[0]):
+                dy = oy + sy
+                if dy < 0 or dy >= ch:
+                    continue
+                for sx in range(src.shape[1]):
+                    dx = ox + sx
+                    if 0 <= dx < cw and src[sy, sx, 3] > 0:
+                        canvas[dy, dx] = src[sy, sx]
+        # Crisp 1px speed trails behind each spinning sawtooth (strictly outside both discs).
+        for cx, cy in ((ax + 17, ay - 11), (ax - 13, ay + 11)):
+            for ty, tx0, tx1, col in (
+                (cy - 2, cx - 32, cx - 22, (140, 215, 255, 255)),
+                (cy, cx - 30, cx - 21, (255, 255, 255, 255)),
+                (cy + 2, cx - 28, cx - 20, (110, 190, 255, 255)),
+            ):
+                if 2 <= ty < ch - 2:
+                    for tx in range(max(2, tx0), min(cw - 2, tx1)):
+                        canvas[ty, tx] = col
+        out_frames.append(canvas)
+    return out_frames
+
+
+def _compose_slash_trail_frames(frames4: list[np.ndarray], cw: int, ch: int, ax: int, ay: int) -> list[np.ndarray]:
+    """Extract sleek outer razor arcs from original Ultra-Slash frames for motion wakes."""
+    out_frames: list[np.ndarray] = []
+    for idx in range(4):
+        canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
+        src = frames4[idx % len(frames4)]
+        # Keep sweeping outer teeth left of disc center to form crisp hollow wake streaks.
+        crop, _, _ = _crop_alpha(src)
+        nw = max(16, int(round(crop.shape[1] * 0.85)))
+        nh = max(8, int(round(crop.shape[0] * 0.85)))
+        res = _resize_binary_rgba(crop, nw, nh)
+        res[:, nw // 2 :, :] = 0
+        canvas = _blit_into_cell(res, cw, ch, max(4, ax - nw // 2 - 4), ay - nh // 2)
+        out_frames.append(canvas)
+    return out_frames
+
+
+def _compose_ring_half_frames(frames4: list[np.ndarray], cw: int, ch: int, ax: int, ay: int, *, is_front: bool) -> list[np.ndarray]:
+    """Split Catch Ring frames into torso-height rising front/back halves (matches animation height)."""
+    out_frames: list[np.ndarray] = []
+    for idx in range(4):
+        prog = idx / 3.0
+        y_center = int(round(ay - 44 - prog * 58))
+        src = frames4[idx % len(frames4)]
+        crop, _, _ = _crop_alpha(src)
+        # Squash vertically to perspective oval (~76x22) at chest/palm height.
+        res = _resize_binary_rgba(crop, 76, 22)
+        if is_front:
+            res[:10, :, :] = 0
+        else:
+            res[12:, :, :] = 0
+        canvas = _blit_into_cell(res, cw, ch, ax - 38, y_center - 11)
+        out_frames.append(canvas)
+    return out_frames
+
+
+def slice_sheet(rgba: np.ndarray, spec: EffectSpec) -> list[np.ndarray]:
     """Slice extracted RGBA spritesheet into ordered individual frame arrays."""
+    layout = spec.layout
     h, w, _ = rgba.shape
     mask = rgba[:, :, 3] > 0
+    if layout == "1x1":
+        return [rgba]
+    if layout == "atlas_4":
+        fw = w // 4
+        return [rgba[:, i * fw : (i + 1) * fw] for i in range(4)]
+    if layout == "twin_slash":
+        fw = w // 4
+        return _compose_twin_slash_frames([rgba[:, i * fw : (i + 1) * fw] for i in range(4)], spec.cell[0], spec.cell[1], spec.anchor[0], spec.anchor[1])
+    if layout == "slash_trail":
+        fw = w // 4
+        return _compose_slash_trail_frames([rgba[:, i * fw : (i + 1) * fw] for i in range(4)], spec.cell[0], spec.cell[1], spec.anchor[0], spec.anchor[1])
+    if layout in ("ring_half_back", "ring_half_front"):
+        row_spans = _valley_splits(mask.sum(axis=1), 2)
+        frames4: list[np.ndarray] = []
+        for y0, y1 in row_spans:
+            band = rgba[y0:y1, :]
+            col_spans = _valley_splits((band[:, :, 3] > 0).sum(axis=0), 2)
+            for x0, x1 in col_spans:
+                frames4.append(band[:, x0:x1])
+        return _compose_ring_half_frames(frames4, spec.cell[0], spec.cell[1], spec.anchor[0], spec.anchor[1], is_front=(layout == "ring_half_front"))
     if layout == "1x4":
         spans = _valley_splits(mask.sum(axis=0), 4)
         return [rgba[:, x0:x1] for x0, x1 in spans]
@@ -417,6 +533,11 @@ def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndar
 
     fitted: list[np.ndarray] = []
 
+    if spec.fit == "presized":
+        for rf in raw_frames:
+            fitted.append(_blit_into_cell(rf, cw, ch, 0, 0))
+        return fitted
+
     if spec.fit == "sequence_center":
         max_left = max(ccx for c, ccx, _ in crops)
         max_right = max(c.shape[1] - ccx for c, ccx, _ in crops)
@@ -464,29 +585,34 @@ def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndar
     elif spec.fit == "left_center":
         max_w = max(c.shape[1] for c, _, _ in crops)
         max_h = max(c.shape[0] for c, _, _ in crops)
-        avail_w = max(16, cw - ax - 4)
+        avail_w = max(16, cw - ax - 6)
         scale = min(avail_w / max(1.0, max_w), (ch - 8) / max(1.0, max_h)) * spec.scale_mult
         for crop, _, _ in crops:
             nw = max(1, int(round(crop.shape[1] * scale)))
             nh = max(1, int(round(crop.shape[0] * scale)))
             res = _resize_binary_rgba(crop, nw, nh)
-            dx = max(0, ax - max(6, nw // 8))
+            # Keep >=75% projectile silhouette ahead of anchor ax.
+            dx = max(2, ax - min(10, nw // 8))
             dy = ay - nh // 2
             fitted.append(_blit_into_cell(res, cw, ch, dx, dy))
 
     elif spec.fit == "left_beam":
-        # Stretch beam shaft horizontally to fill from muzzle inset (ax - 12) cleanly to cw - 4.
+        # Stretch beam shaft horizontally from muzzle inset (ax - 10) cleanly to reach limit (or cw - 4).
         max_h = max(c.shape[0] for c, _, _ in crops)
-        target_w = max(32, cw - max(0, ax - 12) - 4)
+        dx = max(2, ax - 10)
+        end_x = cw - 3
+        if spec.max_beam_reach is not None:
+            end_x = min(end_x, ax + int(spec.max_beam_reach) + 1)
+        target_w = max(32, end_x - dx)
         scale_y = min((ch - 8) / max(1.0, max_h), 1.0) * spec.scale_mult
         for crop, _, _ in crops:
-            nh = max(1, min(ch - 4, int(round(crop.shape[0] * scale_y))))
+            nh = max(1, min(ch - 6, int(round(crop.shape[0] * scale_y))))
             res = _resize_binary_rgba(crop, target_w, nh)
-            dx = max(0, ax - 12)
             # Align left column bright vertical center right onto ay so muzzle sits on hand!
             left_slice = res[:, : min(24, target_w)]
             _, lcy = _core_centroid(left_slice)
             dy = int(round(ay - lcy))
+            dy = max(3, min(ch - nh - 3, dy))
             cell = _blit_into_cell(res, cw, ch, dx, dy)
             # Guarantee origin pixel (ax, ay) has solid energy alpha for phase3 timeline gate.
             if not _has_pixel_near(cell, ax, ay, radius=2):
@@ -516,18 +642,46 @@ def fit_sequence(raw_frames: list[np.ndarray], spec: EffectSpec) -> list[np.ndar
                 cv2.circle(cell, (ax, ay), 3, (255, 255, 255, 255), thickness=-1)
             fitted.append(cell)
 
-    elif spec.fit == "barrier":
+    elif spec.fit == "diag_bl_beam":
         max_w = max(c.shape[1] for c, _, _ in crops)
         max_h = max(c.shape[0] for c, _, _ in crops)
-        avail_w = max(24, cw - max(0, ax) - 4)
-        scale = min(avail_w / max(1.0, max_w), (ch - 8) / max(1.0, max_h)) * spec.scale_mult
+        avail_w = max(32, cw - ax - 6)
+        avail_h = max(32, ay - 6)
+        scale = min(avail_w / max(1.0, max_w), avail_h / max(1.0, max_h)) * spec.scale_mult
         for crop, _, _ in crops:
             nw = max(1, int(round(crop.shape[1] * scale)))
             nh = max(1, int(round(crop.shape[0] * scale)))
             res = _resize_binary_rgba(crop, nw, nh)
-            dx = max(0, ax)
-            dy = ay - nh // 2
-            fitted.append(_blit_into_cell(res, cw, ch, dx, dy))
+            # Anchor near bottom-left tail (mx, my) onto (ax, ay) so full beam fires up-right.
+            vy, vx = np.nonzero(res[:, :, 3] > 0)
+            if len(vx) > 0:
+                bl_mask = (vx <= vx.min() + 16) & (vy >= vy.max() - 16)
+                mx = int(np.median(vx[bl_mask])) if bl_mask.any() else int(vx.min())
+                my = int(np.median(vy[bl_mask])) if bl_mask.any() else int(vy.max())
+            else:
+                mx, my = 4, nh - 4
+            cell = _blit_into_cell(res, cw, ch, ax - mx, ay - my)
+            fitted.append(cell)
+
+    elif spec.fit == "barrier":
+        max_w = max(c.shape[1] for c, _, _ in crops)
+        max_h = max(c.shape[0] for c, _, _ in crops)
+        if spec.barrier_bounds is not None:
+            rx0, ry0, rw, rh = spec.barrier_bounds
+            bx0, by0 = ax + rx0, ay + ry0
+            for crop, _, _ in crops:
+                res = _resize_binary_rgba(crop, rw, rh)
+                fitted.append(_blit_into_cell(res, cw, ch, bx0, by0))
+        else:
+            avail_w = max(24, cw - max(0, ax) - 4)
+            scale = min(avail_w / max(1.0, max_w), (ch - 8) / max(1.0, max_h)) * spec.scale_mult
+            for crop, _, _ in crops:
+                nw = max(1, int(round(crop.shape[1] * scale)))
+                nh = max(1, int(round(crop.shape[0] * scale)))
+                res = _resize_binary_rgba(crop, nw, nh)
+                dx = max(0, ax)
+                dy = ay - nh // 2
+                fitted.append(_blit_into_cell(res, cw, ch, dx, dy))
 
     elif spec.fit == "head_right":
         # Projectiles moving left -> right: right-side head/tip aligns near anchor + offset, tail trails left.
@@ -657,14 +811,21 @@ def _build_fighter_exclusion_mask(
     return union > 0
 
 
-def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> tuple[Image.Image, dict[str, Any]]:
+def build_effect(spec: EffectSpec, sheet_cache: dict[tuple[Any, ...], list[np.ndarray]]) -> tuple[Image.Image, dict[str, Any]]:
     """Build deterministic atlas PNG and registry metadata entry for `spec`."""
-    if spec.flow_key not in sheet_cache:
-        raw_path = _resolve_flow_path(spec.flow_key)
+    raw_path = (ROOT / spec.source_path) if spec.source_path else _resolve_flow_path(spec.flow_key)
+    cache_key = (
+        str(raw_path),
+        spec.layout,
+        spec.black_thresh,
+        spec.cell if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
+        spec.anchor if spec.layout in ("twin_slash", "slash_trail", "ring_half_back", "ring_half_front") else None,
+    )
+    if cache_key not in sheet_cache:
         rgba = extract_black_matte(raw_path, black_thresh=spec.black_thresh)
-        sheet_cache[spec.flow_key] = slice_sheet(rgba, spec.layout)
+        sheet_cache[cache_key] = slice_sheet(rgba, spec)
 
-    raw_frames = sheet_cache[spec.flow_key]
+    raw_frames = sheet_cache[cache_key]
     if abs(spec.rotate_deg) >= 1e-3:
         raw_frames = [_rotate_binary_rgba(f, spec.rotate_deg) for f in raw_frames]
     base_fitted = fit_sequence(raw_frames, spec)
@@ -686,7 +847,7 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
     excl_mask: np.ndarray | None = None
     if spec.exclude_clearance_px > 0 and spec.exclude_fighter_clips:
         excl_mask = _build_fighter_exclusion_mask(
-            "zoffy",
+            spec.exclude_fighter,
             spec.exclude_fighter_clips,
             cell_w=cw,
             cell_h=ch,
@@ -695,13 +856,18 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
             policy_offset=spec.exclude_policy_offset,
             clearance_px=spec.exclude_clearance_px,
         )
+    hollow_mask: np.ndarray | None = None
+    if spec.inner_hollow_ellipse is not None:
+        rx_h, ry_h = spec.inner_hollow_ellipse
+        yy, xx = np.mgrid[0:ch, 0:cw]
+        hollow_mask = (((xx - ax) / float(rx_h)) ** 2 + ((yy - ay) / float(ry_h)) ** 2) <= 1.0
 
     fmap = spec.frame_map if spec.frame_map is not None else list(range(len(graded)))
     xforms = spec.frame_transforms if spec.frame_transforms is not None else [{} for _ in fmap]
     if len(xforms) != len(fmap):
         raise ValueError(f"{spec.id}: frame_transforms length {len(xforms)} != frame_map {len(fmap)}")
 
-    # Deduplicate physical transformed frames so atlas stays compact even for 36-tick beams!
+    # Deduplicate physical transformed frames so atlas stays compact even for 48-tick beams!
     tile_index: dict[tuple[int, str], int] = {}
     tiles: list[np.ndarray] = []
     rects: list[list[int]] = []
@@ -709,6 +875,8 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
         key = (base_idx, json.dumps(xf, sort_keys=True))
         if key not in tile_index:
             built = _apply_transform(graded[base_idx], cell_w=cw, cell_h=ch, anchor_x=ax, anchor_y=ay, transform=xf)
+            if hollow_mask is not None:
+                built[hollow_mask] = 0
             if excl_mask is not None:
                 built[excl_mask] = 0
                 vis = (built[:, :, 3] > 0).astype(np.uint8)
@@ -736,7 +904,7 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
             y0, y1 = int(ys.min()), int(ys.max())
             frame_boxes.append([x0 - ax, y0 - ay, x1 - x0 + 1, y1 - y0 + 1])
 
-    out_path = ROOT / spec.texture.removeprefix("res://")
+    src_rel = str(raw_path.relative_to(ROOT))
     entry: dict[str, Any] = {
         "id": spec.id,
         "texture": spec.texture,
@@ -748,13 +916,17 @@ def build_effect(spec: EffectSpec, sheet_cache: dict[str, list[np.ndarray]]) -> 
         "display_scale": [1, 1],
         "alpha_binary": True,
         "color_parameter": spec.color_parameter,
-        "source_kind": "google_flow_nano_banana",
-        "art_source": "Google Flow (Nano Banana)",
+        "source": src_rel,
+        "source_kind": "pixelized_curated_fx",
+        "art_source": "Curated Original & Google Flow FX",
         "license": "MIT",
-        "dedicated_to": "zoffy",
         "orientation": "authored",
         "frame_boxes": frame_boxes,
     }
+    if spec.dedicated_to:
+        entry["dedicated_to"] = spec.dedicated_to
+    if spec.target_registry in ("impact", "both"):
+        entry["layer"] = "hit"
     if spec.full_frame is not None:
         entry["full_frame"] = spec.full_frame
     if spec.emission_anchor is not None:
@@ -777,41 +949,33 @@ def _resolve_flow_path(flow_key: str) -> Path:
     raise FileNotFoundError(f"Missing Flow source image for key '{flow_key}' in {FLOW_DIRS}")
 
 
+def _beam_sequence_spec(total: int, *, lead_ratios: list[float], tail_count: int) -> tuple[list[int], list[dict[str, Any]]]:
+    sustain = max(0, total - len(lead_ratios) - tail_count)
+    fmap = [i % 4 for i in range(len(lead_ratios))] + [i % 4 for i in range(sustain)] + [3 - (i % 2) for i in range(tail_count)]
+    xfs: list[dict[str, Any]] = [{"crop_left_ratio": r} for r in lead_ratios] + [{} for _ in range(sustain)]
+    for t in range(tail_count):
+        k = (t + 1) / max(1, tail_count)
+        xfs.append({"thin_y": round(max(0.38, 1.0 - 0.58 * k), 2), "fade_keep": round(max(0.32, 1.0 - 0.65 * k), 2)})
+    return fmap, xfs
+
+
 def specs_catalog() -> list[EffectSpec]:
-    """Declarative catalog of all 48 Zoffy Google Flow VFX entries."""
-    beam36_map = (
-        [0, 0, 1, 1]
-        + [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
-        + [3, 3, 2, 2]
-    )
-    beam36_xf = (
-        [{"crop_left_ratio": 0.50}, {"crop_left_ratio": 0.50}, {"crop_left_ratio": 0.84}, {"crop_left_ratio": 0.84}]
-        + [{} for _ in range(28)]
-        + [{"thin_y": 0.72, "fade_keep": 0.65}, {"thin_y": 0.72, "fade_keep": 0.65}, {"thin_y": 0.45, "fade_keep": 0.38}, {"thin_y": 0.45, "fade_keep": 0.38}]
-    )
-
-    beam26_map = (
-        [0, 1]
-        + [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
-        + [2, 2, 3, 3]
-    )
-    beam26_xf = (
-        [{"crop_left_ratio": 0.56}, {"crop_left_ratio": 0.86}]
-        + [{} for _ in range(20)]
-        + [{"thin_y": 0.70, "fade_keep": 0.62}, {"thin_y": 0.70, "fade_keep": 0.62}, {"thin_y": 0.44, "fade_keep": 0.36}, {"thin_y": 0.44, "fade_keep": 0.36}]
-    )
-
-    beam10_map = [0, 1, 0, 1, 2, 3, 0, 1, 2, 3]
-    beam10_xf = (
-        [{"crop_left_ratio": 0.58}, {"crop_left_ratio": 0.88}]
-        + [{} for _ in range(6)]
-        + [{"thin_y": 0.72, "fade_keep": 0.68}, {"thin_y": 0.46, "fade_keep": 0.40}]
-    )
+    """Declarative catalog of ALL unified shared melee/crush FX + Zoffy/Ultraman/Zetton curated skill FX."""
+    beam36_map, beam36_xf = _beam_sequence_spec(36, lead_ratios=[0.50, 0.50, 0.84, 0.84], tail_count=4)
+    beam26_map, beam26_xf = _beam_sequence_spec(26, lead_ratios=[0.56, 0.86], tail_count=4)
+    beam10_map, beam10_xf = _beam_sequence_spec(10, lead_ratios=[0.58, 0.88], tail_count=2)
+    beam48_map, beam48_xf = _beam_sequence_spec(48, lead_ratios=[0.38, 0.68, 0.88], tail_count=5)
+    beam32_map, beam32_xf = _beam_sequence_spec(32, lead_ratios=[0.48, 0.78], tail_count=5)
+    beam28_map, beam28_xf = _beam_sequence_spec(28, lead_ratios=[0.45, 0.78], tail_count=5)
+    catch12_map = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]
+    catch12_xf: list[dict[str, Any]] = [
+        {"crop_left_ratio": round(0.28 + 0.72 * min(1.0, i / 7.0), 2)} if i < 7 else ({} if i < 11 else {"fade_keep": 0.72})
+        for i in range(12)
+    ]
 
     diag8_map = [0, 1, 2, 2, 2, 1, 3, 3]
     diag8_xf: list[dict[str, Any]] = [{} for _ in range(8)]
 
-    # Startup hand charges must preserve exact rect count & ticks=2 for phase3_fx_audio.gd!
     xf_8_charge = [
         {"scale": 0.42}, {"scale": 0.56}, {"scale": 0.70}, {"scale": 0.84},
         {"scale": 0.96}, {"scale": 1.00}, {"scale": 0.92}, {"scale": 0.82},
@@ -821,89 +985,208 @@ def specs_catalog() -> list[EffectSpec]:
         {"scale": 0.78}, {"scale": 0.88}, {"scale": 0.96}, {"scale": 1.00},
         {"scale": 0.95}, {"scale": 1.00}, {"scale": 0.90}, {"scale": 0.84},
     ]
+    q_start_xf = [
+        {"scale": 0.86, "fade_keep": 0.45}, {"scale": 0.89, "fade_keep": 0.56},
+        {"scale": 0.91, "fade_keep": 0.66}, {"scale": 0.93, "fade_keep": 0.74},
+        {"scale": 0.95, "fade_keep": 0.82}, {"scale": 0.96, "fade_keep": 0.88},
+        {"scale": 0.98, "fade_keep": 0.94}, {"scale": 0.99, "fade_keep": 0.97},
+        {"scale": 1.00, "fade_keep": 1.00},
+    ]
+    q_loop_xf = [
+        {"scale": 0.97, "shift_y": 0}, {"scale": 0.99, "shift_y": -1},
+        {"scale": 1.01, "shift_y": -2}, {"scale": 1.03, "shift_y": -1},
+        {"scale": 1.02, "shift_y": -2, "flip_h": True}, {"scale": 1.00, "shift_y": -1, "flip_h": True},
+        {"scale": 0.98, "shift_y": 1, "flip_h": True}, {"scale": 0.99, "shift_y": 0, "flip_h": True},
+        {"scale": 1.01, "shift_y": -1}, {"scale": 1.03, "shift_y": -2},
+        {"scale": 1.00, "shift_y": 0}, {"scale": 0.98, "shift_y": 1},
+    ]
+    q_stop_xf = [
+        {"scale": 1.00, "fade_keep": 0.95}, {"scale": 1.01, "fade_keep": 0.88},
+        {"scale": 1.02, "fade_keep": 0.78}, {"scale": 1.03, "fade_keep": 0.70},
+        {"scale": 1.04, "fade_keep": 0.62}, {"scale": 1.05, "fade_keep": 0.54},
+        {"scale": 1.06, "fade_keep": 0.45}, {"scale": 1.06, "fade_keep": 0.36},
+        {"scale": 1.07, "fade_keep": 0.30},
+    ]
 
     return [
-        # --- Q Charge & Super-Heavy Charge ---
+        # =====================================================================
+        # A. UNIFIED SHARED MELEE, GUARD & CRUSH FX (All 30 Fighters & Kaiju)
+        # =====================================================================
+        EffectSpec(
+            id="impact_feedback_light",
+            texture="res://assets/effects/shared/impact_feedback_light/atlas.png",
+            flow_key="shared_impact_light",
+            source_path="art/shared/sources/e031808820ef38d9beab7dda96635ba3d8ca955a5604bf98ba74a6fb17e3ce25.png",
+            layout="2x2", cell=(64, 64), anchor=(32, 32), fit="burst",
+            ticks=[1, 2, 1, 1], loop=False, dedicated_to=None, target_registry="both",
+            ordinary_melee_only=True, color_parameter=False, scale_mult=0.92,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="impact_feedback_heavy",
+            texture="res://assets/effects/shared/impact_feedback_heavy/atlas.png",
+            flow_key="shared_impact_heavy",
+            source_path="art/shared/sources/8926c81ad312f463b560f783c9ea17c05d40962a39d8eeef3c5b8bf8f3c82bd8.png",
+            layout="2x2", cell=(64, 64), anchor=(32, 32), fit="burst",
+            ticks=[1, 2, 2, 1], loop=False, dedicated_to=None, target_registry="both",
+            ordinary_melee_only=True, color_parameter=False, scale_mult=1.00,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="impact_feedback_crush",
+            texture="res://assets/effects/shared/impact_feedback_crush/atlas.png",
+            flow_key="shared_impact_crush",
+            source_path="art/fighters/ultraman/flow-20261124/fx/melee_sparks/nb-1.jpg",
+            layout="1x4", cell=(80, 80), anchor=(40, 40), fit="burst",
+            ticks=[1, 2, 2, 2], loop=False, dedicated_to=None, target_registry="both",
+            ordinary_melee_only=True, color_parameter=False, scale_mult=1.00,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="impact_light",
+            texture="res://assets/effects/shared/impact_light/sprite-sheet-alpha.png",
+            flow_key="shared_impact_light_fallback",
+            source_path="art/shared/sources/e031808820ef38d9beab7dda96635ba3d8ca955a5604bf98ba74a6fb17e3ce25.png",
+            layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
+            ticks=2, loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=True, scale_mult=0.72, frame_map=[0, 1, 2],
+        ),
+        EffectSpec(
+            id="impact_heavy",
+            texture="res://assets/effects/shared/impact_heavy/sprite-sheet-alpha.png",
+            flow_key="shared_impact_heavy_fallback",
+            source_path="art/shared/sources/8926c81ad312f463b560f783c9ea17c05d40962a39d8eeef3c5b8bf8f3c82bd8.png",
+            layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
+            ticks=2, loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=True, scale_mult=0.80, frame_map=[0, 1, 2],
+        ),
+        EffectSpec(
+            id="impact_guard",
+            texture="res://assets/effects/shared/impact_light/variants/guard.png",
+            flow_key="shared_impact_guard",
+            source_path="art/shared/sources/a13f7e56927f3a2920a3cbc930499c4ca96a21f9f6dd640f9f58208ef2a2e73d.png",
+            layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
+            ticks=2, loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=True, scale_mult=0.78, frame_map=[0, 1, 2],
+        ),
+        EffectSpec(
+            id="crush_charge_pulse",
+            texture="res://assets/effects/shared/crush_charge_pulse/atlas.png",
+            flow_key="crush_charge", layout="1x4", cell=(64, 64), anchor=(32, 32),
+            fit="sequence_center", ticks=2, loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=True, scale_mult=0.82, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="crush_release_wave",
+            texture="res://assets/effects/shared/crush_release_wave/atlas.png",
+            flow_key="shared_crush_wave",
+            source_path="art/fighters/ultraman/flow-20261124/fx/crush_wave/nb-1.jpg",
+            layout="1x4", cell=(128, 104), anchor=(12, 52), fit="left_center",
+            ticks=[2, 2, 2, 2, 2, 2], loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=False, black_thresh=24, palette_colors=28,
+            tint_rgb=(255, 224, 150), tint_strength=0.45,
+            frame_map=[0, 1, 1, 2, 2, 3],
+            frame_transforms=[
+                {"scale": 0.78}, {}, {"scale": 1.06}, {},
+                {"scale": 1.04, "fade_keep": 0.72}, {"fade_keep": 0.48},
+            ],
+        ),
+
+        # =====================================================================
+        # B. SHARED SKILL FX
+        # =====================================================================
+        EffectSpec(
+            id="beam_start",
+            texture="res://assets/effects/shared/beam_start/sprite-sheet-alpha.png",
+            flow_key="shared_beam_start",
+            source_path="art/shared/sources/06a04648a3b1789ef9246afc29930c8bc48c5bb8d4dbe9393033270a7eb68185.png",
+            layout="2x2", cell=(128, 128), anchor=(24, 64), fit="left_center",
+            ticks=2, loop=False, dedicated_to=None, target_registry="both", color_parameter=True,
+        ),
+        EffectSpec(
+            id="beam_hit",
+            texture="res://assets/effects/shared/beam_hit/sprite-sheet-alpha.png",
+            flow_key="explosion_blue", layout="1x4", cell=(64, 64), anchor=(32, 32),
+            fit="burst", ticks=2, loop=False, dedicated_to=None, target_registry="both",
+            color_parameter=True, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="special_arrow",
+            texture="res://assets/effects/shared/arrow/atlas.png",
+            flow_key="shared_arrow",
+            source_path="art/shared/sources/e6096ad2cc8e0287ab5e8b1eda2528c1383d35f8e31cc49f75abf431788bbdc1.png",
+            layout="2x2", cell=(80, 52), anchor=(16, 26), fit="left_center",
+            ticks=3, loop=True, dedicated_to=None, color_parameter=True,
+        ),
+        EffectSpec(
+            id="special_spiral",
+            texture="res://assets/effects/shared/spiral/atlas.png",
+            flow_key="hand_charge", layout="1x4", cell=(96, 96), anchor=(48, 48),
+            fit="burst", ticks=3, loop=True, dedicated_to=None, color_parameter=True,
+        ),
+        EffectSpec(
+            id="special_rings",
+            texture="res://assets/effects/shared/rings/atlas.png",
+            flow_key="shared_rings",
+            source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
+            layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
+            ticks=3, loop=True, dedicated_to=None, color_parameter=True,
+        ),
+        EffectSpec(
+            id="special_barrier",
+            texture="res://assets/effects/shared/barrier/atlas.png",
+            flow_key="barrier_v2", layout="1x4", cell=(112, 160), anchor=(16, 80),
+            fit="barrier", barrier_bounds=(-6, -60, 88, 120),
+            ticks=3, loop=True, dedicated_to=None, color_parameter=True,
+            extra={"visible_bounds": [-6, -60, 88, 120]},
+        ),
+        EffectSpec(
+            id="special_teleport",
+            texture="res://assets/effects/shared/teleport/atlas.png",
+            flow_key="shared_teleport",
+            source_path="art/shared/sources/eb7b547a1837ee0dfd330bae99606a4dffbc1bf6d77e2e1fcacb7e736fc00db5.png",
+            layout="2x2", cell=(192, 192), anchor=(96, 96), fit="burst",
+            ticks=3, loop=False, dedicated_to=None, color_parameter=True,
+        ),
+
+        # =====================================================================
+        # C. ZOFFY SKILL FX
+        # =====================================================================
         EffectSpec(
             id="zoffy_fx_q_charge_start",
             texture="res://assets/effects/zoffy/q_charge_192_start/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
-            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
             exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
-            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0],
-            frame_transforms=[
-                {"scale": 0.86, "fade_keep": 0.45},
-                {"scale": 0.89, "fade_keep": 0.56},
-                {"scale": 0.91, "fade_keep": 0.66},
-                {"scale": 0.93, "fade_keep": 0.74},
-                {"scale": 0.95, "fade_keep": 0.82},
-                {"scale": 0.96, "fade_keep": 0.88},
-                {"scale": 0.98, "fade_keep": 0.94},
-                {"scale": 0.99, "fade_keep": 0.97},
-                {"scale": 1.00, "fade_keep": 1.00},
-            ],
+            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0], frame_transforms=q_start_xf,
         ),
         EffectSpec(
             id="zoffy_fx_q_charge",
             texture="res://assets/effects/zoffy/q_charge_192/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
-            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
             exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
-            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3],
-            frame_transforms=[
-                {"scale": 0.97, "shift_y": 0},
-                {"scale": 0.99, "shift_y": -1},
-                {"scale": 1.01, "shift_y": -2},
-                {"scale": 1.03, "shift_y": -1},
-                {"scale": 1.02, "shift_y": -2, "flip_h": True},
-                {"scale": 1.00, "shift_y": -1, "flip_h": True},
-                {"scale": 0.98, "shift_y": 1, "flip_h": True},
-                {"scale": 0.99, "shift_y": 0, "flip_h": True},
-                {"scale": 1.01, "shift_y": -1},
-                {"scale": 1.03, "shift_y": -2},
-                {"scale": 1.00, "shift_y": 0},
-                {"scale": 0.98, "shift_y": 1},
-            ],
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3], frame_transforms=q_loop_xf,
         ),
         EffectSpec(
             id="zoffy_fx_q_charge_stop",
             texture="res://assets/effects/zoffy/q_charge_192_stop/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
-            scale_mult=0.90, black_thresh=24, palette_colors=48,
+            scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
             exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
             exclude_clearance_px=6, exclude_policy_offset=(-25, 0),
-            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0],
-            frame_transforms=[
-                {"scale": 1.00, "fade_keep": 0.95},
-                {"scale": 1.01, "fade_keep": 0.88},
-                {"scale": 1.02, "fade_keep": 0.78},
-                {"scale": 1.03, "fade_keep": 0.70},
-                {"scale": 1.04, "fade_keep": 0.62},
-                {"scale": 1.05, "fade_keep": 0.54},
-                {"scale": 1.06, "fade_keep": 0.45},
-                {"scale": 1.06, "fade_keep": 0.36},
-                {"scale": 1.07, "fade_keep": 0.30},
-            ],
+            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0], frame_transforms=q_stop_xf,
         ),
-        EffectSpec(
-            id="zoffy_fx_crush_charge",
-            texture="res://assets/fx/phase3/zoffy/crush_charge.png",
-            flow_key="crush_charge_v2", layout="1x4", cell=(48, 48), anchor=(24, 24),
-            fit="sequence_center", ticks=2, loop=False, scale_mult=0.72,
-            frame_map=[0, 1, 2, 3],
-            frame_transforms=[{"scale": 0.72}, {"scale": 0.92}, {"scale": 1.00}, {"scale": 0.80, "fade_keep": 0.65}],
-        ),
-        # --- Full-Frame Beams ---
         EffectSpec(
             id="zoffy_fx_m87_beam",
             texture="res://assets/fx/phase3/zoffy/m87_beam.png",
             flow_key="m87_beam", layout="4x1", cell=(608, 128), anchor=(18, 64),
-            fit="left_beam", ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            fit="left_beam", max_beam_reach=560, ticks=1, loop=False, full_frame=True, emission_anchor=True,
             frame_map=beam36_map, frame_transforms=beam36_xf,
         ),
         EffectSpec(
@@ -928,25 +1211,19 @@ def specs_catalog() -> list[EffectSpec]:
             fit="diag_tl_beam", ticks=1, loop=False, full_frame=True, emission_anchor=True,
             frame_map=diag8_map, frame_transforms=diag8_xf,
         ),
-        # --- Frost Special2 ---
         EffectSpec(
             id="zoffy_fx_frost_cone",
             texture="res://assets/fx/phase3/zoffy/frost_cone.png",
             flow_key="frost_cone", layout="4x1", cell=(208, 120), anchor=(14, 60),
             fit="left_center", ticks=2, loop=False,
             frame_map=[0, 1, 2, 3, 2, 3, 2, 3, 2, 1, 0, 0],
-            frame_transforms=[
-                {}, {}, {}, {},
-                {}, {}, {}, {},
-                {}, {}, {"fade_keep": 0.72}, {"fade_keep": 0.45},
-            ],
+            frame_transforms=[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {"fade_keep": 0.72}, {"fade_keep": 0.45}],
         ),
         EffectSpec(
             id="zoffy_fx_frost_flight",
             texture="res://assets/fx/phase3/zoffy/frost_flight.png",
-            flow_key="frost_flight", layout="2x2", cell=(160, 112), anchor=(76, 56),
-            fit="sequence_center", ticks=3, loop=True,
-            frame_map=[1, 2, 3, 2, 1, 2, 3, 2],
+            flow_key="frost_flight", layout="2x2", cell=(160, 112), anchor=(32, 56),
+            fit="left_center", ticks=3, loop=True, frame_map=[1, 2, 3, 2, 1, 2, 3, 2],
         ),
         EffectSpec(
             id="zoffy_fx_frost_trail",
@@ -954,10 +1231,7 @@ def specs_catalog() -> list[EffectSpec]:
             flow_key="frost_flight", layout="2x2", cell=(128, 96), anchor=(64, 48),
             fit="sequence_center", ticks=3, loop=True, scale_mult=0.72,
             frame_map=[1, 2, 3, 0, 2, 3],
-            frame_transforms=[
-                {"fade_keep": 0.65}, {"fade_keep": 0.55}, {"fade_keep": 0.45},
-                {"fade_keep": 0.65}, {"fade_keep": 0.55}, {"fade_keep": 0.40},
-            ],
+            frame_transforms=[{"fade_keep": 0.65}, {"fade_keep": 0.55}, {"fade_keep": 0.45}, {"fade_keep": 0.65}, {"fade_keep": 0.55}, {"fade_keep": 0.40}],
         ),
         EffectSpec(
             id="zoffy_fx_frost_hit",
@@ -965,102 +1239,98 @@ def specs_catalog() -> list[EffectSpec]:
             flow_key="frost_hit", layout="1x4", cell=(128, 128), anchor=(64, 64),
             fit="burst", ticks=2, loop=False,
             frame_map=[0, 0, 1, 1, 2, 2, 3, 3],
-            frame_transforms=[
-                {"scale": 0.66}, {}, {"scale": 0.90}, {},
-                {}, {"fade_keep": 0.78}, {}, {"fade_keep": 0.45},
-            ],
+            frame_transforms=[{"scale": 0.66}, {}, {"scale": 0.90}, {}, {}, {"fade_keep": 0.78}, {}, {"fade_keep": 0.45}],
         ),
-        # --- Projectiles & Trails ---
         EffectSpec(
             id="zoffy_fx_pulse_flight",
             texture="res://assets/fx/phase3/zoffy/pulse_flight.png",
-            flow_key="pulse_flight", layout="2x2", cell=(80, 48), anchor=(32, 24),
-            fit="head_right", ticks=2, loop=True, scale_mult=1.18, frame_map=[0, 1, 2, 3, 1, 2],
+            flow_key="pulse_flight", layout="2x2", cell=(80, 48), anchor=(20, 24),
+            fit="left_center", ticks=2, loop=True, scale_mult=1.18, frame_map=[0, 1, 2, 3, 1, 2],
         ),
         EffectSpec(
             id="zoffy_fx_pulse_trail",
             texture="res://assets/fx/phase3/zoffy/pulse_trail.png",
             flow_key="pulse_flight", layout="2x2", cell=(72, 44), anchor=(40, 22),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.84,
-            frame_map=[2, 3, 1, 0],
-            frame_transforms=[{"fade_keep": 0.58, "trim_tail_left": 0.28}] * 4,
+            frame_map=[2, 3, 1, 0], frame_transforms=[{"fade_keep": 0.58, "trim_tail_left": 0.28}] * 4,
         ),
         EffectSpec(
             id="zoffy_fx_air_pulse_flight",
             texture="res://assets/fx/phase3/zoffy/air_pulse_flight.png",
-            flow_key="air_pulse_flight", layout="2x2", cell=(72, 64), anchor=(36, 32),
-            fit="sequence_center", ticks=2, loop=True, scale_mult=1.22, frame_map=[1, 2, 3, 2, 1, 2],
+            flow_key="air_pulse_flight", layout="2x2", cell=(72, 64), anchor=(20, 18),
+            fit="diag_tl_beam", ticks=2, loop=True, scale_mult=1.08, frame_map=[1, 2, 3, 2, 1, 2],
         ),
         EffectSpec(
             id="zoffy_fx_air_pulse_trail",
             texture="res://assets/fx/phase3/zoffy/air_pulse_trail.png",
             flow_key="air_pulse_flight", layout="2x2", cell=(64, 56), anchor=(32, 28),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.86,
-            frame_map=[2, 3, 1, 0],
-            frame_transforms=[{"fade_keep": 0.56}] * 4,
+            frame_map=[2, 3, 1, 0], frame_transforms=[{"fade_keep": 0.56}] * 4,
         ),
         EffectSpec(
             id="zoffy_fx_orb_flight",
             texture="res://assets/fx/phase3/zoffy/orb_flight.png",
-            flow_key="orb_flight", layout="2x2", cell=(112, 72), anchor=(68, 36),
-            fit="head_right", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
+            flow_key="orb_flight", layout="2x2", cell=(112, 76), anchor=(28, 38),
+            fit="left_center", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
         ),
         EffectSpec(
             id="zoffy_fx_orb_trail",
             texture="res://assets/fx/phase3/zoffy/orb_trail.png",
             flow_key="orb_flight", layout="2x2", cell=(88, 56), anchor=(48, 28),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.70,
-            frame_map=[1, 2, 3, 0, 2, 3],
-            frame_transforms=[{"fade_keep": 0.50, "trim_tail_left": 0.35}] * 6,
+            frame_map=[1, 2, 3, 0, 2, 3], frame_transforms=[{"fade_keep": 0.50, "trim_tail_left": 0.35}] * 6,
         ),
         EffectSpec(
             id="zoffy_fx_rise_ray_flight",
             texture="res://assets/fx/phase3/zoffy/rise_ray_flight.png",
-            flow_key="rise_ray_flight", layout="2x2", cell=(128, 112), anchor=(72, 48),
-            fit="sequence_center", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
+            flow_key="rise_ray_flight", layout="2x2", cell=(128, 112), anchor=(24, 82),
+            fit="diag_bl_beam", ticks=2, loop=True,
+            frame_map=[0, 3, 0, 3, 0, 3, 0, 3],
+            frame_transforms=[
+                {"scale": 0.94}, {"scale": 0.98}, {"scale": 1.04}, {"scale": 1.00},
+                {"scale": 0.94}, {"scale": 0.98}, {"scale": 1.04}, {"scale": 1.00},
+            ],
         ),
         EffectSpec(
             id="zoffy_fx_rise_trail",
             texture="res://assets/fx/phase3/zoffy/rise_trail.png",
             flow_key="rise_ray_flight", layout="2x2", cell=(96, 96), anchor=(48, 48),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.70,
-            frame_map=[1, 2, 3, 0, 2, 3],
-            frame_transforms=[{"fade_keep": 0.52}] * 6,
+            frame_map=[0, 3, 0, 3, 0, 3], frame_transforms=[{"fade_keep": 0.52}] * 6,
         ),
         EffectSpec(
             id="zoffy_fx_heavy_orb_flight",
             texture="res://assets/fx/phase3/zoffy/heavy_orb_flight.png",
-            flow_key="heavy_orb_flight", layout="2x2", cell=(128, 96), anchor=(74, 48),
-            fit="head_right", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
+            flow_key="heavy_orb_flight", layout="2x2", cell=(128, 96), anchor=(30, 48),
+            fit="left_center", ticks=2, loop=True, frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
         ),
         EffectSpec(
             id="zoffy_fx_heavy_orb_trail",
             texture="res://assets/fx/phase3/zoffy/heavy_orb_trail.png",
             flow_key="heavy_orb_flight", layout="2x2", cell=(96, 72), anchor=(52, 36),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.72,
-            frame_map=[1, 2, 3, 0, 2, 3],
-            frame_transforms=[{"fade_keep": 0.52, "trim_tail_left": 0.32}] * 6,
+            frame_map=[1, 2, 3, 0, 2, 3], frame_transforms=[{"fade_keep": 0.52, "trim_tail_left": 0.32}] * 6,
         ),
         EffectSpec(
             id="zoffy_fx_recharge_counter_flight",
             texture="res://assets/fx/phase3/zoffy/recharge_counter_flight.png",
-            flow_key="recharge_counter_flight", layout="2x2", cell=(128, 80), anchor=(80, 40),
-            fit="head_right", ticks=2, loop=True, frame_map=[1, 2, 3, 2, 1, 2, 3, 2],
+            flow_key="recharge_counter_flight", layout="2x2", cell=(128, 80), anchor=(28, 40),
+            fit="left_center", ticks=2, loop=True, frame_map=[1, 2, 3, 2, 1, 2, 3, 2],
         ),
         EffectSpec(
             id="zoffy_fx_recharge_counter_trail",
             texture="res://assets/fx/phase3/zoffy/recharge_counter_trail.png",
             flow_key="recharge_counter_flight", layout="2x2", cell=(96, 64), anchor=(52, 32),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.70,
-            frame_map=[1, 2, 3, 0, 2, 3],
-            frame_transforms=[{"fade_keep": 0.52, "trim_tail_left": 0.32}] * 6,
+            frame_map=[1, 2, 3, 0, 2, 3], frame_transforms=[{"fade_keep": 0.52, "trim_tail_left": 0.32}] * 6,
         ),
-        # --- Barrier / Absorb / Burst ---
         EffectSpec(
             id="zoffy_fx_barrier",
             texture="res://assets/fx/phase3/zoffy/barrier.png",
             flow_key="barrier_v2", layout="1x4", cell=(84, 128), anchor=(6, 64),
-            fit="barrier", ticks=2, loop=True, scale_mult=0.96, frame_map=[0, 1, 2, 3, 2, 1, 0, 3],
+            fit="barrier", barrier_bounds=(0, -56, 74, 112), ticks=2, loop=True,
+            hue_shift_deg=10.0, sat_scale=1.18, tint_rgb=(95, 180, 255), tint_strength=0.30,
+            frame_map=[0, 1, 2, 3, 2, 1, 0, 3], extra={"visible_bounds": [0, -56, 74, 112]},
         ),
         EffectSpec(
             id="zoffy_fx_barrier_start",
@@ -1082,22 +1352,15 @@ def specs_catalog() -> list[EffectSpec]:
             flow_key="burst_wave", layout="1x4", cell=(192, 192), anchor=(96, 104),
             fit="burst", ticks=2, loop=False,
             frame_map=[0, 1, 1, 2, 2, 3, 3, 3],
-            frame_transforms=[
-                {"scale": 0.72}, {"scale": 0.88}, {}, {"scale": 0.94},
-                {}, {"scale": 0.96}, {"fade_keep": 0.68}, {"fade_keep": 0.40},
-            ],
+            frame_transforms=[{"scale": 0.72}, {"scale": 0.88}, {}, {"scale": 0.94}, {}, {"scale": 0.96}, {"fade_keep": 0.68}, {"fade_keep": 0.40}],
         ),
-        # --- Explosions / Hits ---
         EffectSpec(
             id="zoffy_fx_m87_hit",
             texture="res://assets/fx/phase3/zoffy/m87_hit.png",
             flow_key="explosion_blue", layout="1x4", cell=(160, 160), anchor=(80, 80),
             fit="burst", ticks=2, loop=False,
             frame_map=[0, 0, 1, 1, 2, 2, 2, 3, 3, 3],
-            frame_transforms=[
-                {"scale": 0.70}, {}, {"scale": 0.90}, {},
-                {"scale": 0.94}, {}, {"fade_keep": 0.86}, {"fade_keep": 0.74}, {"fade_keep": 0.52}, {"fade_keep": 0.34},
-            ],
+            frame_transforms=[{"scale": 0.70}, {}, {"scale": 0.90}, {}, {"scale": 0.94}, {}, {"fade_keep": 0.86}, {"fade_keep": 0.74}, {"fade_keep": 0.52}, {"fade_keep": 0.34}],
         ),
         EffectSpec(
             id="zoffy_fx_specium_hit",
@@ -1159,7 +1422,6 @@ def specs_catalog() -> list[EffectSpec]:
             frame_map=[0, 1, 1, 2, 2, 3, 3, 3],
             frame_transforms=[{"scale": 0.78}, {}, {"scale": 0.94}, {}, {"fade_keep": 0.82}, {}, {"fade_keep": 0.55}, {"fade_keep": 0.34}],
         ),
-        # --- Hand Charges (must keep exact rect counts & ticks=2) ---
         EffectSpec(
             id="zoffy_fx_m87_charge_start",
             texture="res://assets/fx/phase3/zoffy/m87_charge_start.png",
@@ -1172,7 +1434,7 @@ def specs_catalog() -> list[EffectSpec]:
             texture="res://assets/fx/phase3/zoffy/zap_charge_start.png",
             flow_key="hand_charge", layout="1x4", cell=(112, 112), anchor=(56, 56),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.78,
-            tint_rgb=(255, 224, 105), tint_strength=0.45,
+            sat_scale=0.12, val_scale=1.06, tint_rgb=(255, 214, 42), tint_strength=0.92,
             frame_map=[0, 1, 2, 3, 1, 2, 3, 0], frame_transforms=xf_8_charge,
         ),
         EffectSpec(
@@ -1187,10 +1449,8 @@ def specs_catalog() -> list[EffectSpec]:
             id="zoffy_fx_heavy_orb_start",
             texture="res://assets/fx/phase3/zoffy/heavy_orb_start.png",
             flow_key="crush_charge", layout="1x4", cell=(96, 96), anchor=(48, 48),
-            fit="sequence_center", ticks=2, loop=False,
-            frame_map=[0, 1, 2, 3, 2, 1],
+            fit="sequence_center", ticks=2, loop=False, frame_map=[0, 1, 2, 3, 2, 1],
         ),
-        # --- Muzzle Flares ---
         EffectSpec(
             id="zoffy_fx_pulse_start",
             texture="res://assets/fx/phase3/zoffy/pulse_start.png",
@@ -1222,7 +1482,7 @@ def specs_catalog() -> list[EffectSpec]:
             texture="res://assets/fx/phase3/zoffy/air_zap_start.png",
             flow_key="muzzle_flare", layout="1x4", cell=(88, 88), anchor=(44, 44),
             fit="sequence_center", ticks=1, loop=False, rotate_deg=-26.6,
-            tint_rgb=(255, 224, 110), tint_strength=0.40, frame_map=[0, 1, 2, 3],
+            sat_scale=0.15, val_scale=1.05, tint_rgb=(255, 216, 48), tint_strength=0.88, frame_map=[0, 1, 2, 3],
         ),
         EffectSpec(
             id="zoffy_fx_recharge_counter_start",
@@ -1230,45 +1490,6 @@ def specs_catalog() -> list[EffectSpec]:
             flow_key="muzzle_flare", layout="1x4", cell=(80, 80), anchor=(32, 40),
             fit="left_center", ticks=1, loop=False,
             tint_rgb=(255, 205, 85), tint_strength=0.65, frame_map=[0, 1, 2, 3],
-        ),
-        # --- Melee Sparks & Guard Sparks ---
-        EffectSpec(
-            id="zoffy_hit_light",
-            texture="res://assets/effects/zoffy/zoffy_hit_light/atlas.png",
-            flow_key="melee_sparks", layout="1x4", cell=(72, 72), anchor=(36, 36),
-            fit="sequence_center", ticks=[1, 2, 2, 1, 1], loop=False,
-            ordinary_melee_only=True, color_parameter=False, scale_mult=0.82,
-            frame_map=[0, 1, 2, 3, 3],
-            frame_transforms=[{"scale": 0.72}, {}, {}, {"fade_keep": 0.70}, {"fade_keep": 0.42}],
-        ),
-        EffectSpec(
-            id="zoffy_hit_medium",
-            texture="res://assets/effects/zoffy/zoffy_hit_medium/atlas.png",
-            flow_key="melee_sparks", layout="1x4", cell=(96, 96), anchor=(48, 48),
-            fit="sequence_center", ticks=[1, 2, 2, 2, 1, 1], loop=False,
-            ordinary_melee_only=True, color_parameter=False, scale_mult=0.92,
-            tint_rgb=(175, 236, 255), tint_strength=0.25,
-            frame_map=[0, 1, 1, 2, 3, 3],
-            frame_transforms=[{"scale": 0.76}, {}, {"scale": 1.04}, {}, {"fade_keep": 0.72}, {"fade_keep": 0.42}],
-        ),
-        EffectSpec(
-            id="zoffy_hit_heavy",
-            texture="res://assets/effects/zoffy/zoffy_hit_heavy/atlas.png",
-            flow_key="melee_sparks", layout="1x4", cell=(128, 128), anchor=(64, 64),
-            fit="sequence_center", ticks=[1, 2, 2, 2, 2, 1, 1, 1], loop=False,
-            ordinary_melee_only=True, color_parameter=False,
-            tint_rgb=(255, 210, 110), tint_strength=0.35,
-            frame_map=[0, 1, 1, 2, 2, 3, 3, 3],
-            frame_transforms=[{"scale": 0.78}, {}, {"scale": 1.06}, {}, {"scale": 1.02}, {}, {"fade_keep": 0.65}, {"fade_keep": 0.36}],
-        ),
-        EffectSpec(
-            id="zoffy_hit_guard",
-            texture="res://assets/effects/zoffy/zoffy_hit_guard/atlas.png",
-            flow_key="guard_deflect", layout="1x4", cell=(80, 80), anchor=(40, 40),
-            fit="sequence_center", ticks=[1, 2, 2, 1, 1], loop=False,
-            ordinary_melee_only=True, color_parameter=False, black_thresh=20,
-            frame_map=[0, 1, 2, 2, 3],
-            frame_transforms=[{"scale": 0.74}, {}, {}, {"fade_keep": 0.78}, {"fade_keep": 0.85}],
         ),
         EffectSpec(
             id="zoffy_fx_absorb_guard",
@@ -1279,21 +1500,337 @@ def specs_catalog() -> list[EffectSpec]:
             frame_map=[0, 1, 1, 2, 3, 3],
             frame_transforms=[{"scale": 0.74}, {}, {"scale": 1.04}, {}, {}, {"fade_keep": 0.72}],
         ),
+
+        # =====================================================================
+        # D. ULTRAMAN SKILL FX
+        # =====================================================================
         EffectSpec(
-            id="zoffy_fx_crush_wave",
-            texture="res://assets/fx/phase3/zoffy/crush_wave.png",
-            flow_key="crush_wave", layout="1x4", cell=(128, 104), anchor=(12, 52),
-            fit="left_center", ticks=[2, 2, 2, 2, 2, 2], loop=False,
-            color_parameter=False, black_thresh=24, palette_colors=44,
-            frame_map=[0, 1, 1, 2, 2, 3],
-            frame_transforms=[
-                {"scale": 0.78},
-                {},
-                {"scale": 1.06},
-                {},
-                {"scale": 1.04, "fade_keep": 0.72},
-                {"fade_keep": 0.48},
-            ],
+            id="ultraman_fx_q_charge_start",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_q_charge_start.png",
+            flow_key="um_q_charge",
+            source_path="art/fighters/ultraman/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraman", exclude_fighter="ultraman",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0], frame_transforms=q_start_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_q_charge",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_q_charge.png",
+            flow_key="um_q_charge",
+            source_path="art/fighters/ultraman/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraman", exclude_fighter="ultraman",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3], frame_transforms=q_loop_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_q_charge_stop",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_q_charge_stop.png",
+            flow_key="um_q_charge",
+            source_path="art/fighters/ultraman/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="ultraman", exclude_fighter="ultraman",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0], frame_transforms=q_stop_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_spacium_beam",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_spacium_beam.png",
+            flow_key="um_spacium_beam",
+            source_path="art/fighters/ultraman/flow-20261124/fx/spacium_beam/nb-1.jpg",
+            layout="4x1", cell=(720, 128), anchor=(18, 64),
+            fit="left_beam", max_beam_reach=680, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman", color_parameter=False,
+            frame_map=beam48_map, frame_transforms=beam48_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_water_stream",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_water_stream.png",
+            flow_key="um_water_stream",
+            source_path="art/fighters/ultraman/flow-20261124/fx/water_stream/nb-1.jpg",
+            layout="4x1", cell=(432, 128), anchor=(18, 64),
+            fit="left_beam", max_beam_reach=400, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman", color_parameter=False,
+            frame_map=beam32_map, frame_transforms=beam32_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_air_catch",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_air_catch.png",
+            flow_key="um_air_catch",
+            source_path="art/fighters/ultraman/flow-20261124/fx/air_catch_beam/nb-1.jpg",
+            layout="4x1", cell=(432, 128), anchor=(18, 64),
+            fit="left_beam", max_beam_reach=404, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="ultraman", color_parameter=True,
+            frame_map=catch12_map, frame_transforms=catch12_xf,
+        ),
+        EffectSpec(
+            id="ultraman_fx_slash_flight",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_flight.png",
+            flow_key="orig_slash",
+            source_path="assets/effects/slash/atlas.png",
+            layout="atlas_4", cell=(72, 72), anchor=(36, 36), fit="sequence_center",
+            ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
+            inner_hollow_ellipse=(10.0, 3.0),
+            scale_mult=1.00, tint_rgb=(175, 232, 255), tint_strength=0.28, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_slash_charge",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_charge.png",
+            flow_key="orig_slash_charge",
+            source_path="assets/effects/slash_charge/atlas.png",
+            layout="atlas_4", cell=(64, 64), anchor=(32, 32), fit="sequence_center",
+            ticks=2, loop=True, dedicated_to="ultraman", color_parameter=True,
+            inner_hollow_ellipse=(6.0, 2.0),
+            scale_mult=1.00, tint_rgb=(180, 236, 255), tint_strength=0.25, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_twin_slash",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_twin_slash.png",
+            flow_key="orig_slash",
+            source_path="assets/effects/slash/atlas.png",
+            layout="twin_slash", cell=(112, 80), anchor=(56, 40), fit="presized",
+            ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False,
+            tint_rgb=(175, 232, 255), tint_strength=0.25, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_slash_trail",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_trail.png",
+            flow_key="orig_slash",
+            source_path="assets/effects/slash/atlas.png",
+            layout="slash_trail", cell=(72, 48), anchor=(42, 24), fit="presized",
+            ticks=2, loop=True, dedicated_to="ultraman", color_parameter=True,
+            tint_rgb=(160, 224, 255), tint_strength=0.35, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_barrier",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_barrier.png",
+            flow_key="barrier_v2", layout="1x4", cell=(112, 160), anchor=(16, 80),
+            fit="barrier", barrier_bounds=(-6, -60, 88, 120),
+            ticks=3, loop=True, dedicated_to="ultraman", color_parameter=False,
+            tint_rgb=(210, 248, 255), tint_strength=0.35,
+            extra={"visible_bounds": [-6, -60, 88, 120]},
+        ),
+        EffectSpec(
+            id="ultraman_fx_burst_wave",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_burst_wave.png",
+            flow_key="orig_omega_burst",
+            source_path="assets/effects/ultraman-omega/burst_ring/atlas.png",
+            layout="atlas_4", cell=(192, 192), anchor=(96, 104), fit="burst",
+            ticks=2, loop=False, dedicated_to="ultraman", color_parameter=False,
+            scale_mult=0.72, frame_map=[0, 0, 1, 1, 2, 2, 3, 3],
+            frame_transforms=[{"scale": 0.70}, {"scale": 0.84}, {}, {"scale": 0.94}, {}, {"scale": 0.98}, {"fade_keep": 0.72}, {"fade_keep": 0.45}],
+        ),
+        EffectSpec(
+            id="ultraman_fx_rise_spiral",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_rise_spiral.png",
+            flow_key="shared_emerald_spiral",
+            source_path="art/shared/sources/5be38bcd922993eed7e991b7c587ec2d5b97df6e18ef0c067c6f8e0dd90b119d.png",
+            layout="2x2", cell=(112, 80), anchor=(16, 40), fit="left_center",
+            ticks=3, loop=True, dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
+            hue_shift_deg=70.0, tint_rgb=(120, 224, 255), tint_strength=0.45,
+            frame_map=[1, 2, 3, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_catch_ring_flight",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_catch_ring_flight.png",
+            flow_key="shared_rings",
+            source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
+            layout="2x2", cell=(128, 128), anchor=(32, 64), fit="left_center",
+            ticks=3, loop=True, dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_catch_ring_form_back",
+            texture="res://assets/effects/ultraman/catch_ring_form_back/atlas.png",
+            flow_key="shared_rings",
+            source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
+            layout="ring_half_back", cell=(128, 128), anchor=(64, 125), fit="presized",
+            ticks=3, loop=False, dedicated_to="ultraman", color_parameter=True, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_catch_ring_form_front",
+            texture="res://assets/effects/ultraman/catch_ring_form_front/atlas.png",
+            flow_key="shared_rings",
+            source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
+            layout="ring_half_front", cell=(128, 128), anchor=(64, 125), fit="presized",
+            ticks=3, loop=False, dedicated_to="ultraman", color_parameter=True, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_pulse_start",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_pulse_start.png",
+            flow_key="muzzle_flare", layout="1x4", cell=(64, 56), anchor=(24, 28),
+            fit="left_center", ticks=1, loop=False, dedicated_to="ultraman", color_parameter=False,
+            hue_shift_deg=-12.0, tint_rgb=(215, 248, 255), tint_strength=0.42, scale_mult=0.92,
+            frame_map=[0, 1, 2, 3],
+            frame_transforms=[{"scale": 0.84}, {}, {"scale": 1.06}, {"fade_keep": 0.65}],
+        ),
+        EffectSpec(
+            id="ultraman_fx_pulse_flight",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_pulse_flight.png",
+            flow_key="shared_arrow",
+            source_path="art/shared/sources/e6096ad2cc8e0287ab5e8b1eda2528c1383d35f8e31cc49f75abf431788bbdc1.png",
+            layout="2x2", cell=(80, 48), anchor=(20, 24), fit="left_center",
+            ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
+            frame_map=[0, 1, 2, 3, 1, 2],
+        ),
+        EffectSpec(
+            id="ultraman_fx_pulse_trail",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_pulse_trail.png",
+            flow_key="shared_arrow",
+            source_path="art/shared/sources/e6096ad2cc8e0287ab5e8b1eda2528c1383d35f8e31cc49f75abf431788bbdc1.png",
+            layout="2x2", cell=(64, 40), anchor=(40, 20), fit="head_right",
+            ticks=2, loop=True, trail_trim_head=True, scale_mult=0.80,
+            dedicated_to="ultraman", color_parameter=False, frame_map=[2, 3, 1, 0],
+            frame_transforms=[{"fade_keep": 0.56, "trim_tail_left": 0.30}] * 4,
+        ),
+        EffectSpec(
+            id="ultraman_fx_air_pulse_flight",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_air_pulse_flight.png",
+            flow_key="air_pulse_flight", layout="2x2", cell=(76, 84), anchor=(22, 20),
+            fit="diag_tl_beam", ticks=2, loop=True, scale_mult=1.08,
+            dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
+            frame_map=[1, 2, 3, 2, 1, 2],
+        ),
+        EffectSpec(
+            id="ultraman_fx_arrow_start",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_arrow_start.png",
+            flow_key="muzzle_flare", layout="1x4", cell=(64, 56), anchor=(20, 28),
+            fit="left_center", ticks=1, loop=False, dedicated_to="ultraman", color_parameter=False,
+            hue_shift_deg=14.0, sat_scale=1.18, tint_rgb=(135, 210, 255), tint_strength=0.50, scale_mult=1.08,
+            frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="ultraman_fx_arrow_flight",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_arrow_flight.png",
+            flow_key="pulse_flight", layout="2x2", cell=(96, 52), anchor=(24, 26),
+            fit="left_center", ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False,
+            emission_anchor=True, frame_map=[0, 1, 2, 3, 1, 2],
+        ),
+        EffectSpec(
+            id="ultraman_fx_arrow_trail",
+            texture="res://assets/fx/phase3/ultraman/ultraman_fx_arrow_trail.png",
+            flow_key="pulse_flight", layout="2x2", cell=(72, 40), anchor=(42, 20),
+            fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.80,
+            dedicated_to="ultraman", color_parameter=False, frame_map=[2, 3, 1, 0],
+            frame_transforms=[{"fade_keep": 0.58, "trim_tail_left": 0.28}] * 4,
+        ),
+
+        # =====================================================================
+        # E. ZETTON SKILL FX
+        # =====================================================================
+        EffectSpec(
+            id="zetton_fx_q_charge_start",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_q_charge_start.png",
+            flow_key="zt_q_charge",
+            source_path="art/fighters/zetton/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="zetton", exclude_fighter="zetton",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 0, 1, 1, 2, 2, 3, 3, 0], frame_transforms=q_start_xf,
+        ),
+        EffectSpec(
+            id="zetton_fx_q_charge",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_q_charge.png",
+            flow_key="zt_q_charge",
+            source_path="art/fighters/zetton/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
+            dedicated_to="zetton", exclude_fighter="zetton",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3], frame_transforms=q_loop_xf,
+        ),
+        EffectSpec(
+            id="zetton_fx_q_charge_stop",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_q_charge_stop.png",
+            flow_key="zt_q_charge",
+            source_path="art/fighters/zetton/flow-20261124/fx/q_charge_ring/nb-1.jpg",
+            layout="2x2", cell=(208, 208), anchor=(104, 198),
+            fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
+            dedicated_to="zetton", exclude_fighter="zetton",
+            scale_mult=0.92, black_thresh=24, palette_colors=28,
+            exclude_fighter_clips=("charge_start", "charge", "charge_stop"),
+            exclude_clearance_px=6, exclude_policy_offset=(0, 0),
+            frame_map=[3, 3, 2, 2, 1, 1, 0, 0, 0], frame_transforms=q_stop_xf,
+        ),
+        EffectSpec(
+            id="zetton_fx_wave_beam",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_wave_beam.png",
+            flow_key="zt_wave_beam",
+            source_path="art/fighters/zetton/flow-20261124/fx/wave_beam/nb-1.jpg",
+            layout="4x1", cell=(560, 128), anchor=(22, 64),
+            fit="left_beam", max_beam_reach=520, ticks=1, loop=False, full_frame=True, emission_anchor=True,
+            dedicated_to="zetton", color_parameter=True,
+            frame_map=beam28_map, frame_transforms=beam28_xf,
+        ),
+        EffectSpec(
+            id="zetton_fx_super1_orb",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_super1_orb.png",
+            flow_key="zt_super1_orb",
+            source_path="art/fighters/zetton/flow-20261124/fx/super1_orb/nb-1.jpg",
+            layout="1x4", cell=(128, 128), anchor=(28, 64), fit="left_center",
+            ticks=2, loop=True, dedicated_to="zetton", color_parameter=True, emission_anchor=True,
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="zetton_fx_multi_bolt",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_multi_bolt.png",
+            flow_key="zt_multi_bolt",
+            source_path="art/fighters/zetton/flow-20261124/fx/multi_bolt/nb-1.jpg",
+            layout="1x4", cell=(128, 88), anchor=(22, 44), fit="left_center",
+            ticks=2, loop=True, dedicated_to="zetton", color_parameter=False, emission_anchor=True,
+            frame_map=[0, 1, 2, 3, 0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="zetton_fx_barrier_wave",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_barrier_wave.png",
+            flow_key="zt_barrier_wave",
+            source_path="art/fighters/zetton/flow-20261124/fx/barrier_wave/nb-1.jpg",
+            layout="1x4", cell=(112, 160), anchor=(24, 80),
+            fit="barrier", barrier_bounds=(-8, -60, 88, 120),
+            ticks=2, loop=False, dedicated_to="zetton", color_parameter=True,
+            frame_map=[0, 1, 2, 3, 2, 1, 0, 3],
+            extra={"visible_bounds": [-8, -60, 88, 120]},
+        ),
+        EffectSpec(
+            id="zetton_fx_absorb_barrier",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_absorb_barrier.png",
+            flow_key="absorb_vortex", layout="1x4", cell=(160, 160), anchor=(80, 80),
+            fit="burst", ticks=3, loop=True, dedicated_to="zetton", color_parameter=False,
+            hue_shift_deg=-14.0, sat_scale=1.15, tint_rgb=(255, 130, 35), tint_strength=0.35, frame_map=[0, 1, 2, 3],
+        ),
+        EffectSpec(
+            id="zetton_fx_burst_wave",
+            texture="res://assets/fx/phase3/zetton/zetton_fx_burst_wave.png",
+            flow_key="zt_burst_wave",
+            source_path="art/fighters/zetton/flow-20261124/fx/burst_wave/nb-1.jpg",
+            layout="1x4", cell=(192, 192), anchor=(96, 104), fit="burst",
+            ticks=2, loop=False, dedicated_to="zetton", color_parameter=False,
+            frame_map=[0, 1, 1, 2, 2, 3, 3, 3],
+            frame_transforms=[{"scale": 0.70}, {"scale": 0.88}, {}, {"scale": 0.96}, {}, {"scale": 1.00}, {"fade_keep": 0.70}, {"fade_keep": 0.42}],
+        ),
+        EffectSpec(
+            id="zetton_shield_push",
+            texture="res://assets/effects/zetton/shield_push/atlas.png",
+            flow_key="zt_barrier_wave",
+            source_path="art/fighters/zetton/flow-20261124/fx/barrier_wave/nb-1.jpg",
+            layout="1x4", cell=(96, 96), anchor=(48, 48), fit="burst",
+            ticks=3, loop=False, dedicated_to="zetton", color_parameter=True,
+            frame_map=[0, 1, 2, 3],
         ),
     ]
 
@@ -1303,8 +1840,9 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 def run(*, write: bool, check: bool, only: set[str] | None) -> int:
-    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8-sig"))
-    sheet_cache: dict[str, list[np.ndarray]] = {}
+    phase3_registry = json.loads(PHASE3_REGISTRY_PATH.read_text(encoding="utf-8-sig"))
+    impact_registry = json.loads(IMPACT_REGISTRY_PATH.read_text(encoding="utf-8-sig"))
+    sheet_cache: dict[tuple[Any, ...], list[np.ndarray]] = {}
     catalog = [s for s in specs_catalog() if not only or s.id in only]
     if not catalog:
         print("No matching FX specs.", file=sys.stderr)
@@ -1343,7 +1881,12 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
         if write:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(png_bytes)
-            registry[spec.id] = entry
+            if spec.target_registry in ("phase3", "both"):
+                p3_entry = dict(entry)
+                p3_entry.pop("layer", None)
+                phase3_registry[spec.id] = p3_entry
+            if spec.target_registry in ("impact", "both"):
+                impact_registry[spec.id] = dict(entry)
 
         if check:
             if not out_path.is_file():
@@ -1352,15 +1895,23 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
                 disk_sha = _sha256_bytes(out_path.read_bytes())
                 if disk_sha != atlas_sha:
                     mismatches.append(f"{spec.id}: atlas sha mismatch {disk_sha} != {atlas_sha}")
-            reg_entry = registry.get(spec.id)
-            if not reg_entry:
-                mismatches.append(f"{spec.id}: missing registry entry")
-            else:
-                if reg_entry.get("atlas_sha256") != atlas_sha:
-                    mismatches.append(f"{spec.id}: registry atlas_sha256 mismatch")
-                if reg_entry.get("frame_boxes") != entry["frame_boxes"]:
-                    mismatches.append(f"{spec.id}: registry frame_boxes mismatch")
-                # Enforce strict binary alpha {0, 255} on disk image
+            if spec.target_registry in ("phase3", "both"):
+                reg_entry = phase3_registry.get(spec.id)
+                if not reg_entry:
+                    mismatches.append(f"{spec.id}: missing phase3_projectiles entry")
+                else:
+                    if reg_entry.get("atlas_sha256") != atlas_sha:
+                        mismatches.append(f"{spec.id}: phase3 atlas_sha256 mismatch")
+                    if reg_entry.get("frame_boxes") != entry["frame_boxes"]:
+                        mismatches.append(f"{spec.id}: phase3 frame_boxes mismatch")
+            if spec.target_registry in ("impact", "both"):
+                imp_entry = impact_registry.get(spec.id)
+                if not imp_entry:
+                    mismatches.append(f"{spec.id}: missing impact_effects entry")
+                else:
+                    if imp_entry.get("atlas_sha256") != atlas_sha:
+                        mismatches.append(f"{spec.id}: impact atlas_sha256 mismatch")
+            if out_path.is_file():
                 disk_arr = np.array(Image.open(out_path).convert("RGBA"))
                 alphas = set(int(v) for v in np.unique(disk_arr[:, :, 3]))
                 if not alphas.issubset({0, 255}):
@@ -1375,14 +1926,24 @@ def run(*, write: bool, check: bool, only: set[str] | None) -> int:
             "sha256": atlas_sha[:16],
         }, ensure_ascii=False))
 
-    if write:
-        REGISTRY_PATH.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if write and not only:
+        for stale_id in DEPRECATED_PER_FIGHTER_MELEE_AND_CRUSH_IDS:
+            phase3_registry.pop(stale_id, None)
+            impact_registry.pop(stale_id, None)
 
-    if check and mismatches:
-        for msg in mismatches:
-            print("FAIL:", msg, file=sys.stderr)
-        return 1
+    if write:
+        PHASE3_REGISTRY_PATH.write_text(json.dumps(phase3_registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        IMPACT_REGISTRY_PATH.write_text(json.dumps(impact_registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     if check:
+        if not only:
+            for stale_id in DEPRECATED_PER_FIGHTER_MELEE_AND_CRUSH_IDS:
+                if stale_id in phase3_registry or stale_id in impact_registry:
+                    mismatches.append(f"{stale_id}: deprecated per-fighter melee/crush id still present")
+        if mismatches:
+            for msg in mismatches:
+                print("FAIL:", msg, file=sys.stderr)
+            return 1
         print(f"INSTALL_FLOW_FX PASS ({len(catalog)} entries)")
     return 0
 
