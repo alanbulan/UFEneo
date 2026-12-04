@@ -62,7 +62,18 @@
       "idle",
       "walk",
       "charge",
-      "turn"
+      "turn",
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "heavy2",
+      "axe_kick",
+      "tackle",
+      "spin_heavy",
+      "crouch_light",
+      "crouch_light2"
     ],
     "directions": [
       6
@@ -635,7 +646,7 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "抱腰翻摔",
+    "display_name": "水平断头刀",
     "direction_skill": true
   },
   {
@@ -647,7 +658,19 @@
       "turn",
       "crouch",
       "light1",
-      "heavy"
+      "light2",
+      "light3",
+      "light4",
+      "light5",
+      "heavy",
+      "heavy2",
+      "heavy3",
+      "axe_kick",
+      "crouch_light",
+      "crouch_light2",
+      "spin_heavy",
+      "tackle",
+      "sweep"
     ],
     "directions": [
       0
@@ -688,5 +711,229 @@
     "buttons": 12,
     "priority": 90,
     "enabled": true
+  },
+  {
+    "key": "crouch_light_to_light2",
+    "move": "light2",
+    "display_name": "蹲轻接站轻二段",
+    "states": [
+      "crouch_light"
+    ],
+    "directions": [
+      4,
+      5,
+      6
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "crouch_light2_to_light3",
+    "move": "light3",
+    "display_name": "蹲轻二接站轻三段",
+    "states": [
+      "crouch_light2"
+    ],
+    "directions": [
+      4,
+      5,
+      6
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "stand_to_crouch_light",
+    "move": "crouch_light",
+    "display_name": "蹲轻击派生",
+    "states": [
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "heavy2",
+      "spin_heavy",
+      "tackle",
+      "axe_kick"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "light4",
+    "move": "light4",
+    "display_name": "高段横踢",
+    "states": [
+      "light3"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "light5",
+    "move": "light5",
+    "display_name": "直贯冲拳",
+    "states": [
+      "light4"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "crouch_to_heavy",
+    "move": "heavy",
+    "display_name": "蹲轻接重击",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "heavy2",
+    "move": "heavy2",
+    "display_name": "重击二段·震肘掌",
+    "states": [
+      "heavy",
+      "spin_heavy",
+      "tackle",
+      "axe_kick",
+      "dash_heavy"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "heavy3",
+    "move": "heavy3",
+    "display_name": "重击三段·重拳崩击",
+    "states": [
+      "heavy2"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "axe_kick",
+    "move": "axe_kick",
+    "display_name": "战斧下劈踢",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn",
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "spin_heavy",
+      "tackle"
+    ],
+    "directions": [
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 14
+  },
+  {
+    "key": "crouch_to_axe_kick",
+    "move": "axe_kick",
+    "display_name": "蹲轻接战斧下劈踢",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 14
+  },
+  {
+    "key": "crouch_to_spin_heavy",
+    "move": "spin_heavy",
+    "display_name": "蹲轻接回身摆腿",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      4
+    ],
+    "buttons": 2,
+    "priority": 13
+  },
+  {
+    "key": "crouch_to_crush",
+    "move": "crush",
+    "display_name": "蹲轻接超重击",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      4,
+      5
+    ],
+    "buttons": 64,
+    "priority": 12
+  },
+  {
+    "key": "crouch_to_tackle",
+    "move": "tackle",
+    "display_name": "蹲轻接压肩突进",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      6
+    ],
+    "buttons": 64,
+    "priority": 12
+  },
+  {
+    "key": "crouch_to_slide",
+    "move": "slide",
+    "display_name": "蹲轻/低扫接滑铲",
+    "states": [
+      "crouch_light",
+      "crouch_light2",
+      "sweep"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 64,
+    "priority": 12
   }
 ]
