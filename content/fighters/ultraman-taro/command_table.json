@@ -62,7 +62,18 @@
       "idle",
       "walk",
       "charge",
-      "turn"
+      "turn",
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "heavy2",
+      "axe_kick",
+      "tackle",
+      "spin_heavy",
+      "crouch_light",
+      "crouch_light2"
     ],
     "directions": [
       6
@@ -84,7 +95,7 @@
     ],
     "buttons": 2,
     "priority": 10,
-    "display_name": "回身高位肘击"
+    "display_name": "回身高位扫踢"
   },
   {
     "move": "crush",
@@ -116,6 +127,68 @@
     "buttons": 64,
     "priority": 10,
     "display_name": "沉肩突进"
+  },
+  {
+    "move": "throw_forward",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn"
+    ],
+    "directions": [
+      5,
+      6
+    ],
+    "buttons": 4,
+    "priority": 10,
+    "display_name": "扣臂过肩摔"
+  },
+  {
+    "move": "throw_back",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn"
+    ],
+    "directions": [
+      4
+    ],
+    "buttons": 4,
+    "priority": 10,
+    "display_name": "抱腰回身摔"
+  },
+  {
+    "move": "pulse",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn"
+    ],
+    "directions": [
+      4,
+      5
+    ],
+    "buttons": 128,
+    "priority": 10,
+    "display_name": "掌推光弹"
+  },
+  {
+    "move": "ranged_forward",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn"
+    ],
+    "directions": [
+      6
+    ],
+    "buttons": 128,
+    "priority": 10,
+    "display_name": "泰罗切割"
   },
   {
     "move": "crouch_light",
@@ -160,6 +233,20 @@
     "display_name": "低身滑铲"
   },
   {
+    "move": "low_pulse",
+    "states": [
+      "crouch"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 128,
+    "priority": 10,
+    "display_name": "低姿掌推光弹"
+  },
+  {
     "move": "crouch_light2",
     "states": [
       "crouch_light"
@@ -169,7 +256,7 @@
     ],
     "buttons": 1,
     "priority": 10,
-    "display_name": "蹲姿反手肘"
+    "display_name": "蹲姿反手掌"
   },
   {
     "move": "sweep",
@@ -181,7 +268,7 @@
     ],
     "buttons": 2,
     "priority": 10,
-    "display_name": "连段回身扫"
+    "display_name": "低扫脚跟"
   },
   {
     "move": "vertical_light",
@@ -239,7 +326,7 @@
     ],
     "buttons": 2,
     "priority": 10,
-    "display_name": "斜跳侧飞踢"
+    "display_name": "斜跳飞踢"
   },
   {
     "move": "air_crush",
@@ -272,6 +359,36 @@
     "buttons": 2,
     "priority": 10,
     "display_name": "俯冲脚跟踢"
+  },
+  {
+    "move": "air_throw",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 4,
+    "priority": 10,
+    "display_name": "空中揽肩翻摔"
+  },
+  {
+    "move": "air_pulse",
+    "states": [
+      "vertical_air",
+      "diagonal_air",
+      "chase_air",
+      "air_tech"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 128,
+    "priority": 10,
+    "display_name": "斜下掌推光弹"
   },
   {
     "move": "chase_light1",
@@ -322,7 +439,7 @@
     ],
     "buttons": 2,
     "priority": 10,
-    "display_name": "弹地追击低踢"
+    "display_name": "低扫脚跟"
   },
   {
     "move": "crush",
@@ -334,7 +451,7 @@
     ],
     "buttons": 64,
     "priority": 10,
-    "display_name": "弹地追击踏击"
+    "display_name": "双拳破甲砸击"
   },
   {
     "move": "dash_light",
@@ -359,6 +476,18 @@
     "buttons": 2,
     "priority": 40,
     "display_name": "冲刺腾身飞踢"
+  },
+  {
+    "move": "dash_throw",
+    "states": [
+      "dash"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 4,
+    "priority": 40,
+    "display_name": "冲步抱肩压摔"
   },
   {
     "move": "back_counter",
@@ -422,122 +551,18 @@
     "display_name": "格挡推肘"
   },
   {
-    "move": "throw_forward",
+    "move": "burst",
     "states": [
-      "idle",
-      "walk",
-      "charge",
-      "turn"
-    ],
-    "directions": [
-      5,
-      6
-    ],
-    "buttons": 4,
-    "priority": 10,
-    "display_name": "前投"
-  },
-  {
-    "move": "throw_back",
-    "states": [
-      "idle",
-      "walk",
-      "charge",
-      "turn"
-    ],
-    "directions": [
-      4
-    ],
-    "buttons": 4,
-    "priority": 10,
-    "display_name": "后投"
-  },
-  {
-    "move": "dash_throw",
-    "states": [
-      "dash"
+      "hit",
+      "launch",
+      "blockstun"
     ],
     "directions": [
       0
     ],
-    "buttons": 4,
+    "buttons": 24,
     "priority": 40,
-    "display_name": "冲刺擒抱"
-  },
-  {
-    "move": "air_throw",
-    "states": [
-      "vertical_air",
-      "diagonal_air",
-      "chase_air",
-      "air_tech"
-    ],
-    "directions": [
-      0
-    ],
-    "buttons": 4,
-    "priority": 10,
-    "display_name": "空投"
-  },
-  {
-    "move": "pulse",
-    "states": [
-      "idle",
-      "walk",
-      "charge",
-      "turn"
-    ],
-    "directions": [
-      4,
-      5
-    ],
-    "buttons": 128,
-    "priority": 10,
-    "display_name": "超级射击"
-  },
-  {
-    "move": "ranged_forward",
-    "states": [
-      "idle",
-      "walk",
-      "charge",
-      "turn"
-    ],
-    "directions": [
-      6
-    ],
-    "buttons": 128,
-    "priority": 10,
-    "display_name": "头镖"
-  },
-  {
-    "move": "low_pulse",
-    "states": [
-      "crouch"
-    ],
-    "directions": [
-      1,
-      2,
-      3
-    ],
-    "buttons": 128,
-    "priority": 10,
-    "display_name": "低姿超级射击"
-  },
-  {
-    "move": "air_pulse",
-    "states": [
-      "vertical_air",
-      "diagonal_air",
-      "chase_air",
-      "air_tech"
-    ],
-    "directions": [
-      0
-    ],
-    "buttons": 128,
-    "priority": 10,
-    "display_name": "斜下超级射击"
+    "display_name": "爆气脱离"
   },
   {
     "move": "motion_236",
@@ -553,7 +578,7 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "楔形光线",
+    "display_name": "射击光束",
     "direction_skill": true
   },
   {
@@ -570,7 +595,7 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "对空肘击",
+    "display_name": "奥特角光弹（游戏编排）",
     "direction_skill": true
   },
   {
@@ -587,7 +612,7 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "合掌光线",
+    "display_name": "水平光刃（游戏编排）",
     "direction_skill": true
   },
   {
@@ -604,7 +629,7 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "超级念力",
+    "display_name": "泰罗屏障",
     "direction_skill": true
   },
   {
@@ -621,22 +646,8 @@
     ],
     "buttons": 128,
     "priority": 80,
-    "display_name": "过肩强投（游戏编排）",
+    "display_name": "奥特爆炎弹（游戏编排）",
     "direction_skill": true
-  },
-  {
-    "move": "burst",
-    "states": [
-      "hit",
-      "launch",
-      "blockstun"
-    ],
-    "directions": [
-      0
-    ],
-    "buttons": 24,
-    "priority": 40,
-    "display_name": "爆气脱离"
   },
   {
     "move": "special",
@@ -647,14 +658,26 @@
       "turn",
       "crouch",
       "light1",
-      "heavy"
+      "light2",
+      "light3",
+      "light4",
+      "light5",
+      "heavy",
+      "heavy2",
+      "heavy3",
+      "axe_kick",
+      "crouch_light",
+      "crouch_light2",
+      "spin_heavy",
+      "tackle",
+      "sweep"
     ],
     "directions": [
       0
     ],
     "buttons": 32,
     "priority": 100,
-    "display_name": "集束射线·一级"
+    "display_name": "泰罗切割·一级"
   },
   {
     "move": "air_special",
@@ -669,12 +692,13 @@
     ],
     "buttons": 32,
     "priority": 100,
-    "display_name": "空中念力头镖（游戏改编）"
+    "display_name": "空中斯特利姆光线（游戏改编）",
+    "enabled": true
   },
   {
     "key": "taunt",
     "move": "taunt",
-    "display_name": "挑衅（防御+投技）",
+    "display_name": "开掌邀战",
     "states": [
       "idle",
       "walk",
@@ -685,6 +709,231 @@
       0
     ],
     "buttons": 12,
-    "priority": 90
+    "priority": 90,
+    "enabled": true
+  },
+  {
+    "key": "crouch_light_to_light2",
+    "move": "light2",
+    "display_name": "蹲轻接站轻二段",
+    "states": [
+      "crouch_light"
+    ],
+    "directions": [
+      4,
+      5,
+      6
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "crouch_light2_to_light3",
+    "move": "light3",
+    "display_name": "蹲轻二接站轻三段",
+    "states": [
+      "crouch_light2"
+    ],
+    "directions": [
+      4,
+      5,
+      6
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "stand_to_crouch_light",
+    "move": "crouch_light",
+    "display_name": "蹲轻击派生",
+    "states": [
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "heavy2",
+      "spin_heavy",
+      "tackle",
+      "axe_kick"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 1,
+    "priority": 12
+  },
+  {
+    "key": "light4",
+    "move": "light4",
+    "display_name": "高段横踢",
+    "states": [
+      "light3"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "light5",
+    "move": "light5",
+    "display_name": "直贯冲掌",
+    "states": [
+      "light4"
+    ],
+    "directions": [
+      0
+    ],
+    "buttons": 1,
+    "priority": 10
+  },
+  {
+    "key": "crouch_to_heavy",
+    "move": "heavy",
+    "display_name": "蹲轻接重击",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "heavy2",
+    "move": "heavy2",
+    "display_name": "重击二段·踏步冲拳",
+    "states": [
+      "heavy",
+      "spin_heavy",
+      "tackle",
+      "axe_kick",
+      "dash_heavy"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "heavy3",
+    "move": "heavy3",
+    "display_name": "重击三段·裂空重拳",
+    "states": [
+      "heavy2"
+    ],
+    "directions": [
+      5
+    ],
+    "buttons": 2,
+    "priority": 12
+  },
+  {
+    "key": "axe_kick",
+    "move": "axe_kick",
+    "display_name": "战斧下劈踢",
+    "states": [
+      "idle",
+      "walk",
+      "charge",
+      "turn",
+      "light1",
+      "light2",
+      "light3",
+      "light4",
+      "heavy",
+      "spin_heavy",
+      "tackle"
+    ],
+    "directions": [
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 14
+  },
+  {
+    "key": "crouch_to_axe_kick",
+    "move": "axe_kick",
+    "display_name": "蹲轻接战斧下劈踢",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      7,
+      8,
+      9
+    ],
+    "buttons": 2,
+    "priority": 14
+  },
+  {
+    "key": "crouch_to_spin_heavy",
+    "move": "spin_heavy",
+    "display_name": "蹲轻接回身摆腿",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      4
+    ],
+    "buttons": 2,
+    "priority": 13
+  },
+  {
+    "key": "crouch_to_crush",
+    "move": "crush",
+    "display_name": "蹲轻接超重击",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      4,
+      5
+    ],
+    "buttons": 64,
+    "priority": 12
+  },
+  {
+    "key": "crouch_to_tackle",
+    "move": "tackle",
+    "display_name": "蹲轻接压肩突进",
+    "states": [
+      "crouch_light",
+      "crouch_light2"
+    ],
+    "directions": [
+      6
+    ],
+    "buttons": 64,
+    "priority": 12
+  },
+  {
+    "key": "crouch_to_slide",
+    "move": "slide",
+    "display_name": "蹲轻/低扫接滑铲",
+    "states": [
+      "crouch_light",
+      "crouch_light2",
+      "sweep"
+    ],
+    "directions": [
+      1,
+      2,
+      3
+    ],
+    "buttons": 64,
+    "priority": 12
   }
 ]

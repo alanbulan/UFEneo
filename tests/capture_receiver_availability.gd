@@ -3,7 +3,7 @@ extends SceneTree
 const IDS := ["black_king","eleking","ex_gomora","ex_red_king","gomora","neronga","red_king",
 	"ultraman","ultraman-ace","ultraman-arc","ultraman-blazar","ultraman-jack","ultraman-leo",
 	"ultraman-omega","ultraman-taro","ultraman-teo","ultraseven","zetton"]
-const SUPPORTED := ["ultraman-ace","ultraman-jack","ultraseven","zetton","ultraman-omega"]
+const SUPPORTED := ["ultraman-ace","ultraman-jack","ultraseven","zetton","ultraman-omega","ultraman-taro"]
 var output: String = ""
 var input_source: String = ""
 var expect_fixed: bool = false
