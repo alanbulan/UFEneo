@@ -42,10 +42,6 @@
     "ex_red_king_super1_body",
     "ex_red_king_super2_body",
     "ex_red_king_super3_body",
-    "jack_cinerama_body",
-    "jack_short_body",
-    "jack_specium1_body",
-    "jack_specium2_body",
     "leo_ball_body",
     "leo_lion_body",
     "neronga_super1_body",
@@ -103,7 +99,10 @@
     "zetton_fx_q_charge_stop",
     "seven_fx_q_charge_start",
     "seven_fx_q_charge",
-    "seven_fx_q_charge_stop"
+    "seven_fx_q_charge_stop",
+    "jack_fx_q_charge_start",
+    "jack_fx_q_charge",
+    "jack_fx_q_charge_stop"
   ],
   "placements": {
     "black_king": {
@@ -439,7 +438,8 @@
           1
         ],
         "behind_fighter": true,
-        "frames": 24,
+        "frames": 12,
+        "ticks": 2,
         "loop": true
       },
       "charge_stop": {
@@ -652,6 +652,59 @@
       },
       "charge_stop": {
         "effect": "seven_fx_q_charge_stop",
+        "anchor": [
+          0,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "behind_fighter": true,
+        "frames": 9,
+        "ticks": 1,
+        "loop": false
+      }
+    },
+    "ultraman-jack": {
+      "charge_start": {
+        "effect": "jack_fx_q_charge_start",
+        "anchor": [
+          0,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "behind_fighter": true,
+        "frames": 9,
+        "ticks": 1,
+        "loop": false
+      },
+      "charge": {
+        "effect": "jack_fx_q_charge",
+        "anchor": [
+          0,
+          0
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "behind_fighter": true,
+        "frames": 12,
+        "ticks": 2,
+        "loop": true
+      },
+      "charge_stop": {
+        "effect": "jack_fx_q_charge_stop",
         "anchor": [
           0,
           0
