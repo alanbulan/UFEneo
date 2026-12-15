@@ -7,12 +7,20 @@ func parse_args(_app: Control, _args: PackedStringArray) -> void:
 	pass
 
 
-func override_matchup(_app: Control) -> Array:
+func override_matchup() -> Array:
 	return []
 
 
-func wants_intro(_app: Control) -> bool:
-	return false
+func prepare_match(_simulation: UfeMatchDirector) -> void:
+	pass
+
+
+func configure_view(_view: UfeSideView) -> void:
+	pass
+
+
+func intro_ticks(default_ticks: int, _new_match: bool) -> int:
+	return default_ticks
 
 
 func after_start_match(_app: Control) -> void:
@@ -37,10 +45,6 @@ func on_front_visible(_app: Control, _tick: int) -> void:
 
 func before_simulation_step(_app: Control, _tick: int) -> void:
 	pass
-
-
-func should_restart_match_on_section(_app: Control) -> bool:
-	return false
 
 
 func override_inputs(_app: Control, _tick: int, first: UfeInputFrame, second: UfeInputFrame) -> Array:

@@ -23,7 +23,7 @@
 - **75 条独立 WAV 全部装机且零孤立文件**：落盘于 `assets/audio/characters/ultraman/*.wav`，统一规格为 `48000 Hz / 1ch / 16-bit PCM`；经主发声段无失真窗口修剪与线性响度对齐后，75 条真峰值区间 `true_peak_dbfs <= -2.20`（严格低于 `-1.8 dBFS` 硬门）、RMS 区间 `-25.57` 至 `-21.50 dBFS`（全仓 `sfx` 类响度极差 `8.4 dB <= 12.0 dB`，`0` 静音、`0` 削波）。
 - **状态事件（[state_events.json](../../audio/state_events.json)）**：登记全部 71 个状态键（含 53 项泰罗基线状态与全套新增 `chase_air`、`crouch_block`、`crouch_hit`、`crush_charge`、`dash*`、`diagonal_air`、`flip_*`、`ranged_back`、`vertical_jump` 等）；`walk_forward` / `walk_back` / `walk` 状态入口按规范留空。
 - **脚步周期（`footsteps.ultraman`）**：`walk_forward` 与 `walk_back` 均为 `cycle_ticks=32`、触地接触点 `[0, 16]`，分别绑定裁剪后的短步态音 `ultraman_flow_walk_forward` / `ultraman_flow_walk_back`（`<= 0.42s`），与 8 帧等距行走（`ticks=[4]*8`）同相位触发。
-- **帧声音（`frame_sounds.ultraman`）与 `manifest.json` `audio_events`**：已覆盖 `dash`（帧 `1, 3`）、`heavy`、`taunt`、`hit_*` 以及全部 51 招与 118 个动作剪辑；各招式 JSON 的 `frames[*].events` 保留 [action_sounds.json](../../presentation/action_sounds.json) 合约内的基准事件 ID（`light`/`heavy`/`launcher`/`sweep`/`pulse`/`beam_start`），不突破 `phase3_standing` 事件表校验。
+- **帧声音（`frame_sounds.ultraman`）与 `manifest.json` `audio_events`** 已覆盖 `dash`（帧 `1, 3`）、`heavy`、`taunt`、`hit_*` 以及全部 51 招与 118 个动作剪辑。各招式 JSON 的 `frames[*].events` 保留基准事件 ID（`light`/`heavy`/`launcher`/`sweep`/`pulse`/`beam_start`）。`phase3_standing` 按游戏的音效解析逻辑核对 [runtime.json](../../audio/runtime.json) 的 `sounds` 和 `aliases`。
 
 ## 待完成与验收边界
 

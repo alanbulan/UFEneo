@@ -7,7 +7,7 @@
 - [圆谷角色页](https://tsuburaya-prod.com/heroes/zoffy)列 `M87 Beam`；[TV东京官方](https://www.tv-tokyo.co.jp/anime/ulden2012/sp/chara/index.html)原文「M87光線は、『ミラクル87万度』の意味」，可据此设计热光线，不能据专名推定每个姿势/颜色。
 - [Bandai官方研发日志](https://toy.bandai.co.jp/ja/series/ultraman/topics/01_17327/)记载「ウルトラフロスト」的原剧叫招及音效，确认超级冻霜身份；本轮未核到官方文字中的具体攻击/救护用途和手势，旧300伤与冷冻状态仍须对照镜头复核。
 - Z光线、斯派修姆、光路、充能的旧百科描述暂作查找线索；不继续把传送或补能硬改为肘击、崩掌或护墙。旧 `motion_623/214/41236` 近战 I 设计已撤回；在提交 `354479e5` 与 `5311a76c` 中，佐菲全 I 远程技能（`pulse` / `low_pulse` / `air_pulse` / `ranged_forward` / `motion_236` / `motion_623` / `motion_214` / `motion_22` / `motion_41236`）与全套 52 项 Flow 像素特效已完成远程动作与特效迁移，但各招式的 2026-11-21 官方用途与逐帧姿势核验仍待复核。
-- 「双掌光弹」（`motion_236`）等尚无本轮官方对应依据的招式不作为原著定稿；`motion_22`（「充能护壁」）在原剧 TV 镜头中未见佐菲个人弧形电盾出场，2026-11-23 将旧弧形护盾改为昭和奥特兄弟通用的直立矩形晶光幕墙（Ultra Barrier 游戏改编，对应 `zoffy_fx_barrier` / `zoffy_fx_barrier_start`）；同日将 Q 蓄气收束为贴身紧凑纵卵环并改为 `48×48` 跟拳闪星 `zoffy_fx_crush_charge`。所有脚本/无头测试与合成审片图通过均不代表实机连续播放签收或听审通过（目前无录屏、无听审）。
+- 「双掌光弹」（`motion_236`）等尚无本轮官方对应依据的招式不作为原著定稿。`motion_22`（「充能护壁」）在原剧 TV 镜头中未见佐菲个人弧形电盾出场，2026-11-23 将旧弧形护盾改为昭和奥特兄弟通用的直立矩形晶光幕墙（Ultra Barrier 游戏改编，对应 `zoffy_fx_barrier` / `zoffy_fx_barrier_start`）。Q 蓄气的起势、保持和收势分别使用 `zoffy_fx_q_charge_start`、`zoffy_fx_q_charge` 和 `zoffy_fx_q_charge_stop`。站立 O 超重击蓄力和释出使用共享的 `crush_charge_pulse` 和 `crush_release_wave`。所有脚本/无头测试与合成审片图通过均不代表实机连续播放签收或听审通过（目前无录屏、无听审）。
 
 范围：普通佐菲，单一形态；本作不混入《新·奥特曼》的深蓝/金独立设计，也不把 1966 黑鳍版混进现代银鳍版。本文件是内容侧正式招式表：覆盖人形模板 47 招，并给出三格能量、指令技、空中技、投技与演出项的设计。`art/fighters/zoffy/stage1/move_fx.json` 是本表配套的派生配置。
 
@@ -298,11 +298,11 @@ P 是唯一独立能量终结入口，旧 □+△ 重复别名已删除；运行
 - 修复录制器后，新待机主游戏 720p/1080p 各 360 tick 实际重绘、双朝向各三循环，原始 InputFrame 独立回放一致；两种分辨率的原生 SubViewport 逐 tick 像素 SHA 360/360 相同。共审阅 30 张关键帧，覆盖六种护架姿势与 tick179→180 换位；边界图像匹配确认新姿势出现在当 tick，无延迟一帧。双方全段脚底净空 0px。本项为 `root_delegated_by_user` 关键帧视觉复核，不冒称连续播放或听审；临时影片和截图审后直接删除。
 - 2026-11-23 特摄五段轻连段与技能特效/异常状态表现重做（`root_delegated_by_user`，未听审）：
   - 站姿轻击升级为 `light1`（右直拳）→ `light2`（左脚中段侧踢）→ `light3`（右脚高位回旋踢）→ `light4`（奥特重劈手刀，Flow 单视频 x1 纯躯体无特效重制）→ `light5`（昭和凌空飞踢，命中 `knockdown` 倒地），每段含取消派生至重击/升击/指令技/必杀。
-  - 动作与特效严格分离：人物视频与 `assets/fighters/zoffy/animations/*/atlas.png` 零烘焙光效、零挥砍弧，全部光效由 `third_party/pixelfx` 经 `tools/art/bake_pixelfx.mjs` 烘焙至 `assets/fx/phase3/`，并对齐 `pulse` / `ranged_forward`（右掌手刀边缘 `[30, 124]`、`life: 10`）/ `special2` 发射口坐标，消除浮空/逆向错位。
+  - 人物视频与 `assets/fighters/zoffy/animations/*/atlas.png` 保持人物整帧，光效、挥砍弧独立安装。现用精选特效由 `tools/art/install_flow_fx.py` 安装和复核，发射口对齐 `pulse` / `ranged_forward`（右掌手刀边缘 `[30, 124]`、`life: 10`）/ `special2`。
   - 异常状态 `chill`（超级冻霜 `special2` 命中施加 120 tick 50% 减速）已接入受击方着色器霜冻染色（`timer_palette.gdshader` `chill_amount`）、身体冰晶叠加（`side_view.gd` `fx_status_chill`）与 HUD 状态徽章（`battle_hud.gd`）。
 - 2026-11-23 多键/组合键立体连击扩展（`root_delegated_by_user`，未听审）：
   - 在 `J×5` 之外扩展全部攻击键及方向组合连段并全部采用 Google Flow 单视频（`x1`）零特效分离生成与Pixel对齐：`heavy2`（`K→K` 高膝撞，20t）、`heavy3`（`K→K→K` 横踹倒地收尾，24t）、`axe_kick`（`W+K` 过顶 `overhead` 下劈踢，24t），以及重制 `launcher`（`→+K` 升击，严格保持 `7/3/13=23t`）、`tackle`（`→+O` 沉肩突进，26t）、`sweep`（`S+K` 低扫，28t）。
-  - `heavy2` / `heavy3` 使用中性方向 `[5]` 优先级 12，确保不抢占 `→+K` `launcher`；同时补齐 `crouch_light`→`crouch_light2`→`sweep` 与 `chase_light1`→`chase_light2`→`chase_end` 取消断链，打通 9 条可实操连击路线并全数纳入 `tests/roster_data_integrity.gd` 确定性实机验证（无录屏）。
+  - `heavy2` / `heavy3` 使用中性方向 `[5]` 优先级 12，确保不抢占 `→+K` `launcher`；同时补齐 `crouch_light`→`crouch_light2`→`sweep` 与 `chase_light1`→`chase_light2`→`chase_end` 取消断链，打通 9 条可实操连击路线并全数纳入 `tests/content/roster_data_integrity.gd` 确定性实机验证（无录屏）。
 - 2026-11-23 受击状态头部形态一致性重制（`root_delegated_by_user`，未听审）：
   - 使用 Google Flow 单视频（`x1`）零特效重制 `hit_high`（6 帧 / 28t，`4,5,6,5,4,4`）、`hit_mid`（6 帧 / 28t，`4,5,6,5,4,4`）、`hit_crouch`（6 帧 / 30t，`4,5,6,5,5,5`，`omni-3` 全程单膝低蹲 115–126px），清除旧版头盔膨胀、蛋形变形与肩部星徽错误并重测逐帧三段受击框。
 - 2026-11-23 技能特效升级、三格必杀分化与战败/开场/挑衅/超时重制（`root_delegated_by_user`，未听审，无录屏）：

@@ -163,6 +163,17 @@ def main() -> int:
                             f"越层符号依赖：{rel} 引用了 {target_layer} 层的 {symbol}（来自 {target_file}）"
                         )
 
+        for path in sorted((ROOT / layer).rglob('*')):
+            if path.suffix not in {'.json', '.tscn', '.tres', '.gdshader'}:
+                continue
+            rel = path.relative_to(ROOT).as_posix()
+            for target in set(RES_PATH_RE.findall(path.read_text('utf-8-sig'))):
+                if target not in ALL_CODE_ROOTS or target == layer:
+                    continue
+                edges.add((layer, target, rel, f"res://{target}/"))
+                if target not in allowed:
+                    errors.append(f"越层资源依赖：{rel} 引用了 {target}/")
+
     # 2. core 确定性禁区。
     for path, text in files["core"].items():
         code_only = strip_gdscript(text, strip_strings=True)

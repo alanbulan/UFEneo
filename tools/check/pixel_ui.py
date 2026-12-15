@@ -17,7 +17,7 @@ def main():
   path=ROOT/part['texture'].removeprefix('res://')
   if not path.is_file():errors.append('缺少UI素材 '+name);continue
   im=Image.open(path)
-  if im.mode!='RGBA' or 0 not in im.getchannel('A').getdata():errors.append('UI素材不是真透明 '+name)
+  if im.mode!='RGBA' or im.getchannel('A').getextrema()[0]!=0:errors.append('UI素材不是真透明 '+name)
   if list(im.size)!=part['size']:errors.append('裁片尺寸不一致 '+name)
   if hashlib.sha256(path.read_bytes()).hexdigest()!=part['sha256']:errors.append('UI素材哈希已变化 '+name)
   if 'margins' in part:

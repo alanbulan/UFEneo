@@ -223,6 +223,13 @@ static func verify_replay(cfg: Dictionary, tape: Dictionary, gap_override: int =
 	}
 
 
+static func output_dir(fallback: String = "res://reports/") -> String:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--test-out="):
+			return argument.trim_prefix("--test-out=").trim_suffix("/") + "/"
+	return fallback
+
+
 static func write_json(path: String, payload: Dictionary, overwrite: bool = false) -> Error:
 	if not overwrite and FileAccess.file_exists(path):
 		return ERR_ALREADY_EXISTS

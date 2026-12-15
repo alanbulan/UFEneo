@@ -36,7 +36,7 @@ CHECKS: dict[str, dict[str, str]] = {
     "fx_audio": {
         "mode": "verify",
         "module": "check.fx_audio",
-        "summary": "音频来源台账 SHA/峰值与阶段三特效图集校验",
+        "summary": "音频来源台账 SHA/峰值、角色动作和特效图集校验",
     },
     "pixel_ui": {
         "mode": "verify",

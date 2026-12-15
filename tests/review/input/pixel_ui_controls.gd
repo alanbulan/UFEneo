@@ -50,16 +50,18 @@ func drive_controls(frame: int, app: Node) -> void:
 		initial_window = app.get_window().size
 	if frame in [15,16]: key(app,KEY_ENTER,frame==15)
 	if frame == 20: checks["enter_pauses"] = app.paused and app.hud.menu.visible
-	if frame in [25,26]:
+	if frame == 25:
 		var button: Button = app.hud.menu.get_child(0).get_child(1)
 		var native_point := button.get_global_rect().get_center()
-		var point: Vector2 = app.image.get_global_transform_with_canvas()*native_point
-		var event := InputEventMouseButton.new()
-		event.position = point
-		event.global_position = point
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = frame==25
-		app.get_viewport().push_input(event)
+		var point := UfeReviewUIEvents.hover(app, native_point)
+		for pressed in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.position = point
+			event.global_position = point
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = pressed
+			app.get_viewport().push_input(event)
+			if pressed: checks["scaled_mouse_down"] = button.button_pressed and app.paused
 	if frame == 30: checks["scaled_mouse_resume"] = not app.paused and not app.hud.menu.visible
 	if frame in [40,41,50,51]: key(app,KEY_F2,frame in [40,50])
 	if frame == 45: checks["f2_opens"] = app.paused and app.hud.commands.visible
@@ -102,10 +104,13 @@ func observe_walk(frame: int, sim: UfeMatchDirector, view: UfeSideView) -> void:
 		var window_size: Vector2i = current_app.get_window().size
 		var native_size: Vector2i = current_app.viewport.size
 		var outer_scale: Vector2 = current_app.image.scale
+		var factor := minf(window_size.x / 640.0, window_size.y / 360.0)
+		var expected_position := ((Vector2(window_size) - Vector2(640,360) * factor) * 0.5).round()
 		checks["layout_%d_native_viewport"%frame] = native_size==Vector2i(640,360)
 		checks["layout_%d_keeps_window"%frame] = window_size==initial_window
 		checks["layout_%d_keeps_zoom"%frame] = is_equal_approx(view.camera_zoom,baseline_zoom)
-		checks["layout_%d_outer_scale"%frame] = outer_scale.is_equal_approx(Vector2(window_size)/Vector2(640,360))
+		checks["layout_%d_outer_scale"%frame] = outer_scale.is_equal_approx(Vector2.ONE * factor)
+		checks["layout_%d_centered"%frame] = current_app.image.get_global_rect().position.is_equal_approx(expected_position)
 		layout_samples.append({"frame":frame,"training":current_app.training,"paused":current_app.paused,
 			"boxes":view.show_boxes,"commands":current_app.hud.commands.visible,
 			"training_overlay":current_app.training_overlay.visible,"zoom":view.camera_zoom,

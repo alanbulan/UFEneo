@@ -116,10 +116,10 @@ func observe_walk(frame: int, sim: UfeMatchDirector, view: UfeSideView) -> void:
     var beams: Array = []
     var trails: Array = []
     var impacts: Array = []
-    for node in view.attached_slots[0]: attached.append(node_data(node))
-    for node in view.projectile_sprites: ordinary.append(node_data(node))
+    for node in view.effects.attached_slots[0]: attached.append(node_data(node))
+    for node in view.effects.projectile_sprites: ordinary.append(node_data(node))
     for node in view.cinematic.beam_parts: beams.append(node_data(node))
-    for node in view.weapon_trails: trails.append(node_data(node))
+    for node in view.effects.weapon_trails: trails.append(node_data(node))
     for particle in view.feedback.particles:
         impacts.append({"id": particle.id, "age": particle.age, "x": particle.x, "height": particle.height, "node": node_data(particle.node)})
     row.merge({"attached_nodes": attached, "projectile_nodes": ordinary, "beam_nodes": beams, "trail_nodes": trails, "impact_nodes": impacts,

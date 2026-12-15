@@ -21,7 +21,7 @@
 |---|---|---:|---|
 | 站立轻连段（5段） | `light1` / `light2` / `light3` / `light4` / `light5` | 20 / 20 / 20 / 22 / 26 | 轻手→直拳→踢→重劈手刀→昭和飞踢收尾倒地；可逐段取消接重击/指令/必杀 |
 | 站立重连段（3段） | `heavy` / `heavy2` / `heavy3` | 28 / 20 / 24 | 重拳→踏步冲膝→重侧踹倒地；`heavy` / `heavy2` 可派生下一段或升击/下劈踢 |
-| 地面派生与特殊技 | `axe_kick` / `launcher` / `spin_heavy` / `tackle` / `crush` | 24 / 23 / 28 / 26 / 33 | `axe_kick` 为 `W+K` `overhead` 破蹲防；`launcher` 浮空追击；`crush` 站按 `O` 4+ tick 蓄力（`crush_charge` + `ultraman_fx_crush_charge` / 释出 `ultraman_fx_crush_wave`） |
+| 地面派生与特殊技 | `axe_kick` / `launcher` / `spin_heavy` / `tackle` / `crush` | 24 / 23 / 28 / 26 / 33 | `axe_kick` 为 `W+K` `overhead` 破蹲防；`launcher` 浮空追击；`crush` 站按 `O` 4+ tick 蓄力（`crush_charge_pulse` / 释出 `crush_release_wave`） |
 | 蹲姿连段与下段 | `crouch_light` / `crouch_light2` / `sweep` / `slide` | 18 / 18 / 28 / 26 | `crouch_light` → `crouch_light2` → `sweep` / `slide` / `low_pulse` |
 | 冲刺与反击 | `dash_light` / `dash_heavy` / `back_counter` / `dodge_counter` / `guard_counter` / `burst` | 20 / 12 / 22 / 20 / 24 / 18 | `guard_counter` 耗 1000 能量防反；`burst` 耗 2000 能量吹飞推开（挂接 `ultraman_fx_burst_wave`，无 `charge_aura`） |
 | 空中与追击 | `vertical_light` / `vertical_heavy` / `diagonal_light` / `diagonal_heavy` / `air_crush` / `dive` / `chase_light1` / `chase_light2` / `chase_end` | 18 / 21 / 20 / 23 / 20 / 19 / 20 / 16 / 16 | `chase_light1 → chase_light2 → chase_end` 砸地弹地衔接落地扫腿 |
@@ -53,5 +53,5 @@
 | `special` | 24..55 | 双掌合拢喷口（奥特水流） | `[69, 97]` / `[64, 98]` | `ultraman_fx_water_stream` |
 | `special2` | 35 | 高举前掷手腕（双发八分光轮） | `[55, 120]` | `ultraman_fx_twin_slash` |
 | `special3` | 32..79 | 十字交叉右手外缘（斯派修姆光线） | `[38, 102]` | `ultraman_fx_spacium_beam` |
-| `crush_charge` | sprite 0..2 | 后引蓄力右拳核心 | `[-20, 96] / [-26, 108] / [-24, 109]` | `ultraman_fx_crush_charge` |
+| `crush_charge` | sprite 0..2 | 后引蓄力右拳核心 | `[-20, 96] / [-26, 108] / [-24, 109]` | `crush_charge_pulse` |
 | `charge*` (Q) | 0 | 周身蓄能专用层 | `[0, 0]` | `ultraman_fx_q_charge_*` |

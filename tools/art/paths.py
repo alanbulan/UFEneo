@@ -4,8 +4,6 @@ from pathlib import PurePosixPath
 import re
 
 KINDS = {"hero", "kaiju", "dark_ultra", "form", "story"}
-LEGACY_KEYART = "art/archive/legacy-ui"
-PIXEL_PORTRAITS = "assets/ui/pixel_portraits"
 
 
 def asset_id(value):
@@ -18,21 +16,3 @@ def brief_path(character, kind):
     if kind not in KINDS:
         raise ValueError("Unknown character kind: " + str(kind))
     return str(PurePosixPath("art/shared/briefs/characters", kind, asset_id(character), "base.json"))
-
-
-def base_concept_dir(character):
-    return PurePosixPath("art/shared/legacy/concepts/characters", asset_id(character), "base")
-
-
-def base_concept_path(character, revision):
-    if not re.fullmatch(r"v\d{3}", revision):
-        raise ValueError("Use a version from v001 to v999")
-    return base_concept_dir(character) / revision / ("base-" + revision + ".png")
-
-
-def pixel_portrait_path(character):
-    return PurePosixPath(PIXEL_PORTRAITS, asset_id(character), "portrait.png")
-
-
-def legacy_character_dir(character):
-    return PurePosixPath(LEGACY_KEYART, "characters", asset_id(character))

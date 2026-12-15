@@ -1,17 +1,20 @@
 """运行时音频清单与文件的一致性检查；不代替听审。
 
 检查项：
-- runtime.json / battle_music.json / 动作音效清单引用的路径都存在；
+- 核对运行时、战斗音乐、投射物、图鉴音效和离线试听清单的路径；
 - 清单引用的每个文件可读、16 位 PCM、采样率与位深统一；
 - 清单引用的文件无静音、无削波、无异常短文件；未引用文件只列 orphan，不作为运行时硬门；
 - 同类（sfx/voice/music）内部响度极差不超过阈值；
-- 未被任何清单引用的音频文件单独列出。
+- 区分待装成品、制作素材和用途待复核的音频，检查 Godot 导入范围。
+- 按原视频路径核对 Flow 来源，单独提示缺失和哈希不符。
 
 输出 reports/audio-manifest.json，失败时退出码 1。
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 import wave
 from collections import Counter, defaultdict
@@ -24,8 +27,6 @@ AUDIO_ROOT = ROOT / "assets/audio"
 MANIFESTS = (
     "content/audio/runtime.json",
     "content/audio/battle_music.json",
-    "content/presentation/action_sounds.json",
-    "content/presentation/character_sounds.json",
     "content/presentation/projectile_audio.json",
 )
 # 同类响度极差上限（dB）。超过说明混音没统一。
@@ -59,16 +60,59 @@ def referenced() -> set:
         path = ROOT / name
         if path.is_file():
             collect_paths(read(path), found)
-    # 代码里直接拼的常量路径（接触音效按 kind 拼 sound.wav）。
-    contact = ROOT / "presentation/audio/contact_sound_library.gd"
-    if contact.is_file():
-        text = contact.read_text(encoding="utf-8")
-        marker = 'const ROOT := "'
-        if marker in text:
-            base = text.split(marker, 1)[1].split('"', 1)[0]
-            for kind in ("light", "heavy", "block", "special", "throw"):
-                found.add(base + kind + "/sound.wav")
+    found.update(read_catalogue_sounds())
     return found
+
+
+def read_catalogue_sounds() -> set[str]:
+    script = ROOT / "ui/kit/catalogue_sound.gd"
+    text = script.read_text(encoding="utf-8")
+    paths = set(re.findall(r'^const PICK_SOUND\s*:?=\s*"(res://[^"]+)"', text, re.M))
+    candidates = re.search(r'^const VOICE_CANDIDATES[^=]*=\s*\[([^\]]*)\]', text, re.M)
+    if candidates:
+        for tail in re.findall(r'"([a-zA-Z0-9_/-]+\.wav)"', candidates[1]):
+            for path in (AUDIO_ROOT / "characters").glob("*/" + tail):
+                paths.add("res://" + path.relative_to(ROOT).as_posix())
+    return paths
+
+
+def production_paths(unused: set[str], records: list[dict]) -> set[str]:
+    fields = {"path": "sha256", "file": "sha256", "source": "source_sha256", "source_file": "source_sha256",
+              "kits_input_file": "kits_input_sha256", "clean_raw_file": "clean_raw_sha256"}
+    hashes = defaultdict(set)
+
+    def collect(node):
+        if isinstance(node, list):
+            for item in node:
+                collect(item)
+        elif isinstance(node, dict):
+            for field, value in node.items():
+                if field in fields and isinstance(value, str):
+                    path = "res://" + value.removeprefix("res://")
+                    if path in unused:
+                        hashes[path].add(node.get(fields[field]))
+                elif isinstance(value, (list, dict)):
+                    collect(value)
+
+    collect(records)
+    return {path for path, expected in hashes.items()
+            if hashlib.sha256((ROOT / path.removeprefix("res://")).read_bytes()).hexdigest() in expected}
+
+
+def video_sources(records: list[dict]) -> dict:
+    expected = defaultdict(set)
+    for row in records:
+        if row.get("video_source"):
+            expected[row["video_source"]].add(row.get("video_sha256"))
+    missing = []
+    mismatched = []
+    for name, hashes in sorted(expected.items()):
+        path = ROOT / name.removeprefix("res://")
+        if not path.is_relative_to(ROOT / "art") or path.resolve() != path or not path.is_file():
+            missing.append(name)
+        elif hashes != {hashlib.sha256(path.read_bytes()).hexdigest()}:
+            mismatched.append(name)
+    return {"total": len(expected), "missing": missing, "mismatched": mismatched}
 
 
 def measure(path: Path) -> dict:
@@ -131,19 +175,38 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
     wanted = referenced()
+    records = read(ROOT / "content/audio/sources.json")["records"]
+    previews = read(ROOT / "content/presentation/character_sounds.json")["sounds"]
+    for sound in previews.values():
+        path = ROOT / sound["path"].removeprefix("res://")
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != sound["sha256"]:
+            errors.append("离线试听文件缺失或哈希不符：" + sound["path"])
+    pending = {row["path"] for row in records if row.get("runtime_status") == "pending_install"}
+    required = wanted | pending
+    videos = video_sources(records)
+    if videos["missing"] or videos["mismatched"]:
+        warnings.append(f"Flow 原视频共 {videos['total']} 个，缺失 {len(videos['missing'])} 个，"
+                        f"哈希不符 {len(videos['mismatched'])} 个。保留对应的制作音频。")
 
-    missing = sorted(p for p in wanted if not (ROOT / p.removeprefix("res://")).is_file())
-    for path in missing:
-        errors.append("清单引用但文件不存在：" + path)
+    excluded = tuple("res://" + marker.parent.relative_to(ROOT).as_posix() + "/"
+                     for marker in AUDIO_ROOT.rglob(".gdignore"))
+    for path in sorted(required):
+        if not (ROOT / path.removeprefix("res://")).is_file():
+            errors.append("清单引用但文件不存在：" + path)
+        elif path.startswith(excluded):
+            errors.append("运行或待装音频被 .gdignore 排除：" + path)
 
     on_disk = {
         "res://" + p.relative_to(ROOT).as_posix()
         for p in AUDIO_ROOT.rglob("*")
         if p.suffix.lower() in (".wav", ".ogg", ".mp3")
     }
-    orphans = sorted(on_disk - wanted)
+    verified = production_paths(on_disk - wanted, [*records, *previews.values()])
+    pending_only = pending & verified
+    production = verified - pending
+    orphans = sorted(on_disk - wanted - verified)
     for path in orphans:
-        warnings.append("磁盘有但清单未引用：" + path)
+        warnings.append("未匹配运行引用或制作台账哈希，需复核用途：" + path)
 
     metrics: list[dict] = []
     formats: Counter = Counter()
@@ -162,8 +225,6 @@ def main() -> int:
         data["path"] = path
         metrics.append(data)
         formats[(data["rate"], data["channels"], data["bits"])] += 1
-        # 中间制作源、分离轨和旧未引用文件不在运行时清单内，只列 orphan；
-        # 静音/削波/过短硬门只判清单实际引用的文件，避免把制作中间物冒充运行时缺陷。
         if path not in wanted:
             continue
         # OGG 没有解码器，peak/rms 为 None，跳过波形判据。
@@ -197,18 +258,21 @@ def main() -> int:
     report = {
         "files": len(metrics),
         "referenced": len(wanted),
+        "pending_install": sorted(pending_only),
+        "production": sorted(production),
+        "video_sources": videos,
         "orphans": orphans,
         "formats": {f"{r}Hz/{c}ch/{b}bit": n for (r, c, b), n in formats.items()},
         "loudness_spread_db": spreads,
         "errors": errors,
         "warnings": warnings,
-        "note": "只核对清单引用文件、格式、静音/削波/时长与同类响度离散度；未引用制作中间物只列 orphan；不代替人耳听审。",
+        "note": "pending_install 仅列未被运行清单复用的待装文件。production 为台账路径和 SHA-256 均匹配的制作素材。orphans 仅供复核，不能据此批删。波形检查不代替听审。",
     }
     output = ROOT / "reports/audio-manifest.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print(f"音频文件 {len(metrics)}，清单引用 {len(wanted)}，未引用 {len(orphans)}")
+    print(f"音频文件 {len(metrics)}，运行引用 {len(wanted)}，仅待装 {len(pending_only)}，制作素材 {len(production)}，待复核 {len(orphans)}")
     for message in errors:
         print("错误:", message)
     for message in warnings:

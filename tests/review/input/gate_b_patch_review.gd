@@ -8,7 +8,7 @@ func length_frames() -> int:return 1440
 func boxes(_frame: int) -> bool:return true
 func label(frame: int) -> String:
 	var part:=section(frame)
-	return ("初代 → 杰顿" if part%2==0 else "杰顿 → 初代")+" · "+["I+↖ 对站防·不可防","I+↖ 第3tick拆投","I+↖ 起跳避开","三级必杀KO·爆炸"][part/2]
+	return ("初代 → 杰顿" if part%2==0 else "杰顿 → 初代")+" · "+["前投对站防","前投第3tick拆投","起跳避开前投","三级必杀KO"][part/2]
 func prepare_match(sim: UfeMatchDirector) -> void:
 	active_player=section(review_frame)%2
 	capture_age=0
@@ -16,14 +16,13 @@ func prepare_match(sim: UfeMatchDirector) -> void:
 	sim.fighters[1].x=720 if section(review_frame)>=6 else 552
 	if section(review_frame)>=6:
 		sim.fighters[active_player].stats.energy=3000
-		sim.fighters[1-active_player].stats.hp=180
+		sim.fighters[1-active_player].stats.hp=int(sim.fighters[active_player].definition.moves.special3.damage)
 func sample(frame: int,sim: UfeMatchDirector) -> UfeInputFrame:
 	var age:=frame%180
 	var part:=section(frame)
 	var a:=UfeInputFrame.make();var b:=UfeInputFrame.make()
-	var facing:=sim.fighters[active_player].facing
 	if part<6:
-		if age==30:a=direction_skill_input("motion_41236",facing)
+		if age==30:a=UfeInputFrame.make(0,0,UfeInputFrame.THROW)
 		if part<2:b=UfeInputFrame.make(0,0,UfeInputFrame.GUARD)
 		elif part<4 and sim.fighters[1-active_player].state=="thrown":
 			capture_age+=1

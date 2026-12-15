@@ -49,8 +49,6 @@ func sample(frame: int,sim: UfeMatchDirector) -> UfeInputFrame:
 		if (age==25 and not fighter_audit) or (fighter_audit and not throw_sent and age>20 and f.state=="air" and b.state=="air"):
 			first=UfeInputFrame.make(0,0,UfeInputFrame.THROW)
 			throw_sent=true
-	elif action=="motion_41236":
-		if age==30:first=direction_skill_input(action,f.facing)
 	elif action=="dash_throw":
 		if age in [20,21,24,25]:first=UfeInputFrame.make(f.facing)
 		if age==29:first=UfeInputFrame.make(0,0,UfeInputFrame.THROW)

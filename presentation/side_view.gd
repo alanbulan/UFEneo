@@ -4,7 +4,6 @@ const GROUND := 304
 var simulation: UfeMatchDirector
 var show_boxes: bool = false
 var camera_x: int = 320
-var camera_lift: float = 0.0
 var grounded_origin_y: float = 0.0
 var camera_y: int = 0
 var camera_zoom: float = 1.0
@@ -15,27 +14,17 @@ var framing_zoom_safe_rect := UfeBattleFraming.SAFE
 var framing_zoom_safe_provider: Callable
 var framing_entities: Array[Sprite2D] = []
 var frame_bounds: Dictionary = {}
-var camera_config:Dictionary={}
 var fighters: Array[Sprite2D] = []
 var manifests: Array = []
 var textures: Dictionary = {}
 var models: Array = []
 var view_configs: Array = []
 var loaded_fighter_ids: Array=[]
-var backdrop: Sprite2D
-var stage_layers: Array = []
 var selected_stage: String="coastal-sunset"
 var layered_stage: UfeLayeredBattleStage
 var debug_overlay: Node2D
 var walk_review_clip: String = ""
-var projectile_sprites: Array[Sprite2D] = []
-var projectile_clips: Dictionary = {}
-var weapon_trails: Array[Sprite2D] = []
-var projectile_history:=UfeProjectileHistory.new()
-var attachment_trail_records:Dictionary={}
-var attached_effects: Array[Sprite2D] = []
-var attached_slots: Array = [[],[]]
-var status_overlays: Array[Sprite2D] = []
+var effects := UfeBattleEffects.new()
 var intro_tick: int = -1
 var ending_tick: int = 0
 var capture_view := UfeCaptureView.new()
@@ -52,15 +41,11 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_refresh_layout_framing)
-	if FileAccess.file_exists("res://content/presentation/camera_follow.json"):
-		camera_config=UfeContentDatabase.read_json("res://content/presentation/camera_follow.json")
-	if FileAccess.file_exists("res://content/presentation/phase3_projectiles.json"):
-		projectile_clips = UfeContentDatabase.read_json("res://content/presentation/phase3_projectiles.json")
+	effects.setup(self)
 	layered_stage=UfeLayeredBattleStage.new()
 	add_child(layered_stage)
 	layered_stage.set_as_top_level(true)
 	layered_stage.set_stage(selected_stage)
-	backdrop=layered_stage.sky
 	for f in simulation.fighters:
 		loaded_fighter_ids.append(f.definition.id)
 		var data: Dictionary = UfeContentDatabase.read_json("res://content/fighters/%s/definition.json" % f.definition.id)
@@ -84,22 +69,7 @@ func _ready() -> void:
 			assert(candidate_action in ["walk_forward","walk_back"],"候选审片仅允许前走和后走")
 			manifest.clips[candidate_action] = candidate
 		manifests.append(manifest)
-		var held_effect := Sprite2D.new()
-		var effect_material:=ShaderMaterial.new()
-		effect_material.shader=preload("res://presentation/effect_palette.gdshader")
-		held_effect.material=effect_material
-		held_effect.visible = false
-		add_child(held_effect)
-		attached_effects.append(held_effect)
-		attached_slots[fighters.size()-1].append(held_effect)
-		var status_fx := Sprite2D.new()
-		status_fx.z_index = 2
-		status_fx.visible = false
-		var status_mat := ShaderMaterial.new()
-		status_mat.shader = preload("res://presentation/effect_palette.gdshader")
-		status_fx.material = status_mat
-		add_child(status_fx)
-		status_overlays.append(status_fx)
+		effects.add_fighter()
 	debug_overlay = Node2D.new()
 	debug_overlay.z_index = 10
 	add_child(debug_overlay)
@@ -115,8 +85,8 @@ func _ready() -> void:
 
 func bind_match(value: UfeMatchDirector, preserve_feedback: bool = false) -> void:
 	if not is_same(simulation,value):
-		projectile_history.clear()
-		attachment_trail_records.clear()
+		effects.reset_match()
+		framing_entities.clear()
 		if feedback!=null and not preserve_feedback:feedback.reset_match()
 	simulation=value
 	for i in range(fighters.size()):
@@ -132,7 +102,6 @@ func set_stage(id: String) -> void:
 	selected_stage=UfeBattleStageCatalog.valid_id(id)
 	if layered_stage!=null:
 		layered_stage.set_stage(selected_stage)
-		backdrop=layered_stage.sky
 
 func update_view() -> void:
 	if simulation == null: return
@@ -141,8 +110,8 @@ func update_view() -> void:
 	@warning_ignore("integer_division")
 	camera_x = (simulation.fighters[0].x + simulation.fighters[1].x)/2
 	camera_y = 0
-	for layer in stage_layers:
-		layer.node.position.x = -posmod(int((camera_x-320)*float(layer.parallax)),int(layer.width))
+	var origin := Vector2(320 - camera_x, GROUND + camera_y)
+	var attachments: Array[Array] = []
 	for i in range(2):
 		var f := simulation.fighters[i]
 		var sprite := fighters[i]
@@ -195,214 +164,43 @@ func update_view() -> void:
 		var hit_jitter := 0
 		if simulation.hitstop>0 and f.state in ["hit","blockstun","crouch_blockstun","launch"]:
 			hit_jitter = 2 if simulation.tick%2==0 else -2
-		sprite.position = Vector2(f.x-camera_x+320+hit_jitter,GROUND-f.height)+capture_view.render_offset(self,i)
-		if i < status_overlays.size():
-			var status_fx := status_overlays[i]
-			var show_chill := chill_ticks > 0 and not bool(f.frame().get("conceal", false)) and projectile_clips.has("fx_status_chill")
-			status_fx.visible = show_chill
-			if show_chill:
-				var s_clip: Dictionary = projectile_clips["fx_status_chill"]
-				var s_path: String = s_clip.texture
-				if not textures.has(s_path): textures[s_path] = load(s_path)
-				status_fx.texture = textures[s_path]
-				status_fx.region_enabled = true
-				var s_idx := UfeEffectTimeline.phase(s_clip, simulation.tick, bool(s_clip.get("loop", true)))
-				var s_rect: Array = s_clip.rects[s_idx]
-				status_fx.region_rect = Rect2(s_rect[0], s_rect[1], s_rect[2], s_rect[3])
-				UfeEffectGeometry.apply_anchor(status_fx, s_clip, s_rect, f.facing)
-				status_fx.scale = UfeEffectGeometry.scale_for(s_clip)
-				status_fx.position = Vector2(f.x - camera_x + 320 + hit_jitter, GROUND - f.height + camera_y)
-				status_fx.z_index = sprite.z_index + 1
-				status_fx.modulate.a = chill_amount
-				(status_fx.material as ShaderMaterial).set_shader_parameter("palette_tint", Color.WHITE)
-	# 抬高镜头时世界向下平移；各背景层沿用原有视差比例。
-	backdrop.position.y = 0 # 最远背景沿用原来的零视差；不露出纹理上缘。
-	for layer in stage_layers:
-		layer.node.position.y = int(layer.base_y)+roundi(camera_y*float(layer.parallax))
+		var point := origin + Vector2(f.x + hit_jitter, -f.height)
+		sprite.position = point + capture_view.render_offset(self, i)
+		effects.sync_chill(i, sprite, point, simulation.tick, chill_amount)
+		attachments.append(attachments_for(i, animation))
 	capture_view.sync_events(self)
 	feedback.sync(simulation,camera_x,camera_y,manifests)
 	cinematic.sync(simulation,camera_x,camera_y)
-	backdrop.visible=true # 专用透明星云以最远星空打底，不能露出Viewport默认灰色。
-	for layer in stage_layers:layer.node.visible=not cinematic.active
-	while projectile_sprites.size()<simulation.projectiles.size():
-		var effect := Sprite2D.new()
-		var effect_material:=ShaderMaterial.new()
-		effect_material.shader=preload("res://presentation/effect_palette.gdshader")
-		effect.material=effect_material
-		effect.z_index = 3
-		add_child(effect)
-		projectile_sprites.append(effect)
-	for i in range(projectile_sprites.size()):
-		var effect := projectile_sprites[i]
-		effect.visible = not simulation.finished and i<simulation.projectiles.size()
-		if not effect.visible: continue
-		var p: Dictionary = simulation.projectiles[i]
-		effect.modulate.a=float(p.get("end_alpha",1000))/1000.0
-		if bool(p.get("beam",false)):
-			effect.visible=false
-			continue
-		if not projectile_clips.has(p.effect):
-			effect.visible = false
-			continue
-		var clip: Dictionary = UfeEffectGeometry.variant(projectile_clips[p.effect],int(p.get("level",1)))
-		var path: String = clip.texture
-		if not textures.has(path): textures[path] = load(path)
-		effect.texture = textures[path]
-		effect.region_enabled = true
-		@warning_ignore("integer_division")
-		var rect: Array = clip.rects[(int(p.age)/int(clip.ticks))%clip.rects.size()]
-		effect.region_rect = Rect2(rect[0],rect[1],rect[2],rect[3])
-		effect.position = Vector2(int(p.x)-camera_x+320,GROUND-int(p.height)+camera_y)
-		UfeEffectGeometry.apply_anchor(effect,clip,rect,int(p.facing))
-		# 斜向原生像素特效由素材决定方向；未声明的既有特效沿用旧旋转。
-		effect.rotation = 0.0 if str(clip.get("orientation",""))=="authored" else (PI/4 * (1 if int(p.facing)>0 else -1) if int(p.get("vy",0))<0 else 0.0)
-		effect.scale=UfeEffectGeometry.scale_for(p)*UfeEffectGeometry.scale_for(clip)
-		effect.z_index=1 if bool(projectile_clips[p.effect].get("behind_fighter",false)) else 3
-		var tint: Array = p.get("color",[1,1,1,1])
-		(effect.material as ShaderMaterial).set_shader_parameter("palette_tint",Color(float(tint[0]),float(tint[1]),float(tint[2]),float(tint[3])))
-	_update_weapon_trails()
-	_update_attached_effects()
+	framing_entities = effects.sync(simulation, origin, attachments)
 	_update_camera_framing()
 	if layered_stage!=null:layered_stage.sync(camera_x,camera_y,cinematic.active,camera_zoom,position)
 	super_state.sync(self)
 	debug_overlay.queue_redraw()
 
-func attachments_for(i:int) -> Array:
-	var f:=simulation.fighters[i]
-	var attachments:Array=f.frame().get("attachments",[])
-	# 演出与战斗保持原有的取帧时钟；只扩展同一帧中的挂件数量。
-	var ceremony:="intro" if intro_tick>=0 else f.state if simulation.finished else ""
-	if not ceremony.is_empty() and f.definition.state_frames.has(ceremony):
-		var sequence:Array=f.definition.state_frames[ceremony]
+func attachments_for(index: int, animation: Dictionary = {}) -> Array:
+	var fighter := simulation.fighters[index]
+	var frame := fighter.frame()
+	var attachments: Array = frame.get("attachments", [])
+	var ceremony := "intro" if intro_tick >= 0 else fighter.state if simulation.finished else ""
+	if not ceremony.is_empty() and fighter.definition.state_frames.has(ceremony):
+		var sequence: Array = fighter.definition.state_frames[ceremony]
 		if not sequence.is_empty():
-			var ceremony_frame:Dictionary=sequence[clampi(intro_tick if intro_tick>=0 else ending_tick,0,sequence.size()-1)]
-			if ceremony_frame.has("attachments"):attachments=ceremony_frame.attachments
-	var animation:=_animation(f,manifests[i])
-	# 清单附件只补表现；用新数组合并，不能向模拟帧的原数组追加。
-	var combined: Array=attachments.filter(func(a):return not a.has("sprite_range") or (int(f.frame().sprite)>=int(a.sprite_range[0]) and int(f.frame().sprite)<=int(a.sprite_range[1])))+animation.get("attachments",[])+capture_view.attachments_for(self,i)
-	var other: UfeFighter=simulation.fighters[1-i]
-	var holding: bool=other.state=="thrown" and int(other.combat.thrower)==i
-	return UfeChargeEffectPolicy.filter(f,manifests[i],combined,holding)
-
-func _update_attached_effects() -> void:
-	framing_entities.clear()
-	for i in range(fighters.size()):
-		var f := simulation.fighters[i]
-		var attachments:=attachments_for(i)
-		# 保留原来每人首槽的节点位置与绘制顺序，额外挂件按需扩池。
-		while attached_slots[i].size()<attachments.size():
-			var extra:=Sprite2D.new()
-			var palette:=ShaderMaterial.new()
-			palette.shader=preload("res://presentation/effect_palette.gdshader")
-			extra.material=palette
-			add_child(extra)
-			attached_slots[i].append(extra)
-			attached_effects.append(extra)
-		for slot in range(attached_slots[i].size()):
-			var effect:Sprite2D=attached_slots[i][slot]
-			effect.visible=slot<attachments.size()
-			if not effect.visible:continue
-			var a:Dictionary=attachments[slot]
-			if not projectile_clips.has(a.effect):
-				effect.visible=false
+			var age := intro_tick if intro_tick >= 0 else ending_tick
+			attachments = sequence[clampi(age, 0, sequence.size() - 1)].get("attachments", attachments)
+	if animation.is_empty():
+		animation = _animation(fighter, manifests[index])
+	var combined: Array = []
+	for attachment in attachments:
+		if attachment.has("sprite_range"):
+			var limits: Array = attachment.sprite_range
+			if int(frame.sprite) < int(limits[0]) or int(frame.sprite) > int(limits[1]):
 				continue
-			var clip:Dictionary=projectile_clips[a.effect]
-			effect.scale=UfeEffectGeometry.scale_for(a)*UfeEffectGeometry.scale_for(clip)
-			var path:String=clip.texture
-			if not textures.has(path):textures[path]=load(path)
-			effect.texture=textures[path]
-			effect.region_enabled=true
-			var r:Array=clip.rects[int(a.sprite)%clip.rects.size()]
-			effect.region_rect=Rect2(r[0],r[1],r[2],r[3])
-			UfeEffectGeometry.apply_anchor(effect,clip,r,int(a.get("facing",f.facing)))
-			effect.z_index=int(a.get("z_index",1 if bool(a.get("behind_fighter",clip.get("behind_fighter",false))) else 3))
-			var tint:Array=a.get("color",[1.0,1.0,1.0,1.0])
-			(effect.material as ShaderMaterial).set_shader_parameter("palette_tint",Color(float(tint[0]),float(tint[1]),float(tint[2]),float(tint[3])))
-			effect.position=Vector2(f.x+int(a.anchor[0])*f.facing-camera_x+320,GROUND-f.height-int(a.anchor[1])+camera_y)
-			if UfeBattleFraming.is_held_entity(a,clip):framing_entities.append(effect)
-
-func _update_weapon_trails() -> void:
-	var entries: Array=[]
-	var legacy_index:int=0
-	projectile_history.sync(simulation)
-	if not simulation.finished:
-		for p in simulation.projectiles:
-			# 成对残迹只播一次当前中点，不把双弧图复制到每刃历史点。
-			var pair_key: String=str(p.get("pair_trail_effect",""))
-			if projectile_clips.has(pair_key):
-				for peer in simulation.projectiles:
-					if int(peer.owner)!=int(p.owner) or str(peer.move)!=str(p.move) or str(peer.get("weapon_id",""))!=str(p.get("pair_trail_peer_id","")):continue
-					if int(peer.life)<=0 or is_same(peer,p):continue
-					@warning_ignore("integer_division")
-					var point: Array=[(int(p.x)+int(peer.x))/2,(int(p.height)+int(peer.height))/2]
-					entries.append({"key":pair_key,"point":point,"age":int(p.age),"facing":int(p.facing),"color":p.get("color",[1,1,1,1]),"native_anchor":true})
-					break
-			var key:=str(p.get("trail_effect",""))
-			if not projectile_clips.has(key):continue
-			for point in p.get("trail_points",[]):
-				entries.append({"key":key,"point":point,"age":int(p.age),"facing":int(p.facing),"color":p.get("color",[1,1,1,1]),"legacy_index":legacy_index})
-				legacy_index+=1
-			if not p.has("trail_points"):
-				for point in projectile_history.points_for(p):entries.append({"key":key,"point":point,"age":int(p.age),"facing":int(p.facing),"color":p.get("color",[1,1,1,1]),"native_anchor":true})
-		entries.append_array(_attachment_trail_entries())
-	else:attachment_trail_records.clear()
-	while weapon_trails.size()<entries.size():
-		var sprite:=Sprite2D.new()
-		var palette:=ShaderMaterial.new()
-		palette.shader=preload("res://presentation/effect_palette.gdshader")
-		sprite.material=palette
-		sprite.z_index=2
-		add_child(sprite)
-		weapon_trails.append(sprite)
-	for i in range(weapon_trails.size()):
-		var sprite:=weapon_trails[i]
-		sprite.visible=i<entries.size()
-		if not sprite.visible:continue
-		var e: Dictionary=entries[i]
-		var clip: Dictionary=projectile_clips[e.key]
-		sprite.z_index=1 if bool(clip.get("behind_fighter",false)) else 2
-		var path: String=clip.texture
-		if not textures.has(path):textures[path]=load(path)
-		sprite.texture=textures[path]
-		sprite.region_enabled=true
-		var phase_index:int=int(e.get("legacy_index",i))
-		@warning_ignore("integer_division")
-		var phase:int=(UfeEffectTimeline.phase(clip,int(e.age))+phase_index)%clip.rects.size() if bool(e.get("native_anchor",false)) else (int(e.age)/int(clip.ticks)+phase_index)%clip.rects.size()
-		var rect: Array=clip.rects[phase]
-		sprite.region_rect=Rect2(rect[0],rect[1],rect[2],rect[3])
-		if bool(e.get("native_anchor",false)):
-			UfeEffectGeometry.apply_anchor(sprite,clip,rect,int(e.facing))
-		else:sprite.offset=Vector2.ZERO
-		sprite.position=Vector2(int(e.point[0])-camera_x+320,GROUND-int(e.point[1])+camera_y)
-		sprite.flip_h=int(e.facing)<0
-		sprite.scale=UfeEffectGeometry.scale_for(clip)
-		sprite.modulate.a=0.35+0.15*(phase_index%4)
-		var tint: Array=e.color
-		(sprite.material as ShaderMaterial).set_shader_parameter("palette_tint",Color(float(tint[0]),float(tint[1]),float(tint[2]),float(tint[3])))
-
-func _attachment_trail_entries() -> Array:
-	var active:Dictionary={}
-	var entries:Array=[]
-	for index in range(simulation.fighters.size()):
-		var f:=simulation.fighters[index]
-		var attachments:=attachments_for(index)
-		for slot in range(attachments.size()):
-			var a:Dictionary=attachments[slot]
-			var trail:=str(a.get("trail_effect",""))
-			if not projectile_clips.has(trail):continue
-			var key:="%d/%d/%s/%s"%[index,slot,f.move_id,a.effect]
-			active[key]=true
-			if not attachment_trail_records.has(key):attachment_trail_records[key]={"points":[],"sample_tick":simulation.tick-2,"facing":f.facing}
-			var row:Dictionary=attachment_trail_records[key]
-			if int(row.facing)!=f.facing:row.points.clear();row.facing=f.facing
-			if simulation.tick-int(row.sample_tick)>=2:
-				row.points.push_front([f.x+f.facing*int(a.anchor[0]),f.height+int(a.anchor[1])])
-				row.sample_tick=simulation.tick
-				if row.points.size()>5:row.points.resize(5)
-			for point in row.points.slice(1):entries.append({"key":trail,"point":point,"age":f.move_tick,"facing":f.facing,"color":a.get("color",[1,1,1,1]),"native_anchor":true})
-	for key in attachment_trail_records.keys():
-		if not active.has(key):attachment_trail_records.erase(key)
-	return entries
+		combined.append(attachment)
+	combined.append_array(animation.get("attachments", []))
+	combined.append_array(capture_view.attachments_for(self, index))
+	var other := simulation.fighters[1 - index]
+	var holding: bool = other.state == "thrown" and int(other.combat.thrower) == index
+	return UfeChargeEffectPolicy.filter(fighter, manifests[index], combined, holding)
 
 func _sprite_bounds(sprite: Sprite2D) -> Rect2:
 	var region := sprite.region_rect if sprite.region_enabled else Rect2(Vector2.ZERO,sprite.texture.get_size())
@@ -453,7 +251,6 @@ func _update_camera_framing(recover_zoom: bool = true) -> void:
 	scale=Vector2.ONE*zoom
 	position=origin
 	framed_bounds=Rect2(bounds.position*zoom+origin,bounds.size*zoom)
-	camera_lift=0.0
 
 func _animation(f: UfeFighter, manifest: Dictionary) -> Dictionary:
 	if UfeThrowResolver.CurrentCapture.active(f):

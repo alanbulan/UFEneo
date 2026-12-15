@@ -30,7 +30,7 @@
 
 ## 赛罗专属特效家族（PixelFX 离线烘焙）
 
-来源：`tools/rebuild/ultraman-zero/fx-family-pixelfx-20261112-v1/bake.mjs` + `install.py`；上游 PixelFX 固定 commit `a8415968`，MIT，素材在 `assets/effects/ultraman-zero/fx-family-pixelfx-20261112-v1/`。
+来源：`tools/rebuild/ultraman-zero/fx-family-pixelfx-20261112-v1/bake.mjs` + `install.py`；上游 PixelFX 固定 commit `a8415968`，MIT，素材在 `assets/fx/phase3/ultraman-zero/fx-family-pixelfx-20261112-v1/`。
 
 - 技能段：`zero_fx_wide_beam` / `zero_fx_wide_hit`、`zero_fx_emerium_beam` / `zero_fx_emerium_hit`、`zero_fx_slugger_flight` / `_trail` / `_hit` / `_catch`。硬 Alpha、≤8 色板，亮芯 + 外焰/刃波 + 颗粒相位。
 - Q 蓄气：`zero_fx_q_charge_start`（9 帧）/ `zero_fx_q_charge`（24 帧）/ `zero_fx_q_charge_stop`（9 帧），已在 `content/presentation/charge_overlay_policy.json` 登记；只在真实 Q 起势/保持/收势出现，招式期间不出现周身蓄气圈。

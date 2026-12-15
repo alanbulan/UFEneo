@@ -1,4 +1,4 @@
-"""Install and verify Google Flow (Nano Banana) pixel-art VFX atlases for Zoffy.
+"""Install and verify shared and fighter-specific Google Flow pixel-art VFX atlases.
 
 Extracts luminous effects from pure black (#000000) backgrounds with clean
 binary Alpha {0, 255}, unpremultiplied vivid edge chroma, smart valley/cluster
@@ -168,7 +168,10 @@ def extract_video_black_frames(
     if not ffmpeg_exe:
         raise RuntimeError("ffmpeg is required to extract video FX flipbooks")
 
-    with tempfile.TemporaryDirectory(prefix="fx_vid_") as tmpdir:
+    work = ROOT / "reports"
+    if work.resolve() != work:
+        raise ValueError(f"Unexpected extraction directory: {work}")
+    with tempfile.TemporaryDirectory(dir=work, prefix="fx_vid_") as tmpdir:
         out_pat = str(Path(tmpdir) / "f_%04d.png")
         subprocess.run(
             [ffmpeg_exe, "-loglevel", "error", "-i", str(video_path), "-vf", f"fps={int(fps)}", out_pat],
@@ -1474,7 +1477,7 @@ def specs_catalog() -> list[EffectSpec]:
         # =====================================================================
         EffectSpec(
             id="impact_feedback_light",
-            texture="res://assets/effects/shared/impact_feedback_light/atlas.png",
+            texture="res://assets/fx/phase3/shared/impact_feedback_light/atlas.png",
             flow_key="shared_impact_light",
             source_path="art/shared/sources/e031808820ef38d9beab7dda96635ba3d8ca955a5604bf98ba74a6fb17e3ce25.png",
             layout="2x2", cell=(64, 64), anchor=(32, 32), fit="burst",
@@ -1484,7 +1487,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="impact_feedback_heavy",
-            texture="res://assets/effects/shared/impact_feedback_heavy/atlas.png",
+            texture="res://assets/fx/phase3/shared/impact_feedback_heavy/atlas.png",
             flow_key="shared_impact_heavy",
             source_path="art/shared/sources/8926c81ad312f463b560f783c9ea17c05d40962a39d8eeef3c5b8bf8f3c82bd8.png",
             layout="2x2", cell=(64, 64), anchor=(32, 32), fit="burst",
@@ -1494,7 +1497,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="impact_feedback_crush",
-            texture="res://assets/effects/shared/impact_feedback_crush/atlas.png",
+            texture="res://assets/fx/phase3/shared/impact_feedback_crush/atlas.png",
             flow_key="shared_impact_crush",
             source_path="art/fighters/ultraman/flow-20261124/fx/melee_sparks/nb-1.jpg",
             layout="1x4", cell=(80, 80), anchor=(40, 40), fit="burst",
@@ -1504,7 +1507,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="impact_light",
-            texture="res://assets/effects/shared/impact_light/sprite-sheet-alpha.png",
+            texture="res://assets/fx/phase3/shared/impact_light/sprite-sheet-alpha.png",
             flow_key="shared_impact_light_fallback",
             source_path="art/shared/sources/e031808820ef38d9beab7dda96635ba3d8ca955a5604bf98ba74a6fb17e3ce25.png",
             layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
@@ -1513,7 +1516,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="impact_heavy",
-            texture="res://assets/effects/shared/impact_heavy/sprite-sheet-alpha.png",
+            texture="res://assets/fx/phase3/shared/impact_heavy/sprite-sheet-alpha.png",
             flow_key="shared_impact_heavy_fallback",
             source_path="art/shared/sources/8926c81ad312f463b560f783c9ea17c05d40962a39d8eeef3c5b8bf8f3c82bd8.png",
             layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
@@ -1522,7 +1525,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="impact_guard",
-            texture="res://assets/effects/shared/impact_light/variants/guard.png",
+            texture="res://assets/fx/phase3/shared/impact_light/variants/guard.png",
             flow_key="shared_impact_guard",
             source_path="art/shared/sources/a13f7e56927f3a2920a3cbc930499c4ca96a21f9f6dd640f9f58208ef2a2e73d.png",
             layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
@@ -1531,14 +1534,14 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="crush_charge_pulse",
-            texture="res://assets/effects/shared/crush_charge_pulse/atlas.png",
+            texture="res://assets/fx/phase3/shared/crush_charge_pulse/atlas.png",
             flow_key="crush_charge", layout="1x4", cell=(64, 64), anchor=(32, 32),
             fit="sequence_center", ticks=2, loop=False, dedicated_to=None, target_registry="both",
             color_parameter=True, scale_mult=0.82, frame_map=[0, 1, 2, 3],
         ),
         EffectSpec(
             id="crush_release_wave",
-            texture="res://assets/effects/shared/crush_release_wave/atlas.png",
+            texture="res://assets/fx/phase3/shared/crush_release_wave/atlas.png",
             flow_key="shared_crush_wave",
             source_path="art/fighters/ultraman/flow-20261124/fx/crush_wave/nb-1.jpg",
             layout="1x4", cell=(128, 104), anchor=(12, 52), fit="left_center",
@@ -1557,7 +1560,7 @@ def specs_catalog() -> list[EffectSpec]:
         # =====================================================================
         EffectSpec(
             id="beam_start",
-            texture="res://assets/effects/shared/beam_start/sprite-sheet-alpha.png",
+            texture="res://assets/fx/phase3/shared/beam_start/sprite-sheet-alpha.png",
             flow_key="shared_beam_start",
             source_path="art/shared/sources/06a04648a3b1789ef9246afc29930c8bc48c5bb8d4dbe9393033270a7eb68185.png",
             layout="2x2", cell=(128, 128), anchor=(24, 64), fit="left_center",
@@ -1565,14 +1568,14 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="beam_hit",
-            texture="res://assets/effects/shared/beam_hit/sprite-sheet-alpha.png",
+            texture="res://assets/fx/phase3/shared/beam_hit/sprite-sheet-alpha.png",
             flow_key="explosion_blue", layout="1x4", cell=(64, 64), anchor=(32, 32),
             fit="burst", ticks=2, loop=False, dedicated_to=None, target_registry="both",
             color_parameter=True, frame_map=[0, 1, 2, 3],
         ),
         EffectSpec(
             id="special_arrow",
-            texture="res://assets/effects/shared/arrow/atlas.png",
+            texture="res://assets/fx/phase3/shared/arrow/atlas.png",
             flow_key="shared_arrow",
             source_path="art/shared/sources/e6096ad2cc8e0287ab5e8b1eda2528c1383d35f8e31cc49f75abf431788bbdc1.png",
             layout="2x2", cell=(80, 52), anchor=(16, 26), fit="left_center",
@@ -1580,13 +1583,13 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="special_spiral",
-            texture="res://assets/effects/shared/spiral/atlas.png",
+            texture="res://assets/fx/phase3/shared/spiral/atlas.png",
             flow_key="hand_charge", layout="1x4", cell=(96, 96), anchor=(48, 48),
             fit="burst", ticks=3, loop=True, dedicated_to=None, color_parameter=True,
         ),
         EffectSpec(
             id="special_rings",
-            texture="res://assets/effects/shared/rings/atlas.png",
+            texture="res://assets/fx/phase3/shared/rings/atlas.png",
             flow_key="shared_rings",
             source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
             layout="2x2", cell=(128, 128), anchor=(64, 64), fit="burst",
@@ -1594,7 +1597,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="special_barrier",
-            texture="res://assets/effects/shared/barrier/atlas.png",
+            texture="res://assets/fx/phase3/shared/barrier/atlas.png",
             flow_key="barrier_v2", layout="1x4", cell=(112, 160), anchor=(16, 80),
             fit="barrier", barrier_bounds=(-6, -60, 88, 120),
             ticks=3, loop=True, dedicated_to=None, color_parameter=True,
@@ -1602,7 +1605,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="special_teleport",
-            texture="res://assets/effects/shared/teleport/atlas.png",
+            texture="res://assets/fx/phase3/shared/teleport/atlas.png",
             flow_key="shared_teleport",
             source_path="art/shared/sources/eb7b547a1837ee0dfd330bae99606a4dffbc1bf6d77e2e1fcacb7e736fc00db5.png",
             layout="2x2", cell=(192, 192), anchor=(96, 96), fit="burst",
@@ -1614,7 +1617,7 @@ def specs_catalog() -> list[EffectSpec]:
         # =====================================================================
         EffectSpec(
             id="zoffy_fx_q_charge_start",
-            texture="res://assets/effects/zoffy/q_charge_192_start/atlas.png",
+            texture="res://assets/fx/phase3/zoffy/q_charge_192_start/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
@@ -1624,7 +1627,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="zoffy_fx_q_charge",
-            texture="res://assets/effects/zoffy/q_charge_192/atlas.png",
+            texture="res://assets/fx/phase3/zoffy/q_charge_192/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=2, loop=True, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
@@ -1634,7 +1637,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="zoffy_fx_q_charge_stop",
-            texture="res://assets/effects/zoffy/q_charge_192_stop/atlas.png",
+            texture="res://assets/fx/phase3/zoffy/q_charge_192_stop/atlas.png",
             flow_key="q_charge_ring_v2", layout="2x2", cell=(208, 208), anchor=(104, 198),
             fit="bottom_center", ticks=1, loop=False, full_frame=True, behind_fighter=True,
             scale_mult=0.90, black_thresh=24, palette_colors=32, exclude_fighter="zoffy",
@@ -2051,7 +2054,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ultraman_fx_slash_flight",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_flight.png",
             flow_key="orig_slash",
-            source_path="assets/effects/slash/atlas.png",
+            source_path="assets/fx/phase3/slash/atlas.png",
             layout="atlas_4", cell=(72, 72), anchor=(36, 36), fit="sequence_center",
             ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False, emission_anchor=True,
             inner_hollow_ellipse=(10.0, 3.0),
@@ -2061,7 +2064,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ultraman_fx_slash_charge",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_charge.png",
             flow_key="orig_slash_charge",
-            source_path="assets/effects/slash_charge/atlas.png",
+            source_path="assets/fx/phase3/slash_charge/atlas.png",
             layout="atlas_4", cell=(64, 64), anchor=(32, 32), fit="sequence_center",
             ticks=2, loop=True, dedicated_to="ultraman", color_parameter=True,
             inner_hollow_ellipse=(6.0, 2.0),
@@ -2071,7 +2074,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ultraman_fx_twin_slash",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_twin_slash.png",
             flow_key="orig_slash",
-            source_path="assets/effects/slash/atlas.png",
+            source_path="assets/fx/phase3/slash/atlas.png",
             layout="twin_slash", cell=(112, 80), anchor=(56, 40), fit="presized",
             ticks=2, loop=True, dedicated_to="ultraman", color_parameter=False,
             tint_rgb=(175, 232, 255), tint_strength=0.25, frame_map=[0, 1, 2, 3],
@@ -2080,7 +2083,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ultraman_fx_slash_trail",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_slash_trail.png",
             flow_key="orig_slash",
-            source_path="assets/effects/slash/atlas.png",
+            source_path="assets/fx/phase3/slash/atlas.png",
             layout="slash_trail", cell=(72, 48), anchor=(42, 24), fit="presized",
             ticks=2, loop=True, dedicated_to="ultraman", color_parameter=True,
             tint_rgb=(160, 224, 255), tint_strength=0.35, frame_map=[0, 1, 2, 3],
@@ -2098,7 +2101,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ultraman_fx_burst_wave",
             texture="res://assets/fx/phase3/ultraman/ultraman_fx_burst_wave.png",
             flow_key="orig_omega_burst",
-            source_path="assets/effects/ultraman-omega/burst_ring/atlas.png",
+            source_path="assets/fx/phase3/ultraman-omega/burst_ring/atlas.png",
             layout="atlas_4", cell=(192, 192), anchor=(96, 104), fit="burst",
             ticks=2, loop=False, dedicated_to="ultraman", color_parameter=False,
             scale_mult=0.72, frame_map=[0, 0, 1, 1, 2, 2, 3, 3],
@@ -2125,7 +2128,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="ultraman_catch_ring_form_back",
-            texture="res://assets/effects/ultraman/catch_ring_form_back/atlas.png",
+            texture="res://assets/fx/phase3/ultraman/catch_ring_form_back/atlas.png",
             flow_key="shared_rings",
             source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
             layout="ring_half_back", cell=(128, 128), anchor=(64, 125), fit="presized",
@@ -2133,7 +2136,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="ultraman_catch_ring_form_front",
-            texture="res://assets/effects/ultraman/catch_ring_form_front/atlas.png",
+            texture="res://assets/fx/phase3/ultraman/catch_ring_form_front/atlas.png",
             flow_key="shared_rings",
             source_path="art/shared/sources/b5c2d62b1aafa5c2e0bad010aa7002014070044863bceaf2563ce650ae486c53.png",
             layout="ring_half_front", cell=(128, 128), anchor=(64, 125), fit="presized",
@@ -2299,7 +2302,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="zetton_shield_push",
-            texture="res://assets/effects/zetton/shield_push/atlas.png",
+            texture="res://assets/fx/phase3/zetton/shield_push/atlas.png",
             flow_key="zt_barrier_wave",
             source_path="art/fighters/zetton/flow-20261124/fx/barrier_wave/nb-1.jpg",
             layout="1x4", cell=(96, 96), anchor=(48, 48), fit="burst",
@@ -2312,7 +2315,7 @@ def specs_catalog() -> list[EffectSpec]:
         # =====================================================================
         EffectSpec(
             id="seven_fx_wide1",
-            texture="res://assets/effects/ultraseven/fx_wide1/atlas.png",
+            texture="res://assets/fx/phase3/ultraseven/fx_wide1/atlas.png",
             flow_key="wide_beam_v4",
             source_path="art/fighters/ultraseven/flow-20261125/fx/wide_beam_v4.png",
             layout="4x1",
@@ -2324,7 +2327,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="seven_fx_wide2",
-            texture="res://assets/effects/ultraseven/fx_wide2/atlas.png",
+            texture="res://assets/fx/phase3/ultraseven/fx_wide2/atlas.png",
             flow_key="wide_beam_v4",
             source_path="art/fighters/ultraseven/flow-20261125/fx/wide_beam_v4.png",
             layout="4x1",
@@ -2336,7 +2339,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="seven_fx_emerium",
-            texture="res://assets/effects/ultraseven/seven-emerium-super-pixelfx-20261102-v1/seven_fx_emerium/atlas.png",
+            texture="res://assets/fx/phase3/ultraseven/seven-emerium-super-pixelfx-20261102-v1/seven_fx_emerium/atlas.png",
             flow_key="emerium_beam_v4",
             source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v4.png",
             layout="4x1", cell=(720, 88), anchor=(12, 44),
@@ -2347,7 +2350,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="seven_beam_core",
-            texture="res://assets/effects/ultraseven/seven_beam_core/atlas.png",
+            texture="res://assets/fx/phase3/ultraseven/seven_beam_core/atlas.png",
             flow_key="emerium_beam_v4",
             source_path="art/fighters/ultraseven/flow-20261125/fx/emerium_beam_v4.png",
             layout="4x1", cell=(476, 44), anchor=(12, 22),
@@ -2359,7 +2362,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="seven_shake_pixelfx_beam",
-            texture="res://assets/effects/ultraseven/seven-shake-pixelfx-20261102-v1/seven_shake_pixelfx_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraseven/seven-shake-pixelfx-20261102-v1/seven_shake_pixelfx_beam/atlas.png",
             flow_key="stop_ray_v4",
             source_path="art/fighters/ultraseven/flow-20261125/fx/stop_ray_v4.png",
             layout="4x1", cell=(336, 88), anchor=(12, 44),
@@ -2370,7 +2373,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="gaia_fx_stream_beam",
-            texture="res://assets/effects/ultraman-gaia/stream_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-gaia/stream_beam/atlas.png",
             flow_key="photon_stream_v4",
             source_path="art/fighters/ultraman-gaia/flow-20261125/fx/photon_stream_v4.png",
             layout="4x1", cell=(592, 144), anchor=(12, 72),
@@ -2382,7 +2385,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="gaia_fx_crusher_beam",
-            texture="res://assets/effects/ultraman-gaia/crusher_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-gaia/crusher_beam/atlas.png",
             flow_key="photon_crusher_v4",
             source_path="art/fighters/ultraman-gaia/flow-20261125/fx/photon_crusher_v4.png",
             layout="4x1", cell=(584, 144), anchor=(12, 72),
@@ -2394,7 +2397,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="king_fx_flasher_beam",
-            texture="res://assets/effects/ultraman-king/flasher_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-king/flasher_beam/atlas.png",
             flow_key="king_flasher_v4",
             source_path="art/fighters/ultraman-king/flow-20261125/fx/king_flasher_v4.png",
             layout="4x1", cell=(512, 108), anchor=(12, 54),
@@ -2405,7 +2408,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="king_fx_rebirth_beam",
-            texture="res://assets/effects/ultraman-king/rebirth_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-king/rebirth_beam/atlas.png",
             flow_key="king_rebirth_v4",
             source_path="art/fighters/ultraman-king/flow-20261125/fx/king_rebirth_v4.png",
             layout="4x1", cell=(716, 160), anchor=(12, 80),
@@ -2416,7 +2419,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="mother_fx_ray_beam",
-            texture="res://assets/effects/mother-of-ultra/ray_beam/atlas.png",
+            texture="res://assets/fx/phase3/mother-of-ultra/ray_beam/atlas.png",
             flow_key="mother_ray_v4",
             source_path="art/fighters/mother-of-ultra/flow-20261125/fx/mother_ray_v4.png",
             layout="4x1", cell=(392, 96), anchor=(12, 48),
@@ -2428,7 +2431,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="mother_fx_buster_beam",
-            texture="res://assets/effects/mother-of-ultra/buster_beam/atlas.png",
+            texture="res://assets/fx/phase3/mother-of-ultra/buster_beam/atlas.png",
             flow_key="mother_buster_v4",
             source_path="art/fighters/mother-of-ultra/flow-20261125/fx/mother_buster_v4.png",
             layout="4x1", cell=(600, 144), anchor=(12, 72),
@@ -2440,7 +2443,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="father_fx_beam",
-            texture="res://assets/effects/father-of-ultra/fx-family-20261112-v1/beam/atlas.png",
+            texture="res://assets/fx/phase3/father-of-ultra/fx-family-20261112-v1/beam/atlas.png",
             flow_key="father_beam_v4",
             source_path="art/fighters/father-of-ultra/flow-20261125/fx/father_beam_v4.png",
             layout="4x1", cell=(516, 124), anchor=(12, 62),
@@ -2478,7 +2481,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="justice_fx_beam",
-            texture="res://assets/effects/ultraman-justice/fx-family-20261112-v1/beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-justice/fx-family-20261112-v1/beam/atlas.png",
             flow_key="justice_beam_v4",
             source_path="art/fighters/ultraman-justice/flow-20261125/fx/justice_beam_v4.png",
             layout="4x1", cell=(676, 144), anchor=(12, 72),
@@ -2529,7 +2532,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="zero_fx_wide_beam",
-            texture="res://assets/effects/ultraman-zero/fx-family-pixelfx-20261112-v1/wide_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-zero/fx-family-pixelfx-20261112-v1/wide_beam/atlas.png",
             flow_key="zero_wide_v4",
             source_path="art/fighters/ultraman-zero/flow-20261125/fx/zero_wide_v4.png",
             layout="4x1", cell=(452, 104), anchor=(12, 52),
@@ -2540,7 +2543,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="zero_fx_emerium_beam",
-            texture="res://assets/effects/ultraman-zero/fx-family-pixelfx-20261112-v1/emerium_beam/atlas.png",
+            texture="res://assets/fx/phase3/ultraman-zero/fx-family-pixelfx-20261112-v1/emerium_beam/atlas.png",
             flow_key="zero_emerium_v4",
             source_path="art/fighters/ultraman-zero/flow-20261125/fx/zero_emerium_v4.png",
             layout="4x1", cell=(452, 88), anchor=(12, 44),
@@ -2552,7 +2555,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="black_king_fx2_ranged_loop",
-            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_480_2/atlas.png",
+            texture="res://assets/fx/phase3/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_480_2/atlas.png",
             flow_key="heat_beam_v4",
             source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v4.png",
             layout="4x1", cell=(528, 96), anchor=(12, 48),
@@ -2563,7 +2566,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="black_king_fx2_super1_loop",
-            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_1/atlas.png",
+            texture="res://assets/fx/phase3/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_1/atlas.png",
             flow_key="heat_beam_v4",
             source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v4.png",
             layout="4x1", cell=(688, 96), anchor=(12, 48),
@@ -2574,7 +2577,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="black_king_fx2_super2_loop",
-            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_2/atlas.png",
+            texture="res://assets/fx/phase3/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_2/atlas.png",
             flow_key="heat_beam_v4",
             source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v4.png",
             layout="4x1", cell=(688, 136), anchor=(12, 68),
@@ -2586,7 +2589,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="black_king_fx2_super3_loop",
-            texture="res://assets/effects/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_3/atlas.png",
+            texture="res://assets/fx/phase3/black_king/heatbeam-pixelfx-20261102-v1/black_king_heat_pixelfx_640_3/atlas.png",
             flow_key="heat_beam_v4",
             source_path="art/fighters/black_king/flow-20261125/fx/heat_beam_v4.png",
             layout="4x1", cell=(688, 176), anchor=(12, 88),
@@ -2599,7 +2602,7 @@ def specs_catalog() -> list[EffectSpec]:
         ),
         EffectSpec(
             id="ex_gomora_line_flight",
-            texture="res://assets/effects/ex_gomora/line_wave_pixelfx_20261102_v3/atlas.png",
+            texture="res://assets/fx/phase3/ex_gomora/line_wave_pixelfx_20261102_v3/atlas.png",
             flow_key="oscillatory_wave_v4",
             source_path="art/fighters/ex_gomora/flow-20261125/fx/oscillatory_wave_v4.png",
             layout="4x1", cell=(384, 128), anchor=(12, 64),
@@ -2860,7 +2863,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_saw_flight",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_saw_flight.png",
             flow_key="jack_orig_saw",
-            source_path="assets/effects/ultraman-jack/saw_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/saw_flight/atlas.png",
             layout="atlas_4", cell=(80, 64), anchor=(40, 32),
             fit="sequence_center", ticks=2, loop=True,
             dedicated_to="ultraman-jack", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -2871,7 +2874,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_saw_trail",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_saw_trail.png",
             flow_key="jack_orig_saw",
-            source_path="assets/effects/ultraman-jack/saw_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/saw_flight/atlas.png",
             layout="atlas_4", cell=(80, 56), anchor=(46, 28),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.84,
             dedicated_to="ultraman-jack", color_parameter=False, palette_colors=28,
@@ -2893,7 +2896,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_lance_flight",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_lance_flight.png",
             flow_key="jack_orig_lance",
-            source_path="assets/effects/ultraman-jack/lance2_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/lance2_flight/atlas.png",
             layout="atlas_4", cell=(224, 64), anchor=(112, 32),
             fit="sequence_center", ticks=2, loop=True, black_thresh=16, sat_scale=1.10,
             dedicated_to="ultraman-jack", color_parameter=False, emission_anchor=True, palette_colors=32,
@@ -2903,7 +2906,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_lance_trail",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_lance_trail.png",
             flow_key="jack_orig_lance_trail",
-            source_path="assets/effects/ultraman-jack/lance2_trail/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/lance2_trail/atlas.png",
             layout="atlas_4", cell=(192, 64), anchor=(112, 32),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, black_thresh=16,
             dedicated_to="ultraman-jack", color_parameter=False, palette_colors=28,
@@ -2924,7 +2927,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_spark_flight",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_spark_flight.png",
             flow_key="jack_orig_spark",
-            source_path="assets/effects/ultraman-jack/spark2_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/spark2_flight/atlas.png",
             layout="atlas_4", cell=(72, 64), anchor=(24, 32),
             fit="sequence_center", ticks=2, loop=True, black_thresh=16, sat_scale=1.12,
             dedicated_to="ultraman-jack", color_parameter=False, emission_anchor=True, palette_colors=32,
@@ -2934,7 +2937,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_spark_trail",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_spark_trail.png",
             flow_key="jack_orig_spark_trail",
-            source_path="assets/effects/ultraman-jack/spark2_trail/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/spark2_trail/atlas.png",
             layout="atlas_4", cell=(112, 56), anchor=(68, 28),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, black_thresh=16,
             dedicated_to="ultraman-jack", color_parameter=False, palette_colors=28,
@@ -3049,7 +3052,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="jack_fx_cinerama_beam",
             texture="res://assets/fx/phase3/ultraman-jack/jack_fx_cinerama_beam.png",
             flow_key="jack_orig_cinerama",
-            source_path="assets/effects/ultraman-jack/cinerama_beam/atlas.png",
+            source_path="assets/fx/phase3/ultraman-jack/cinerama_beam/atlas.png",
             layout="atlas_4", cell=(716, 176), anchor=(12, 88),
             fit="left_beam", max_beam_reach=680, ticks=1, loop=False, full_frame=True, emission_anchor=True,
             dedicated_to="ultraman-jack", color_parameter=False, palette_colors=32,
@@ -3167,7 +3170,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="father_fx_arrow_flight",
             texture="res://assets/fx/phase3/father-of-ultra/father_fx_arrow_flight.png",
             flow_key="father_orig_crescent",
-            source_path="assets/effects/father-of-ultra/fx-family-20261112-v1/arrow_flight/atlas.png",
+            source_path="assets/fx/phase3/father-of-ultra/fx-family-20261112-v1/arrow_flight/atlas.png",
             layout="atlas_4", cell=(88, 72), anchor=(24, 36),
             fit="left_center", ticks=2, loop=True, black_thresh=16,
             dedicated_to="father-of-ultra", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -3368,7 +3371,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ace_fx_horiz_blade_flight",
             texture="res://assets/fx/phase3/ultraman-ace/ace_fx_horiz_blade_flight.png",
             flow_key="ace_orig_ultra_disc",
-            source_path="assets/effects/ultraman-ace/ultra_disc_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-ace/ultra_disc_flight/atlas.png",
             layout="atlas_4", cell=(96, 48), anchor=(48, 24),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.96,
             dedicated_to="ultraman-ace", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -3379,7 +3382,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ace_fx_horiz_blade_trail",
             texture="res://assets/fx/phase3/ultraman-ace/ace_fx_horiz_blade_trail.png",
             flow_key="ace_orig_ultra_disc_trail",
-            source_path="assets/effects/ultraman-ace/ultra_disc_trail/atlas.png",
+            source_path="assets/fx/phase3/ultraman-ace/ultra_disc_trail/atlas.png",
             layout="atlas_4", cell=(104, 48), anchor=(58, 24),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.88,
             dedicated_to="ultraman-ace", color_parameter=False, palette_colors=28,
@@ -3411,7 +3414,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ace_fx_multi_cut_flight",
             texture="res://assets/fx/phase3/ultraman-ace/ace_fx_multi_cut_flight.png",
             flow_key="ace_orig_saw",
-            source_path="assets/effects/ultraman-ace/ace_saw_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-ace/ace_saw_flight/atlas.png",
             layout="atlas_4", cell=(108, 56), anchor=(54, 28),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.96,
             dedicated_to="ultraman-ace", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -3422,7 +3425,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ace_fx_multi_cut_diag_flight",
             texture="res://assets/fx/phase3/ultraman-ace/ace_fx_multi_cut_diag_flight.png",
             flow_key="ace_orig_vblade",
-            source_path="assets/effects/ultraman-ace/vertical_blade_flight/atlas.png",
+            source_path="assets/fx/phase3/ultraman-ace/vertical_blade_flight/atlas.png",
             layout="atlas_4", cell=(104, 112), anchor=(52, 56),
             fit="sequence_center", rotate_deg=24.0, ticks=2, loop=True, scale_mult=0.96,
             dedicated_to="ultraman-ace", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -3433,7 +3436,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="ace_fx_multi_cut_trail",
             texture="res://assets/fx/phase3/ultraman-ace/ace_fx_multi_cut_trail.png",
             flow_key="ace_orig_saw_trail",
-            source_path="assets/effects/ultraman-ace/ace_saw_trail/atlas.png",
+            source_path="assets/fx/phase3/ultraman-ace/ace_saw_trail/atlas.png",
             layout="atlas_4", cell=(112, 48), anchor=(62, 24),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.86,
             dedicated_to="ultraman-ace", color_parameter=False, palette_colors=28,
@@ -3555,7 +3558,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="taro_fx_slice_flight",
             texture="res://assets/fx/phase3/ultraman-taro/taro_fx_slice_flight.png",
             flow_key="taro_orig_cutter",
-            source_path="assets/effects/ultraman-taro/cutter_blades/atlas.png",
+            source_path="assets/fx/phase3/ultraman-taro/cutter_blades/atlas.png",
             layout="atlas_4", cell=(104, 64), anchor=(52, 32),
             fit="sequence_center", ticks=2, loop=True, scale_mult=0.96,
             dedicated_to="ultraman-taro", color_parameter=False, emission_anchor=True, palette_colors=28,
@@ -3566,7 +3569,7 @@ def specs_catalog() -> list[EffectSpec]:
             id="taro_fx_slice_trail",
             texture="res://assets/fx/phase3/ultraman-taro/taro_fx_slice_trail.png",
             flow_key="taro_orig_cutter_trail",
-            source_path="assets/effects/ultraman-taro/cutter_trail/atlas.png",
+            source_path="assets/fx/phase3/ultraman-taro/cutter_trail/atlas.png",
             layout="atlas_4", cell=(104, 48), anchor=(58, 24),
             fit="head_right", ticks=2, loop=True, trail_trim_head=True, scale_mult=0.86,
             dedicated_to="ultraman-taro", color_parameter=False, palette_colors=28,
@@ -3770,7 +3773,7 @@ def run(*, write: bool, check: bool, only: set[str] | None, audit_vfx: bool = Fa
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="Process all Zoffy Flow FX entries")
+    parser.add_argument("--all", action="store_true", help="Process all shared and fighter-specific Flow FX entries")
     parser.add_argument("--id", action="append", default=[], help="Process specific FX id(s)")
     parser.add_argument("--write", action="store_true", help="Write PNG atlases and update phase3_projectiles.json")
     parser.add_argument("--check", action="store_true", help="Deterministically verify atlases, SHA-256, and registry")

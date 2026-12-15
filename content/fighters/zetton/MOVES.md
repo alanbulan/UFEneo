@@ -22,7 +22,7 @@
 |---|---|---:|---|
 | 站立轻连段（5段） | `light1` / `light2` / `light3` / `light4` / `light5` | 28 / 29 / 32 / 22 / 26 | 轻爪→重击手刀→横切→前腕斜斩（`light4`）→旋身高扫蹴倒地（`light5`） |
 | 站立重连段（3段） | `heavy` / `heavy2` / `heavy3` | 40 / 20 / 24 | 重击→踏步膝撞（`heavy2`）→空中回旋蹴倒地（`heavy3`） |
-| 地面派生与特殊技 | `axe_kick` / `launcher` / `spin_heavy` / `tackle` / `crush` | 24 / 40 / 41 / 40 / 44 | `axe_kick`（`W+K`，`overhead` 破蹲防）；`crush` 站 `O` 支持 `crush_charge` 蓄力（`zetton_fx_crush_charge` / `zetton_fx_crush_wave`） |
+| 地面派生与特殊技 | `axe_kick` / `launcher` / `spin_heavy` / `tackle` / `crush` | 24 / 40 / 41 / 40 / 44 | `axe_kick`（`W+K`，`overhead` 破蹲防）；`crush` 站 `O` 支持 `crush_charge` 蓄力（`crush_charge_pulse` / `crush_release_wave`） |
 | 蹲姿与下段 | `crouch_light` / `crouch_light2` / `sweep` / `slide` | 25 / 25 / 41 / 42 | `crouch_light → crouch_light2 → sweep / slide / low_pulse` |
 | 冲刺与反击 | `dash_light` / `dash_heavy` / `back_counter` / `dodge_counter` / `guard_counter` / `burst` | 22 / 24 / 24 / 22 / 24 / 18 | `dodge_counter` 为 `level="mid"` 中段，站蹲初代均命中；`burst` 使用 `zetton_fx_burst_wave`（无旧蓄力环） |
 | 空中与追击 | `vertical_light` / `vertical_heavy` / `diagonal_light` / `diagonal_heavy` / `air_crush` / `dive` / `chase_light1` / `chase_light2` / `chase_end` | 20 / 23 / 22 / 26 / 22 / 21 / 18 / 18 / 22 | `jump_speed=14`（常规跳顶点 105 px）；保留 `launcher → chase_* → sweep` 完整浮空追击链 |
@@ -54,5 +54,5 @@
 | `special2` | 32..59 | 双掌平推波状光线聚束口 | `[68, 119]` | `zetton_fx_wave_beam` |
 | `special3` | 32 | 双手前托一兆度火球发射端 | `[69, 109]` | `zetton_super_fire` |
 | `burst` | 0..17 | 脚底中心爆气环 | `[0, 96]` | `zetton_fx_burst_wave` |
-| `crush_charge` | sprite 0..2 | 双拳后引蓄力点 | `[-20,102] / [-55,109] / [-60,117]` | `zetton_fx_crush_charge` |
+| `crush_charge` | sprite 0..2 | 双拳后引蓄力点 | `[-20,102] / [-55,109] / [-60,117]` | `crush_charge_pulse` |
 | `charge*` (Q) | 0 | 周身蓄能专用层 | `[0, 0]` | `zetton_fx_q_charge_*` |

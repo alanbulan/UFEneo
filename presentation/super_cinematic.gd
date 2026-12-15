@@ -49,7 +49,7 @@ func sync(sim: UfeMatchDirector,camera_x: int,camera_y: int) -> void:
 		var stage:=str(f.frame().get("cinematic_stage",""))
 		if stage=="portrait":
 			portrait.texture=load(config[key].portrait)
-			if f.move_id=="super_special3": portrait.texture=load("res://assets/effects/ultraman-taro/super_portrait/atlas.png")
+			if f.move_id=="super_special3": portrait.texture=load("res://assets/fx/phase3/ultraman-taro/super_portrait/atlas.png")
 			portrait.position=Vector2(148 if f.facing>0 else 492,158)
 			portrait.flip_h=f.facing<0
 			portrait.visible=true

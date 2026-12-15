@@ -62,7 +62,7 @@ def resource_references(value) -> set[str]:
     if isinstance(value, str):
         return {value} if value.startswith("res://") else set()
     if isinstance(value, dict):
-        children = [child for key, child in value.items() if key != "authoring_source" or not isinstance(child, str)]
+        children = value.values()
     else:
         children = value if isinstance(value, list) else []
     return set().union(*(resource_references(child) for child in children))

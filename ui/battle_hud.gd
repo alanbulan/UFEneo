@@ -3,11 +3,7 @@ extends Control
 signal action_requested(action: String)
 var menu: PixelPanel
 var commands: UfeCommandPages
-var selection: PixelPanel
 var settings: PixelPanel
-var home: PixelPanel
-var selection_buttons: Array[Button]=[]
-var selection_names: Array[FighterName]=[]
 var input_history: Array=[[],[]]
 var review_long_text: bool=false
 var debug_visible: bool=false
@@ -36,8 +32,6 @@ var arena_space: Control
 var word_center: CenterContainer
 var word_key: String=""
 var word_age: int=0
-var commands_list: PixelList
-var help_label: Label
 var toast: Toast
 var dummy_name: String="站立"
 var dummy_relative: bool=false
@@ -252,16 +246,6 @@ func _build_overlays() -> void:
 	_button(settings,"录制陪练（2P）","dummy_record")
 	_button(settings,"循环播放陪练录制","dummy_playback")
 	dummy_facing_button=_button(settings,"陪练方向：原始左右","dummy_facing")
-	home=_dialog("奥特曼格斗进化Neo",288)
-	for item in [["继续对战","pause"],["重新开始","restart"],["训练模式","training"],["返回暂停菜单","back_pause"]]: _button(home,item[0],item[1])
-	selection=_dialog("训练角色选择")
-	for item in [["","select_first"],["","select_second"],["开始对局","select_confirm"]]: selection_buttons.append(_button(selection,item[0],item[1]))
-	for player in range(2):
-		var name_view:=FighterName.new(12)
-		selection_buttons[player].add_child(name_view)
-		name_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		for side in ["left","right"]:name_view.add_theme_constant_override("margin_"+side,8)
-		selection_names.append(name_view)
 	var command_center:=CenterContainer.new()
 	command_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ignore(command_center)
@@ -280,7 +264,7 @@ func _build_overlays() -> void:
 	toast_anchor.add_child(toast)
 
 func close_overlays() -> void:
-	for panel in [menu,commands,settings,home,selection]: panel.hide()
+	for panel in [menu,commands,settings]: panel.hide()
 
 func show_pause(value: bool) -> void:
 	close_overlays()
@@ -361,11 +345,6 @@ func show_commands(data: UfeFighterDefinition, fighters: Array=[]) -> void:
 	commands.set_match_fighters(fighters)
 	commands.visible=not was_visible
 	if commands.visible and commands.match_choices.visible:commands.match_buttons[0].grab_focus()
-
-func show_selection(ids: Array) -> void:
-	close_overlays()
-	for i in range(2):selection_names[i].set_fighter(str(ids[i]),"玩家%d："%[i+1])
-	selection.show()
 
 ## 缩放预算只看常驻HUD，不随训练信息或诊断/暂停覆盖层显隐改变。
 func battle_zoom_rect() -> Rect2:

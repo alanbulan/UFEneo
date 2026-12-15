@@ -28,7 +28,7 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `ui` | `core`、`content`、`input`、`presentation` | 主菜单、HUD 安全区与像素套件界面；禁止反向引用 `app` |
 | `app` | `core`、`content`、`input`、`presentation`、`ui` | 主场景 `app/scenes/main.tscn` 装配层，通过 `UfeAppHarness` 抽象挂载审片逻辑 |
 
-- **运行层零 `tests/` 引用**：`tools/check/layering.py` 静态扫描全仓 `.gd` 的 `res://` 路径与全局 `class_name`，运行层（`core`/`content`/`input`/`presentation`/`ui`/`app`）严禁通过路径或全局类名引用 `tests/`。
+- **运行层零 `tests/` 引用**。`tools/check/layering.py` 检查 `.gd` 全局类名和资源路径，另查 `.json`、`.tscn`、`.tres` 与 `.gdshader` 中的跨层路径。主场景依赖 `UfeAppHarness`，分段切换、输入驱动、审片文字和逐帧输出由 `tests/review/cli_harness.gd` 管理。
 - **指纹纯净性**：图像、音频与字体路径不进入 `content_fingerprint` 与 `state_hash`。
 
 ### 1.2 核心架构模块与职责拆分
@@ -49,6 +49,9 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `UfeBattleTransform` | `core/combat/battle_transform.gd` | 战斗变身切换、形态条件与回合内形态保持 |
 | `UfeContentDatabase` | `content/content_database.gd` | `_json_cache` 深拷贝缓存，加载招式时应用 `UfeFeelRules` 并执行 `UfeMoveData.validate()` 断言 |
 | `UfeSideView` | `presentation/side_view.gd` | 只读表现视图；`_animation(f, manifest)` 仅保留开场/胜负覆盖、缺省回退与图集映射 |
+| `UfeBattleEffects` | `presentation/battle_effects.gd` | 管理投射物、挂件、状态覆盖层与拖尾，返回参与镜头取景的持握实体，换局清空采样历史 |
+| `UfeBattleScreen` | `app/battle_screen.gd` | 装配 640×360 原生视口、战斗视图、HUD、训练面板与菜单，随窗口调整外层缩放 |
+| `UfeReplayMatch` | `app/replay_match.gd` | 用录像中的人物和出场形态装配候选对局，验证内容指纹后交给主场景切换 |
 | `UfeAppHarness` | `app/app_harness.gd` | `app/game_app.gd` 运行期审片抽象基类，通过 `--harness=res://tests/review/cli_harness.gd` 注入 |
 
 ### 1.3 单源站姿与序列化协议
@@ -74,6 +77,10 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | 全仓 `.md` 落盘白名单 | 只允许出现在根三核心（`README.md`、`AGENTS.md`、`REBUILD_2D_PLAN.md`）、`docs/HANDBOOK.md`、角色卡 `content/fighters/<id>/{MOVES.md,SOUNDS.md}`，以及 `third_party/**` / `addons/**` |
 | 分支与仓外纪律 | 仅在仓库根目录 `main` 分支开发，禁止 `git worktree`、遗留本地分支及仓外母目录残留文件夹；禁止硬编码凭据与 >95MB 大文件 |
 
+`reports/` 仅跟踪 `reports/.gdignore`。`tools/verify.py` 在 `reports/verification/latest-run.json` 写入本次结果，`logs/` 中每项只保留最近一份日志。回归用的截图、逐帧数据、回放和隔离存档在 `reports/verification/runs/` 下临时生成，退出时自动清除。手动基线对比仍使用各脚本指定的基线。录屏审完即删。现用源稿、制作台账和在制动作留在 `art/`。音频清单中未直接引用的分轨、原始音源仍需核对 `content/audio/sources.json` 和制作任务，不能按未引用列表批删。
+
+在仓库根目录运行 `.venv/bin/python -B tools/art/storage.py` 只预览可清理项。加 `--index` 可在终端查看逐文件路径、字节数和 SHA-256。有本机媒体时一并核对图鉴静图和动画条。执行清理用 `.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/art/storage.py --clean`。范围限于 Git 已忽略的工具字节码、排除导入目录下的旧 `.import`、失去来源和导入引用的 Godot 缓存及对应折叠记录。保留编辑器设置、有效导入缓存、虚拟环境和原始媒体。
+
 ### 2.1 `tools/` 子包职责与 GDScript 零警告硬门
 
 | `tools/` 子包 | 职责 |
@@ -81,7 +88,7 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `tools/art/` | 角色全流程 CLI（`character_pipeline.py`）、I2V 抽帧（`video_frames.py`）、像素提取（`sprite_extract.py`）、落格拼装与受击框派生 |
 | `tools/audio/` | Kits 离线分离客户端（`kits_client.py`）、音频处理管线（`pipeline.py`）、状态音效与转写辅助 |
 | `tools/check/` | 资源、像素、分层、警告与音频质检门（全部在 `registry.py` 登记） |
-| `tools/maintenance/` | 仓库目录白名单、Git 卫生、`.md` 位置与凭据审计（`repository_audit.py`） |
+| `tools/maintenance/` | 仓库目录、资源路径和 Git 管理检查（`repository_audit.py`） |
 | `tools/media/` | 图鉴原生化与缩放（`catalogue_native.py`、`catalogue_rescale.py`）、参考图校验与音频切片度量 |
 | `tools/roster/` | 名册编译、图鉴身份、繁简转换与百科资料整理 |
 | `tools/runtime/` | Godot 串行环境（`environment.py`）、游戏启动器、页面截图（`capture_ui.py`）与短审片录制 |
@@ -90,6 +97,10 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 - `unused_parameter`、`unused_variable`、`unused_signal`、`integer_division`
 - `int_as_enum_without_cast`、`shadowed_variable_base_class`、`shadowed_variable`、`standalone_expression`
 - `incompatible_ternary`、`confusable_local_declaration`、`confusable_local_usage`、`shadowed_global_identifier`
+
+### 2.2 运行素材
+
+`assets/`、`addons/` 下的本机媒体与 Git 中的 `.import` 侧车按路径配对。首次导入前需有对应版本的媒体原件。`tools/maintenance/repository_audit.py` 检查侧车路径与目录，`tools/check/fx_audio.py` 核对图集、帧范围及音频哈希。特效统一位于 `assets/fx/phase3/`。主游戏运行无需 `art/` 制作源稿。
 
 ---
 
@@ -183,7 +194,10 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 ### 4.2 武器、脱手挂件与 PixelFX 规范
 
 - **持械与脱手武器**：手持武器须与人物一起生成完整像素帧；脱手/悬停武器不烘焙进人物帧，空手人物帧通过招式帧 `attachments`（`effect`、`anchor`、`sprite`）挂接，并在出手帧同落点用 `shots[]` 接替，确保人物本体保持单连通。
-- **特效烘焙与发射点**：人物帧严禁烘焙光束、光晕、颗粒或蓄气圈；周身蓄气圈只出现在真实 `Q` 蓄能（`charge_start`/`charge`/`charge_stop`）。飞行道具、刀光与打击光效统一由 `third_party/pixelfx` 离线烘焙为透明整帧（位于 `assets/fx/phase3` / `assets/effects/`），全部登记在 `content/presentation/phase3_projectiles.json` 并核对 `atlas_sha256` 与 `display_scale: [1,1]`；发射点对本人解剖部位双向误差 `≤ 2` 原生像素；近身命中框短边 `≥ round(0.22 × target_height)`。
+- **特效烘焙与发射点**：人物帧严禁烘焙光束、光晕、颗粒或蓄气圈；周身蓄气圈只出现在真实 `Q` 蓄能（`charge_start`/`charge`/`charge_stop`）。飞行道具、刀光与打击光效统一由 `third_party/pixelfx` 离线烘焙为透明整帧（位于 `assets/fx/phase3/`），全部登记在 `content/presentation/phase3_projectiles.json` 并核对 `atlas_sha256` 与 `display_scale: [1,1]`；发射点对本人解剖部位双向误差 `≤ 2` 原生像素；近身命中框短边 `≥ round(0.22 × target_height)`。
+
+- **现用图集复核**随完整验证检查角色动作、特效和变体的原图、导入侧车、帧范围和 `atlas_sha256`。哈希缺失或不匹配会阻止通过。旧图集补登记的哈希以本机实存文件为准。用 `.venv/bin/python tools/art/install_flow_fx.py --all --check` 从精选源图复算角色与共享特效。用 `node tools/art/bake_pixelfx.mjs --all --check` 复算 PixelFX 冰冻状态 `fx_status_chill`。
+- 已撤下的制作脚本按可核实的 Git 对象记录为 `authoring_git_blob` 或 `bake_module_git_blob`。在有完整历史的仓库用 `git cat-file blob <对象编号>` 查阅。`historical_texture` 和 `missing_raw_sheet` 只记录当时路径，保留原 SHA 与审核结论，不作为当前装机依据。历史台账里的旧报告和原始制作说明按原文保留。
 
 ### 4.3 统一质量、图鉴与取景硬门
 
@@ -207,6 +221,12 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 ### 5.1 台账双向绑定与来源分级
 
 `content/audio/sources.json` 与 `content/audio/runtime.json`（`sounds` 键与 `voices` 映射）严格 **1:1 双向绑定**，未安装记录标 `pending_install`，已安装运行音频存放在 `assets/audio/`。
+
+`tools/check/audio_manifest.py` 按文件统计运行引用、仅待装成品、制作素材和待复核项，并报告原视频路径缺失或哈希不符。运行清单和待装记录共用同一路径时只计入运行引用。`assets/audio/production/v3/` 下的 `source/`、`clips/loop-input/` 和 `clips/separate-input/` 只供离线制作，使用 `.gdignore` 跳过 Godot 导入。`clips/v002/` 和 `kits/` 含待装或在用成品，`phase3_fx_audio` 会实际加载待装音频。
+
+`assets/audio/shared/` 留存已登记的合成源。`content/presentation/character_sounds.json` 登记初代 `c-type/preview-v001/` 的试听素材。`call-1` 属于图鉴动态候选，保留导入。其余三段试听与合成源通过 `.gdignore` 排除导入，按 SHA-256 核对后计入制作素材。战斗事件按 `runtime.json` 的 `sounds` 与 `aliases` 解析。
+
+Flow 动作音效装机后，若提取的 WAV 与运行文件逐字节相同，且原视频、裁剪记录和两端 SHA-256 均核对通过，可只保留装机 WAV。此时 `source` / `source_sha256` 与 `video_source` / `video_sha256` 同指原视频，`path` / `sha256` 指向装机 WAV。保留原视频和 `wav_ledger.json`，缺少原视频或增益、剪辑不同的制作音频继续留存。
 
 | 字段 / 分类 | 规范要求 |
 | --- | --- |
@@ -239,7 +259,7 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 .venv/bin/python tools/check/sprite_quality.py --fighter <id>
 ```
 
-`tools/check/registry.py` 统一登记全部检查门：
+`tests/` 的回归按 `app`、`content`、`core`、`input`、`presentation`、`ui` 和 `review` 归类，数据夹具放在 `fixtures/`。`tools/verify.py` 递归发现直接继承 `SceneTree` 的入口，文件主名必须唯一。`--only` 使用主名，选同名 Python 检查可写 `--only check.pixel_ui`。佐菲四种投技的双向审片为八段，每段 180 tick。`tools/check/registry.py` 统一登记 Python 检查项。
 - **`verify` 模式（随 `tools/verify.py` 默认运行）**：`gdscript_warnings`、`layering`、`seven_demo_pipeline`、`catalogue_references`、`audio_manifest`、`fx_audio`、`pixel_ui`、`catalogue_idle`。
 - **`authoring_gate` 模式（制作期与专项硬门）**：`catalogue_facing`、`frame_scale_jumps`、`sprite_quality`。
 

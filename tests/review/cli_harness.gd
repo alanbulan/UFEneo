@@ -11,6 +11,10 @@ var force_review_draw: bool = false
 var review_draw_count: int = 0
 var review_pending_tick: int = -1
 var review_render_trace: Array = []
+var review_driver: UfeReviewDriver
+var review_trace := ""
+var review_capture_frames := 0
+var walk_review_clip := ""
 
 
 func parse_args(app: Control, args: PackedStringArray) -> void:
@@ -18,106 +22,77 @@ func parse_args(app: Control, args: PackedStringArray) -> void:
 	force_review_draw = "--review-force-draw" in args
 	for arg in args:
 		if arg == "--review-ultraseven-air-special":
-			app.review = true
-			app.review_driver = UfeUltrasevenAirSpecialReview.new()
+			review_driver = UfeUltrasevenAirSpecialReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
 		elif arg == "--review-zetton-counter":
-			app.review = true
-			app.review_driver = UfeZettonCounterReview.new()
+			review_driver = UfeZettonCounterReview.new()
 		elif arg == "--review-ultraseven":
-			app.review = true
-			app.review_driver = UfeUltrasevenReview.new()
+			review_driver = UfeUltrasevenReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
 		elif arg == "--review-ultraseven-air":
-			app.review = true
-			app.review_driver = UfeUltrasevenAirReview.new()
+			review_driver = UfeUltrasevenAirReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
 		elif arg == "--review-ultraseven-defense":
-			app.review = true
-			app.review_driver = UfeUltrasevenDefenseReview.new()
+			review_driver = UfeUltrasevenDefenseReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
 		elif arg == "--review-ultraseven-fourth":
-			app.review = true
-			app.review_driver = UfeUltrasevenFourthReview.new()
+			review_driver = UfeUltrasevenFourthReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
 		elif arg == "--review-ultraseven-body":
-			app.review = true
-			app.review_driver = UfeUltrasevenBodyReview.new()
+			review_driver = UfeUltrasevenBodyReview.new()
 			app.selected_fighters = ["ultraseven", "zetton"]
-		elif arg.begins_with("--review-ultraseven-only=") and app.review_driver is UfeUltrasevenReview:
-			app.review_driver.selected_action = arg.trim_prefix("--review-ultraseven-only=")
+		elif arg.begins_with("--review-ultraseven-only=") and review_driver is UfeUltrasevenReview:
+			review_driver.selected_action = arg.trim_prefix("--review-ultraseven-only=")
 		elif arg == "--review-gate-b":
 			gate_b_driver = UfeGateBReview.new()
 		elif arg == "--review":
-			app.review = true
-			_ensure_driver(app)
+			_ensure_driver()
 		elif arg == "--review-forward-walk":
-			app.review = true
-			_ensure_driver(app).profile = "forward_walk"
+			_ensure_driver().profile = "forward_walk"
 		elif arg == "--review-back-walk":
-			app.review = true
-			_ensure_driver(app).profile = "back_walk"
+			_ensure_driver().profile = "back_walk"
 		elif arg == "--review-dash":
-			app.review = true
-			_ensure_driver(app).profile = "dash_once"
+			_ensure_driver().profile = "dash_once"
 		elif arg == "--review-switches":
-			app.review = true
-			_ensure_driver(app).profile = "locomotion_switches"
+			_ensure_driver().profile = "locomotion_switches"
 		elif arg == "--review-color-switches":
-			app.review = true
-			_ensure_driver(app).profile = "color_switches"
+			_ensure_driver().profile = "color_switches"
 		elif arg == "--review-phase3":
-			app.review = true
-			_ensure_driver(app).profile = "phase3_standing"
+			_ensure_driver().profile = "phase3_standing"
 		elif arg == "--review-air":
-			app.review = true
-			app.review_driver = UfePhase3AirReview.new()
+			review_driver = UfePhase3AirReview.new()
 		elif arg == "--review-reactions":
-			app.review = true
-			app.review_driver = UfePhase3ReactionReview.new()
+			review_driver = UfePhase3ReactionReview.new()
 		elif arg == "--review-zetton":
-			app.review = true
-			app.review_driver = UfePhase3ZettonReview.new()
+			review_driver = UfePhase3ZettonReview.new()
 		elif arg == "--review-zetton-defense":
-			app.review = true
-			app.review_driver = UfePhase3ZettonDefenseReview.new()
+			review_driver = UfePhase3ZettonDefenseReview.new()
 		elif arg == "--review-zetton-air":
-			app.review = true
-			app.review_driver = UfePhase3ZettonAirReview.new()
+			review_driver = UfePhase3ZettonAirReview.new()
 		elif arg in ["--review-throws","--review-fighter-throws"]:
-			app.review = true
 			var driver := UfePhase3ThrowReview.new()
 			driver.fighter_audit = arg=="--review-fighter-throws"
-			app.review_driver = driver
+			review_driver = driver
 		elif arg == "--review-gate-b-patch":
-			app.review = true
-			app.review_driver = UfeGateBPatchReview.new()
+			review_driver = UfeGateBPatchReview.new()
 		elif arg == "--review-specials":
-			app.review = true
-			app.review_driver = UfePhase3SpecialReview.new()
+			review_driver = UfePhase3SpecialReview.new()
 		elif arg in ["--review-supers", "--review-feedback"]:
-			app.review = true
 			var super_driver := UfePhase3SuperReview.new()
 			super_driver.feedback_only = arg == "--review-feedback"
-			app.review_driver = super_driver
+			review_driver = super_driver
 		elif arg == "--review-audio":
-			app.review = true
-			app.review_driver = UfePhase3AudioReview.new()
+			review_driver = UfePhase3AudioReview.new()
 		elif arg == "--review-hud":
-			app.review = true
-			app.review_driver = UfePixelHudReview.new()
+			review_driver = UfePixelHudReview.new()
 		elif arg == "--review-pages":
-			app.review = true
-			app.review_driver = UfePixelPagesReview.new()
+			review_driver = UfePixelPagesReview.new()
 		elif arg == "--review-flash":
-			app.review = true
-			app.review_driver = UfePixelFlashReview.new()
+			review_driver = UfePixelFlashReview.new()
 		elif arg == "--review-hud-air":
-			app.review = true
-			app.review_driver = UfePixelHudAirReview.new()
+			review_driver = UfePixelHudAirReview.new()
 		elif arg == "--review-ui-controls":
-			app.review = true
-			app.review_driver = UfePixelUIControls.new()
+			review_driver = UfePixelUIControls.new()
 		elif arg.begins_with("--capture-ui="):
 			capture_ui = arg.trim_prefix("--capture-ui=")
 		elif arg.begins_with("--capture-pair="):
@@ -129,8 +104,7 @@ func parse_args(app: Control, args: PackedStringArray) -> void:
 				return
 			app.selected_fighters = [pair[0], pair[1]]
 		elif arg == "--review-skills" or arg.begins_with("--review-skill="):
-			app.review = true
-			var driver := _ensure_driver(app)
+			var driver := _ensure_driver()
 			driver.profile = "fighter_skills"
 			if arg.begins_with("--review-skill="):
 				var requested := arg.trim_prefix("--review-skill=")
@@ -141,21 +115,35 @@ func parse_args(app: Control, args: PackedStringArray) -> void:
 			assert(not review_stills.is_empty(),"技能截图输出目录不能为空")
 			assert(DirAccess.make_dir_recursive_absolute(review_stills)==OK,"无法创建技能截图目录")
 		elif arg == "--review-final":
-			app.review = true
-			_ensure_driver(app).profile = "gate_a_final"
+			_ensure_driver().profile = "gate_a_final"
 		elif arg.begins_with("--review-forward-candidate="):
-			app.review = true
-			app.walk_review_clip = arg.trim_prefix("--review-forward-candidate=")
-			var candidate: Dictionary = UfeContentDatabase.read_json(app.walk_review_clip)
-			_ensure_driver(app).profile = "back_walk" if candidate.get("action", "") == "walk_back" else "forward_walk"
+			walk_review_clip = arg.trim_prefix("--review-forward-candidate=")
+			var candidate: Dictionary = UfeContentDatabase.read_json(walk_review_clip)
+			_ensure_driver().profile = "back_walk" if candidate.get("action", "") == "walk_back" else "forward_walk"
 			app.selected_fighters[0] = candidate.get("fighter", "ultraman")
 		elif arg.begins_with("--review-trace="):
-			app.review_trace = arg.trim_prefix("--review-trace=")
+			review_trace = arg.trim_prefix("--review-trace=")
 		elif arg.begins_with("--review-capture-frames="):
-			app.review_capture_frames = int(arg.trim_prefix("--review-capture-frames="))
+			review_capture_frames = int(arg.trim_prefix("--review-capture-frames="))
+	if review_driver != null:
+		app.training = true
+		app.direct_battle = true
 	if force_review_draw:
-		assert(app.review_capture_frames > 0 and not str(app.review_trace).is_empty(), "强制录制必须指定帧数与trace路径")
+		assert(review_capture_frames > 0 and not review_trace.is_empty(), "强制录制必须指定帧数与trace路径")
 		app.auto_quit = 0
+	if review_driver != null or gate_b_driver != null or force_review_draw:
+		if review_trace.is_empty():
+			review_trace = "res://reports/review/trace.json"
+		var directory := ProjectSettings.globalize_path(review_trace).get_base_dir()
+		var result := DirAccess.make_dir_recursive_absolute(directory)
+		assert(result == OK, "无法建立审片输出目录")
+		if gate_b_driver != null:
+			gate_b_driver.output_dir = directory
+			gate_b_driver.capture_frames = review_capture_frames
+		if review_driver is UfePixelPagesReview:
+			(review_driver as UfePixelPagesReview).output_dir = directory
+		if review_driver is UfePixelFlashReview:
+			(review_driver as UfePixelFlashReview).output_dir = directory
 
 
 func _capture_fighter_available(id: String) -> bool:
@@ -174,22 +162,33 @@ func _capture_fighter_available(id: String) -> bool:
 	return (playable is bool and playable) or (pilot is bool and pilot)
 
 
-func _ensure_driver(app: Control) -> UfeReviewDriver:
-	if app.review_driver == null:
-		app.review_driver = UfeReviewDriver.new()
-	return app.review_driver as UfeReviewDriver
+func _ensure_driver() -> UfeReviewDriver:
+	if review_driver == null:
+		review_driver = UfeReviewDriver.new()
+	return review_driver
 
 
-func override_matchup(app: Control) -> Array:
-	if app.review_driver is UfePhase3SpecialReview or app.review_driver is UfeUltrasevenFourthReview:
-		return app.review_driver.call("matchup") as Array
+func override_matchup() -> Array:
+	if _changes_matchup():
+		return review_driver.call("matchup") as Array
 	return []
 
 
-func wants_intro(app: Control) -> bool:
-	if app.review_driver is UfePhase3SpecialReview or app.review_driver is UfeUltrasevenFourthReview:
-		return bool(app.review_driver.call("wants_intro"))
-	return false
+func prepare_match(simulation: UfeMatchDirector) -> void:
+	if review_driver != null:
+		review_driver.prepare_match(simulation)
+
+
+func configure_view(view: UfeSideView) -> void:
+	view.walk_review_clip = walk_review_clip
+
+
+func intro_ticks(default_ticks: int, new_match: bool) -> int:
+	if review_driver == null:
+		return default_ticks
+	if new_match and _changes_matchup() and bool(review_driver.call("wants_intro")):
+		return 75
+	return 0
 
 
 func after_start_match(app: Control) -> void:
@@ -200,7 +199,9 @@ func after_start_match(app: Control) -> void:
 func after_ready(app: Control) -> void:
 	if force_review_draw:
 		RenderingServer.frame_post_draw.connect(_on_review_draw)
-	if app.review_driver is UfePixelPagesReview:
+	if review_driver is UfePixelPagesReview or review_driver is UfePixelUIControls or gate_b_driver != null:
+		app.get_window().unfocusable = true
+	if review_driver is UfePixelPagesReview:
 		app._show_page("title")
 	if capture_ui in ["title", "select", "vs", "archive", "settings", "commands", "training"]:
 		app.front.selections = app.selected_fighters.duplicate()
@@ -261,7 +262,7 @@ func after_ready(app: Control) -> void:
 
 
 func on_begin_match_from_front(app: Control) -> void:
-	if app.review_driver is UfePixelPagesReview:
+	if review_driver is UfePixelPagesReview:
 		app.intro = 75
 
 
@@ -274,10 +275,10 @@ func before_physics(app: Control, tick: int) -> void:
 		ui_fixes_debug.drive(tick)
 	if gate_b_driver != null:
 		gate_b_driver.drive(tick, app)
-	if app.review_driver is UfePixelPagesReview:
-		app.review_driver.call("drive_controls", tick, app)
-	if app.review_driver is UfePixelFlashReview:
-		app.review_driver.call("drive_controls", tick, app)
+	if review_driver is UfePixelPagesReview:
+		review_driver.drive_controls(tick, app)
+	if review_driver is UfePixelFlashReview:
+		review_driver.drive_controls(tick, app)
 
 
 func on_front_visible(app: Control, tick: int) -> void:
@@ -299,33 +300,53 @@ func before_simulation_step(app: Control, tick: int) -> void:
 		if tick == 3:
 			Input.action_release("p1_right")
 			Input.action_release("p1_ranged")
-	if app.review and app.review_driver != null:
-		if app.review_driver is UfePixelUIControls:
-			app.review_driver.call("drive_controls", tick, app)
-		if app.review_driver is UfePixelHudReview and not app.review_driver is UfePixelPagesReview:
-			if tick in [180, 270]:
-				app._action("pause")
+	if review_driver == null:
+		return
+	if review_driver is UfePixelUIControls:
+		review_driver.drive_controls(tick, app)
+	if review_driver is UfePixelHudReview and not review_driver is UfePixelPagesReview and tick in [180, 270]:
+		app._action("pause")
+	review_driver.review_frame = tick
+	var section := review_driver.section(tick)
+	if section != review_driver.last_section:
+		if _changes_matchup():
+			app.start_match()
+		else:
+			app.reset_round()
+		review_driver.last_section = section
+	var profile := review_driver.profile
+	var prefix := "阶段 4 · " if profile.begins_with("stage4_") else "阶段 3 · " if profile.begins_with("phase3_") else "验收门 A · "
+	app.message = prefix + review_driver.label(tick)
+	if not walk_review_clip.is_empty():
+		app.message += " · 候选未通过自检"
+	app.view.show_boxes = review_driver.boxes(tick)
 
 
-func should_restart_match_on_section(app: Control) -> bool:
-	return app.review_driver is UfePhase3SpecialReview or app.review_driver is UfeUltrasevenFourthReview
+func _changes_matchup() -> bool:
+	return review_driver is UfePhase3SpecialReview or review_driver is UfeUltrasevenFourthReview
 
 
 func override_inputs(app: Control, tick: int, first: UfeInputFrame, second: UfeInputFrame) -> Array:
-	if not app.review:
+	if review_driver == null:
 		if ui_fixes_debug != null:
 			first = ui_fixes_debug.sample(0, tick)
 			second = ui_fixes_debug.sample(1, tick)
 		if gate_b_driver != null:
 			first = gate_b_driver.sample(tick, app.simulation)
-	elif app.review_driver is UfePixelPagesReview and int(app.dummy) == 4 and not bool(app.dummy_recording):
-		second = app._dummy_input()
+	else:
+		first = review_driver.sample(tick, app.simulation)
+		second = review_driver.second_sample(tick)
+		if review_driver is UfePixelPagesReview and int(app.dummy) == 4 and not bool(app.dummy_recording):
+			second = app._dummy_input()
+		review_driver.remember_inputs([first, second])
 	return [first, second]
 
 
 func after_step(app: Control, tick: int) -> void:
-	if not review_stills.is_empty() and app.review and app.review_driver is UfeReviewDriver:
-		var driver := app.review_driver as UfeReviewDriver
+	if review_driver != null:
+		review_driver.observe_walk(tick, app.simulation, app.view)
+	if not review_stills.is_empty() and review_driver != null:
+		var driver := review_driver
 		if driver is UfePixelUIControls:
 			driver.capture_still(app,tick,review_stills)
 		var throw_audit := driver is UfePhase3ThrowReview and (driver as UfePhase3ThrowReview).fighter_audit
@@ -336,8 +357,8 @@ func after_step(app: Control, tick: int) -> void:
 			if key!=last_still_key:
 				last_still_key = key
 				_capture_skill_still.call_deferred(app,"%s/%02d-%04d.png" % [review_stills,driver.section(tick),tick])
-	if app.review and app.review_driver is UfePhase3AudioReview:
-		var audio_driver := app.review_driver as UfePhase3AudioReview
+	if review_driver is UfePhase3AudioReview:
+		var audio_driver := review_driver as UfePhase3AudioReview
 		if not audio_driver.trace.is_empty():
 			audio_driver.trace[-1]["audio_played"] = app.audio.played.slice(audio_driver.audio_cursor).duplicate(true)
 			audio_driver.audio_cursor = app.audio.played.size()
@@ -349,8 +370,8 @@ func after_step(app: Control, tick: int) -> void:
 		ui_fixes_debug.observe(tick)
 	if gate_b_driver != null:
 		gate_b_driver.observe(tick, app.simulation)
-	if app.review and app.review_driver is UfePixelHudReview:
-		var hud_driver := app.review_driver as UfePixelHudReview
+	if review_driver is UfePixelHudReview:
+		var hud_driver := review_driver as UfePixelHudReview
 		if not hud_driver.trace.is_empty():
 			hud_driver.trace[-1]["hud"] = {
 				"paused": app.paused,
@@ -360,11 +381,14 @@ func after_step(app: Control, tick: int) -> void:
 				"viewport": [app.viewport.size.x, app.viewport.size.y],
 				"debug": app.hud.debug_visible,
 			}
+	if review_driver != null and not force_review_draw:
+		if tick + 1 == review_driver.length_frames() or tick + 1 == review_capture_frames:
+			review_driver.save_file(review_trace)
 
 
 func _queue_review_draw(app: Control, tick: int) -> void:
 	_complete_review_draw.call_deferred(app, tick)
-	if tick + 1 == int(app.review_capture_frames):
+	if tick + 1 == int(review_capture_frames):
 		app.set_physics_process(false)
 		app.get_tree().quit()
 
@@ -393,14 +417,14 @@ func _complete_review_draw(app: Control, tick: int) -> void:
 		"rendered_sprites": app.view.fighters.map(func(sprite): return {"flip_h":sprite.flip_h,"x":sprite.position.x,"y":sprite.position.y}),
 	}
 	review_render_trace.append(rendered)
-	if app.review and app.review_driver is UfeReviewDriver:
-		var driver := app.review_driver as UfeReviewDriver
+	if review_driver != null:
+		var driver := review_driver
 		if not driver.trace.is_empty() and int(driver.trace[-1].get("movie_frame", -1)) == tick:
 			for key: String in ["source_movie_frame", "render_pass", "rendered_sprites", "root_sha256", "viewport_sha256"]:
 				driver.trace[-1][key] = rendered[key]
 	review_pending_tick = -1
-	if tick + 1 == int(app.review_capture_frames):
-		_save_review_render_trace(app)
+	if tick + 1 == int(review_capture_frames):
+		_save_review_render_trace()
 		if RenderingServer.frame_post_draw.is_connected(_on_review_draw):
 			RenderingServer.frame_post_draw.disconnect(_on_review_draw)
 		app._release_audio_sync()
@@ -415,11 +439,11 @@ func _review_image_sha256(image: Image) -> String:
 	return context.finish().hex_encode()
 
 
-func _save_review_render_trace(app: Control) -> void:
+func _save_review_render_trace() -> void:
 	var report: Dictionary = {}
-	var path := str(app.review_trace)
-	if app.review and app.review_driver is UfeReviewDriver:
-		app.review_driver.call("save_file", path)
+	var path := str(review_trace)
+	if review_driver != null:
+		review_driver.save_file(path)
 		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		assert(saved is Dictionary, "无法读取录制模拟trace")
 		report = saved

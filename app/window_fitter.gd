@@ -2,6 +2,8 @@ class_name UfeWindowFitter
 extends RefCounted
 ## 窗口整数倍初始化与 640x360 原生视口等比缩放适应。
 
+const NATIVE_SIZE := Vector2i(640, 360)
+
 
 static func size_window(app: Control) -> void:
 	if DisplayServer.get_name() == "headless":
@@ -20,23 +22,20 @@ static func size_window(app: Control) -> void:
 	var usable := DisplayServer.screen_get_usable_rect(window.current_screen).size
 	var factor := 1
 	for candidate in [6, 5, 4, 3, 2]:
-		if 640 * candidate <= usable.x and 360 * candidate <= usable.y:
+		if NATIVE_SIZE.x * candidate <= usable.x and NATIVE_SIZE.y * candidate <= usable.y:
 			factor = candidate
 			break
-	var target := Vector2i(640, 360) * factor
-	if target.x == window.size.x and target.y == window.size.y:
+	var target := NATIVE_SIZE * factor
+	if target == window.size:
 		return
 	window.size = target
 	window.move_to_center()
 
 
-static func fit(viewport_size: Vector2, image: Control, frame_holder: Control) -> void:
-	if not is_instance_valid(image) or not is_instance_valid(frame_holder):
-		return
-	var factor := minf(viewport_size.x / 640.0, viewport_size.y / 360.0)
+static func fit(viewport_size: Vector2, image: Control) -> void:
+	var factor := minf(viewport_size.x / NATIVE_SIZE.x, viewport_size.y / NATIVE_SIZE.y)
 	if factor <= 0.0:
-		factor = 1.0
-	frame_holder.custom_minimum_size = Vector2(640, 360) * factor
-	frame_holder.size = frame_holder.custom_minimum_size
-	image.size = Vector2(640, 360)
-	image.scale = Vector2(factor, factor)
+		return
+	image.size = Vector2(NATIVE_SIZE)
+	image.scale = Vector2.ONE * factor
+	image.position = ((viewport_size - image.size * factor) * 0.5).round()

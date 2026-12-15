@@ -24,8 +24,9 @@ ROOT_FILES = {
     'project.godot', '开始游戏.command',
 }
 DOCS_ENTRIES = {'HANDBOOK.md'}
+FX_ROOT = 'assets/fx/phase3'
 ART_ENTRIES = {
-    '.gdignore', 'source-index.json',
+    '.gdignore',
     'audio', 'catalogue-rebuild-20261113', 'fighters', 'shared',
 }
 ALLOWED_TRACKED_ART = {'art/.gdignore'}
@@ -147,6 +148,15 @@ def check_git_and_workspace_hygiene(errors: list[dict], *, allow_non_main_branch
 
 
 def check_layout_whitelists(errors: list[dict]) -> None:
+    if not (ROOT / FX_ROOT).is_dir():
+        errors.append({'path': FX_ROOT, 'reason': 'missing runtime effects directory'})
+    for folder in (ROOT / 'assets').glob('**/effects'):
+        errors.append({'path': str(folder.relative_to(ROOT)), 'reason': f'use {FX_ROOT} for runtime effects'})
+    for document in ('AGENTS.md', 'README.md', 'docs/HANDBOOK.md'):
+        if FX_ROOT not in (ROOT / document).read_text('utf-8'):
+            errors.append({'path': document, 'reason': f'document the runtime effects directory {FX_ROOT}'})
+    for path in (ROOT / 'tests').glob('*.gd'):
+        errors.append({'path': str(path.relative_to(ROOT)), 'reason': 'group regression scripts by domain'})
     for p in sorted(ROOT.iterdir()):
         if p.name in SKIP:
             continue
@@ -156,6 +166,7 @@ def check_layout_whitelists(errors: list[dict]) -> None:
             errors.append({'path': p.name, 'reason': 'unexpected root file'})
 
     for sub, allowed, label in (
+        (ROOT / 'assets/fx', {'phase3'}, f'keep runtime effects in {FX_ROOT}'),
         (ROOT / 'docs', DOCS_ENTRIES, 'unexpected docs entry (only docs/HANDBOOK.md allowed)'),
         (ROOT / 'art', ART_ENTRIES, 'unexpected art top-level entry'),
         (ROOT / 'tools', TOOLS_ENTRIES, 'unexpected tools top-level entry'),
@@ -261,7 +272,9 @@ def main():
     has_local_media = (ROOT / 'assets/ui/fonts/fusion-pixel-12px.otf').is_file()
     files = list(iter_files(ROOT))
     total = sum(p.stat().st_size for p in files)
-    checked_exts = ('.gd', '.gdshader', '.tscn', '.tres', '.png', '.wav', '.otf') if has_local_media else ('.gd', '.gdshader', '.tscn', '.tres')
+    checked_exts = {'.gd', '.gdshader', '.tscn', '.tres', '.json', '.js', '.mjs', '.py', '.txt'}
+    if has_local_media:
+        checked_exts.update(FORBIDDEN_TRACKED_EXTS)
     for p in files:
         rel = p.relative_to(ROOT).as_posix()
         if p.suffix.lower() == '.md' and not rel.startswith(('art/', 'assets/')):
@@ -273,15 +286,18 @@ def main():
             errors.append({'path': rel, 'reason': 'nested attributes override'})
         if (p.suffix in ('.avi', '.mp4', '.mkv', '.zip', '.7z', '.dpapi') and not (p.suffix == '.mp4' and FLOW_VIDEO_SOURCE_RE.match(rel))) or p.name.startswith('.env'):
             errors.append({'path': rel, 'reason': 'local/generated/private artifact'})
+        if p.suffix == '.import' and rel.startswith(('assets/', 'addons/')):
+            source = p.with_suffix('')
+            if (has_local_media and not source.is_file()) or f'source_file="res://{rel.removesuffix(".import")}"' not in p.read_text('utf-8-sig').splitlines():
+                errors.append({'path': rel, 'reason': 'missing or mismatched import source'})
         if p.suffix not in TEXT or p.stat().st_size > 16 * 1024 * 1024:
             continue
         text = p.read_text('utf-8-sig', errors='replace')
         if any(pattern.search(text) for pattern in SECRETS):
-            # Never print the matching secret itself.
             errors.append({'path': rel, 'reason': 'credential pattern'})
-        if p.suffix in ('.gd', '.tscn', '.tres') and rel.startswith(('app/', 'core/', 'input/', 'ui/', 'presentation/', 'tests/')):
+        if p.suffix in ('.gd', '.tscn', '.tres', '.json') and rel.startswith(('app/', 'core/', 'content/', 'assets/', 'input/', 'ui/', 'presentation/', 'tests/')):
             for reference in re.findall(r'["\'](res://[^"\']+)["\']', text):
-                if '%' in reference or not reference.endswith(checked_exts):
+                if '%' in reference or Path(reference).suffix.lower() not in checked_exts:
                     continue
                 if reference.startswith(('res://reports/', 'res://art/', 'res://audio/')):
                     continue  # Historical output paths or optional authoring sources.

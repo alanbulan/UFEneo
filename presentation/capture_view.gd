@@ -38,11 +38,11 @@ func attachments_for(view: UfeSideView, index: int) -> Array:
 	var age := int(relation.phase_age)-int(spec.get("start_age",0))
 	if age<0 or int(relation.phase_age)>=int(spec.get("end_age",1000000)):return result
 	var effect := str(spec.effect)
-	if not view.projectile_clips.has(effect):return result
+	if not view.effects.clips.has(effect):return result
 	var anchor: Array=spec.get("anchor",f.frame().get("capture_effect_anchor",[0,0]))
 	anchor=anchor.duplicate()
 	anchor[1]=int(anchor[1])-int(render_offset(view,index).y)
-	result.append({"effect":effect,"sprite":UfeEffectTimeline.phase(view.projectile_clips[effect],age,false),
+	result.append({"effect":effect,"sprite":UfeEffectTimeline.phase(view.effects.clips[effect],age,false),
 		"anchor":anchor,"facing":actor.facing,"z_index":1 if bool(spec.get("behind_fighter",false)) else 3})
 	return result
 

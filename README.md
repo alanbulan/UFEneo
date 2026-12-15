@@ -4,16 +4,15 @@
 
 ## 获取与运行
 
-需要 Git、Godot 4.7 和 Python 3.12+。GitHub 仓库仅托管源码、配置、JSON 数据、`.uid`/`.import` 文本侧车与文档（停用 Git LFS）；运行时图片/音频/字体（`assets/`）与制作源稿（`art/`）保存在本机磁盘并由 `.gitignore` 忽略。
+需要 Git、Godot 4.7 和 Python 3.12+。GitHub 仓库仅托管源码、配置、JSON 数据、`.uid`/`.import` 文本侧车与文档，停用 Git LFS。运行时图片、音频和字体（`assets/`、`addons/`）与制作源稿（`art/`）留在本机。**仅克隆源码无法运行完整游戏**。首次导入前请确认本机运行素材已就位。
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r tools/requirements-checks.txt
-export GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot
-.venv/bin/python tools/godot_lock.py -- "$GODOT_PATH" --headless --path . --editor --import --quit
+.venv/bin/python tools/godot_lock.py -- godot --headless --path . --editor --import --quit
 ```
 
-macOS 用 `.venv/bin/python`、`export GODOT_PATH=...` 和 `开始游戏.command`。首次克隆不带 `.godot` 缓存，必须先导入。启动器依次使用 `UFENEO_PYTHON`、项目 `.venv`、PATH 中的 `python3`；本机已有的环境配置不随仓库上传。
+macOS 双击 `开始游戏.command`。启动器依次使用 `UFENEO_PYTHON`、项目 `.venv`、PATH 中的 `python3`。Godot 可由 PATH 或本机 `GODOT_PATH` 指定。
 
 启动 **开始游戏.command** → 电脑对战/本地双人/训练 → 选人 → 场景与 BGM → 开始。
 
@@ -37,11 +36,11 @@ macOS 用 `.venv/bin/python`、`export GODOT_PATH=...` 和 `开始游戏.command
 | `presentation/` | 只读表现层：侧视动画、相机取景、PixelFX 特效与声音播放 |
 | `ui/` | 主菜单、HUD 安全区与像素套件界面 |
 | `app/` | 主游戏装配与运行入口（`app/scenes/main.tscn`、`UfeAppHarness` 挂载接口） |
-| `assets/` | 已安装运行时图集、音频、字体、场景资源（不入库，留本机） |
+| `assets/` | 运行时图集、音频、字体、场景资源，特效统一放在 `assets/fx/phase3/`。二进制留本机，JSON 与 `.import` 入库 |
 | `art/` | 制作源稿、身份锚、落格帧（仅跟踪 `art/.gdignore`，其余由 `.gitignore` 忽略） |
 | `docs/` | 唯一技术与制作手册（仅 `docs/HANDBOOK.md`） |
 | `tools/` | 顶层入口仅 `verify.py` 与 `godot_lock.py`；子包 `art`/`audio`/`check`/`maintenance`/`media`/`roster`/`runtime` |
-| `tests/` | 核心回归、输入夹具与 `tests/review/` 审片挂载（含通用 `candidate_harness.gd`） |
+| `tests/` | 回归按对应运行层分组，`fixtures/` 放数据夹具，`review/` 放主游戏审片挂载、输入及关联回归 |
 | `third_party/`、`addons/` | 上游第三方源码许可声明与编辑器/输入图标插件 |
 
 ## 开发与验证
@@ -53,7 +52,9 @@ macOS 用 `.venv/bin/python`、`export GODOT_PATH=...` 和 `开始游戏.command
 .venv/bin/python tools/godot_lock.py -- .venv/bin/python tools/verify.py --keep-going
 ```
 
-验证输出在 `reports/verification`，测试使用隔离的用户数据目录。导入完成后可用 `tools/verify.py --skip-import --only logic_2d` 跑单项；所有 Godot 进程调用仍须经 `tools/godot_lock.py` 串行。源图/视频与音频制作是可选离线工具链（额外依赖见 `tools/requirements-art.txt`），运行游戏不需要 API 密钥或图像/音频生成服务。逻辑检查通过不等于美术或听感通过。
+完整验证需要图形桌面。默认递归发现 `tests/` 下直接继承 `SceneTree` 的回归入口，运行主游戏窗口输入与页面导航测试，以及检查注册表中的 `verify` 项。结果见 `reports/verification/latest-run.json`，各项最近一次日志在 `reports/verification/logs/`。测试退出时自动清除隔离存档、临时截图和回放。
+
+导入完成后可用 `.venv/bin/python tools/godot_lock.py -- .venv/bin/python tools/verify.py --skip-import --only main_ui_controls main_ui_pages` 单独复查主游戏输入与导航。`logic_2d` 检查战斗逻辑，`pixel_ui` 检查界面，`check.pixel_ui` 检查界面资源。所有 Godot 进程调用仍须经 `tools/godot_lock.py` 串行。源图/视频与音频制作是可选离线工具链（额外依赖见 `tools/requirements-art.txt`），运行游戏不需要 API 密钥或图像/音频生成服务。逻辑检查通过不等于美术或听感通过。
 
 ## 四核心文档索引
 

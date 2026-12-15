@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "tools") not in sys.path:
@@ -82,7 +83,7 @@ def validate_pair(value: str) -> list[str]:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('name')
-    parser.add_argument('--frames', type=int, default=1800)
+    parser.add_argument('--frames', type=int)
     parser.add_argument('--review', action='store_true')
     parser.add_argument('--forward-walk', action='store_true', help='只录前走，连续按住6秒，主游戏训练输入')
     parser.add_argument('--back-walk', action='store_true', help='只录后走，连续按住6秒，主游戏训练输入')
@@ -109,7 +110,7 @@ def main():
     parser.add_argument('--hud', action='store_true', help='正式像素HUD完整回合与暂停菜单')
     parser.add_argument('--pages', action='store_true', help='正式页面主游戏真实事件导航流程')
     parser.add_argument('--gate-b', action='store_true', help='标题到选人和胜负，玩家一代按，玩家二正式困难AI')
-    parser.add_argument('--gate-b-patch', action='store_true', help='双向指令投、防御/拆投/跳开与三级必杀KO')
+    parser.add_argument('--gate-b-patch', action='store_true', help='双向前投、防御/拆投/跳开与三级必杀KO')
     parser.add_argument('--vs', action='store_true', help='正式VS页面入场动画')
     parser.add_argument('--pair', help='主游戏审片的两个角色id，逗号分隔')
     parser.add_argument('--skill', help='已登记技能的双朝向真实输入审片，固定360tick')
@@ -117,12 +118,23 @@ def main():
     parser.add_argument('--resolution', choices=['1280x720', '1920x1080'], default='1280x720')
     parser.add_argument('--flash', action='store_true', help='真实呈现帧闪白与KO失败动画')
     parser.add_argument('--throws', action='store_true', help='初代与杰顿双向前后空冲刺投及拆投')
-    parser.add_argument('--fighter-throws', action='store_true', help='佐菲五种投技双朝向主游戏审片')
+    parser.add_argument('--fighter-throws', action='store_true', help='佐菲四种投技双朝向主游戏审片')
     parser.add_argument('--stills-dir', type=Path, help='主游戏审片抽取的姿势截图目录（必须位于reports内）')
     parser.add_argument('--final', action='store_true', help='验收门A最终40秒六组审片')
     parser.add_argument('--output-dir', type=Path, help='审片输出目录，默认reports/review')
     parser.add_argument('--forward-candidate','--walk-candidate',dest='forward_candidate',type=Path,help='显式读取未安装的前走/后走候选clip.json，仅用于主游戏审片')
     args = parser.parse_args()
+    if args.frames is None:
+        if args.fighter_throws:
+            args.frames = 1440
+        elif args.pages:
+            args.frames = 2700
+        elif args.gate_b:
+            args.frames = 9000
+        elif args.idle or args.skill:
+            args.frames = 360
+        else:
+            args.frames = 1800
     if args.frames <= 0:
         raise RuntimeError('录制帧数必须大于0')
     if args.idle:
@@ -133,8 +145,8 @@ def main():
         raise RuntimeError('--skill 必须指定 --frames 360 与 --pair=<角色>,<对手>')
     pair = validate_pair(args.pair) if args.pair is not None else []
     if args.fighter_throws:
-        if args.frames != 1800:
-            raise RuntimeError('佐菲五投双向审片固定为1800 tick')
+        if args.frames != 1440:
+            raise RuntimeError('佐菲四投双向审片固定为1440 tick')
         if len(pair) != 2 or pair[0] != 'zoffy':
             raise RuntimeError('--fighter-throws 必须明确指定 --pair=zoffy,<有效对手>')
     target = (args.output_dir if args.output_dir else ROOT/'reports/review').resolve()
@@ -152,15 +164,15 @@ def main():
     mp4 = avi.with_suffix('.mp4')
     if avi.exists() or mp4.exists(): raise RuntimeError('影片已存在，请使用新名称')
     try:
-        record_review(args, target, stills, avi, mp4)
+        with tempfile.TemporaryDirectory(dir=target, prefix='runtime-') as runtime:
+            record_review(args, target, stills, avi, mp4, isolated_test_environment(Path(runtime)))
     except BaseException:
         avi.unlink(missing_ok=True)
         mp4.unlink(missing_ok=True)
         raise
 
 
-def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path):
-    env = isolated_test_environment(target/(args.name+'-runtime'))
+def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path, env: dict[str, str]):
     # 独立运行主游戏不会导入刚安装的PNG；先完成资源导入，避免录到空白纹理。
     with (target/(args.name+'-import.log')).open('w',encoding='utf-8') as log:
         imported=subprocess.run([godot_path(),'--headless','--path',str(ROOT),'--editor','--import','--quit'],stdout=log,stderr=log,timeout=120,env=env)
@@ -170,48 +182,27 @@ def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path)
                '--fixed-fps', '60', '--disable-render-loop', '--quit-after', str(args.frames + 2), '--', '--capture-size='+args.resolution,
                '--review-forward-candidate='+str(args.forward_candidate.resolve()) if args.forward_candidate else '--review-zetton-defense' if args.zetton_defense else '--review-zetton' if args.zetton else '--review-reactions' if args.reactions else '--review-air' if args.air else '--review-phase3' if args.phase3 else '--review-final' if args.final else '--review-color-switches' if args.color_switches else '--review-switches' if args.switches else '--review-dash' if args.dash else '--review-back-walk' if args.back_walk else '--review-forward-walk' if args.forward_walk else '--review' if args.review else '--demo']
     if args.zetton_air: command[-1]='--review-zetton-air'
-    if args.zetton_counter:
-        command[-1]='--review-zetton-counter'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
+    if args.zetton_counter: command[-1]='--review-zetton-counter'
     if args.throws: command[-1]='--review-throws'
-    if args.fighter_throws:
-        command[-1]='--review-fighter-throws'
+    if args.fighter_throws: command[-1]='--review-fighter-throws'
     if args.specials: command[-1]='--review-specials'
     if args.supers: command[-1]='--review-supers'
     if args.feedback: command[-1]='--review-feedback'
     if args.audio: command[-1]='--review-audio'
     if args.hud: command[-1]='--review-hud'
     if args.pages: command[-1]='--review-pages'
-    if args.gate_b:command[-1]='--review-gate-b'
-    if args.gate_b_patch:
-        command[-1]='--review-gate-b-patch'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.vs:command[-1]='--capture-ui=vs'
-    if args.ultraseven:
-        command[-1]='--review-ultraseven'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-        if args.seven_action:command.append('--review-ultraseven-only='+args.seven_action)
-    if args.seven_defense:
-        command[-1]='--review-ultraseven-defense'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.seven_fourth:
-        command[-1]='--review-ultraseven-fourth'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.seven_body:
-        command[-1]='--review-ultraseven-body'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.seven_air_special:
-        command[-1]='--review-ultraseven-air-special'
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
+    if args.gate_b: command[-1]='--review-gate-b'
+    if args.gate_b_patch: command[-1]='--review-gate-b-patch'
+    if args.vs: command[-1]='--capture-ui=vs'
+    if args.ultraseven: command[-1]='--review-ultraseven'
+    if args.seven_defense: command[-1]='--review-ultraseven-defense'
+    if args.seven_fourth: command[-1]='--review-ultraseven-fourth'
+    if args.seven_body: command[-1]='--review-ultraseven-body'
+    if args.seven_air_special: command[-1]='--review-ultraseven-air-special'
     if args.flash: command[-1]='--review-flash'
-    if args.flash: command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.skill:
-        command.append('--review-skill='+args.skill)
+    if args.ultraseven and args.seven_action: command.append('--review-ultraseven-only='+args.seven_action)
+    if args.skill: command.append('--review-skill='+args.skill)
     if stills is not None: command.append('--review-stills='+str(stills))
-    if args.pages or args.review or args.forward_walk or args.back_walk or args.forward_candidate or args.dash or args.switches or args.color_switches or args.final or args.phase3 or args.air or args.reactions or args.zetton or args.zetton_defense or args.zetton_air or args.throws or args.fighter_throws or args.skill or args.specials or args.supers or args.feedback or args.audio or args.hud:
-        command.append('--review-trace='+str(target/(args.name+'-trace.json')))
-    if args.ultraseven or args.forward_candidate or args.seven_defense or args.seven_fourth or args.seven_body or args.seven_air_special:
-        command.append('--review-capture-frames='+str(args.frames))
     command.append('--harness=res://tests/review/cli_harness.gd')
     command.append('--review-force-draw')
     command.append('--review-capture-frames='+str(args.frames))
@@ -230,6 +221,17 @@ def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path)
     rendered = validate_render_trace(report, args.frames, args.resolution)
     result['rendered_ticks'] = len(rendered)
     result['source_movie_frames'] = [rendered[0]['source_movie_frame'], rendered[-1]['source_movie_frame']]
+    if args.gate_b:
+        match = json.loads((target / 'match-evidence.json').read_bytes())
+        recording = json.loads((target / 'match-replay.json').read_bytes())
+        if not match['finished'] or match['difficulty'] != 'hard' or not match['ai_actions']:
+            raise RuntimeError('困难电脑对局未完整结算，请核对导航和录制时长')
+        if recording['final_hash'] != match['state_hash'] or len(recording['frames']) != match['frames'][-1]['tick']:
+            raise RuntimeError('回放帧数或终局哈希与正式对局不一致')
+    if args.pages:
+        navigation = json.loads((target / 'navigation-evidence.json').read_bytes())
+        if not navigation['all_passed'] or not navigation['checks']:
+            raise RuntimeError('主游戏页面导航未完整通过')
     if args.skill:
         trace = report['trace']
         requested_pair = args.pair.split(',')
@@ -267,7 +269,7 @@ def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path)
         result['trace_ticks'] = len(trace)
         result['rendered_ticks'] = trace[-1]['render_pass']
         replay = subprocess.run([godot_path(), '--headless', '--path', str(ROOT),
-                                 '--script', 'res://tests/review_inputs.gd', '--',
+                                 '--script', 'res://tests/review/review_inputs.gd', '--',
                                  '--skill-trace='+str(target/(args.name+'-trace.json'))],
                                 capture_output=True, text=True, timeout=120, env=env)
         replay_text = replay.stdout + replay.stderr
@@ -279,19 +281,19 @@ def record_review(args, target: Path, stills: Path | None, avi: Path, mp4: Path)
         trace_path = target/(args.name+'-trace.json')
         trace = json.loads(trace_path.read_text(encoding='utf-8'))['trace']
         sections = set(row['section'] for row in trace)
-        if len(trace) != args.frames or sections != set(range(10)):
-            raise RuntimeError('佐菲五投审片未走完十组实际模拟tick')
+        if len(trace) != args.frames or sections != set(range(8)):
+            raise RuntimeError('佐菲四投审片未走完八组实际模拟tick')
         if any(sum(event['kind'] == 'throw_slam' for row in trace if row['section'] == section for event in row['events']) != 1 for section in sections):
-            raise RuntimeError('佐菲五投审片存在未命中或重复撞地，不能作为完整审片')
+            raise RuntimeError('佐菲四投审片存在未命中或重复撞地，不能作为完整审片')
         required = {'player', 'fighter', 'state', 'state_tick', 'move', 'move_tick', 'clip', 'sprite', 'height', 'hurtbox_bottom', 'pixel_bottom', 'alpha_bounds', 'texture', 'rect', 'anchor'}
         if any(len(row.get('pair', [])) != 2 or any(not required.issubset(fighter) for fighter in row['pair']) for row in trace):
-            raise RuntimeError('佐菲五投trace缺少双方实际姿势或双净空，不能作为完整审片')
+            raise RuntimeError('佐菲四投trace缺少双方实际姿势或双净空，不能作为完整审片')
         clearance = []
         for section in sorted(sections):
             rows = [row for row in trace if row['section'] == section]
             held = [row for row in rows if row['pair'][1]['state'] == 'thrown' and row['pair'][0].get('target', {}).get('mode') == 'hold']
             if not held or any(row['pair'][0].get('grip_world') is None or row['pair'][0]['grip_world'] != row['pair'][1].get('grab_world') for row in held):
-                raise RuntimeError('佐菲五投trace缺少持握样本或双方世界抓点不一致')
+                raise RuntimeError('佐菲四投trace缺少持握样本或双方世界抓点不一致')
             participants = []
             for player in range(2):
                 samples = [row['pair'][player] for row in rows]

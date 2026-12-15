@@ -60,6 +60,8 @@ func choose(player: int, id: String) -> void:
 
 func drive(tick: int) -> void:
 	if done:return
+	if app.front.visible and app.front.page=="stage" and tick in [110,200]:
+		UfeReviewUIEvents.click_button(app, "开始对战")
 	if mode=="victory-review":
 		if tick==30:choose(0,portrait_pair[0]);choose(1,portrait_pair[1])
 		if tick==90:app.front.handle_key(KEY_J)
@@ -101,9 +103,7 @@ func drive(tick: int) -> void:
 		if tick==300:app._show_page("archive")
 		if tick in [320,390]:
 			var id: String=portrait_pair[0 if tick==320 else 1]
-			for button in app.front.archive_view.buttons:
-				if str(button.get_meta("fighter_id"))==id:
-					button.pressed.emit()
+			app.front.archive_view.jump_to(id)
 	elif mode=="switch":
 		if tick==29:switch_nodes=node_ids()
 		if tick>=30 and tick<150 and (tick-30)%18==0:
@@ -130,9 +130,7 @@ func drive(tick: int) -> void:
 		if tick>=810 and tick<2250 and (tick-810)%120==0:
 			@warning_ignore("integer_division")
 			var id: String=IDS[(tick-810)/120]
-			for button in app.front.archive_view.buttons:
-				if str(button.get_meta("fighter_id"))==id:
-					button.pressed.emit()
+			app.front.archive_view.jump_to(id)
 		if tick in [2290,2370,2450]:
 			app.front.archive_view.category_tabs.tab_changed.emit({2290:1,2370:2,2450:3}[tick])
 		if tick==2520:

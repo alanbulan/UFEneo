@@ -3,33 +3,19 @@ extends UfePixelHudReview
 var app: Node
 var checks: Dictionary={}
 var screenshots: Array=[]
-var ko_frame: int=-1
-var super_frame: int=-1
-var recording_done: bool=false
 var original_settings: Dictionary={}
-const OUT="res://reports/review/2026-10-22-pixel-pages/"
+var output_dir := "res://reports/review"
 func _init() -> void:profile="phase3_pixel_pages"
 func length_frames() -> int:return 2700
 func section(_frame: int) -> int:return 0
 func boxes(_frame: int) -> bool:return false
-func key(code: int) -> void:
-	for pressed in [true,false]:
-		var event:=InputEventKey.new();event.keycode=code as Key;event.physical_keycode=code as Key;event.pressed=pressed
-		app.get_viewport().push_input(event)
+func key(code: Key) -> void:
+	UfeReviewUIEvents.tap(app, code)
 func click_button(text: String) -> void:
-	for node in app.viewport.find_children("*","Button",true,false):
-		if node.is_visible_in_tree() and node.text==text:
-			click(node.get_global_rect().get_center());return
-	checks["missing_button_"+text]=false
-func click(point: Vector2) -> void:
-	point=app.image.get_global_rect().position+point*app.image.stretch_shrink
-	var move:=InputEventMouseMotion.new();move.position=point;move.global_position=point;app.get_viewport().push_input(move)
-	for pressed in [true,false]:
-		var event:=InputEventMouseButton.new();event.position=point;event.global_position=point;event.button_index=MOUSE_BUTTON_LEFT;event.pressed=pressed
-		app.get_viewport().push_input(event)
+	if not UfeReviewUIEvents.click_button(app, text): checks["missing_button_"+text]=false
 func snapshot(name: String) -> void:
 	await RenderingServer.frame_post_draw
-	app.get_viewport().get_texture().get_image().save_png(OUT+name+".png")
+	app.get_viewport().get_texture().get_image().save_png(output_dir.path_join(name+".png"))
 	screenshots.append(name)
 func drive_controls(frame: int, root: Node) -> void:
 	app=root
@@ -44,7 +30,9 @@ func drive_controls(frame: int, root: Node) -> void:
 		185:key(KEY_RIGHT)
 		200:key(KEY_J)
 		225:key(KEY_KP_1)
-		240:checks["both_confirm_to_vs"]=app.front.page=="vs";snapshot("flow-vs")
+		240:checks["both_confirm_to_stage"]=app.front.page=="stage"
+		250:click_button("开始对战")
+		270:checks["stage_to_vs"]=app.front.page=="vs";snapshot("flow-vs")
 		400:checks["vs_to_training_match"]=not app.front.visible and app.training;snapshot("flow-training")
 		960:key(KEY_F2)
 		985:checks["f2_commands"]=app.hud.commands.visible;snapshot("flow-commands")
@@ -67,15 +55,27 @@ func drive_controls(frame: int, root: Node) -> void:
 		1590:click_button("返回主菜单")
 		1630:click_button("档案")
 		1670:checks["archive_open"]=app.front.page=="archive";snapshot("flow-archive")
-		1710:click_button("宇宙恐龙杰顿")
-		1750:snapshot("flow-archive-zetton")
+		1690:
+			if app.front.archive_view != null:
+				app.front.archive_view.search.text="杰顿"
+				app.front.archive_view.search.text_changed.emit("杰顿")
+		1710:
+			checks["archive_search"]=false
+			if app.front.archive_view != null:
+				for button in app.front.archive_view.buttons:
+					if button.get_meta("fighter_id")=="zetton":
+						checks["archive_search"]=true
+						UfeReviewUIEvents.click(app, button.get_global_rect().get_center())
+		1750:
+			checks["archive_select"]=app.front.archive_view != null and app.front.archive_view.selected_id=="zetton"
+			snapshot("flow-archive-zetton")
 		1800:click_button("返回")
 		1830:click_button("设置")
 		1880:checks["settings_open"]=app.front.page=="settings";snapshot("flow-settings")
 		1910:
 			var sliders: Array=app.front.find_children("*","HSlider",true,false)
-			if not sliders.is_empty():click(sliders[0].get_global_rect().get_center())
-		1960:checks["volume_persisted"]=absf(float(UfePlayerSettings.values().sfx)-float(app.front.settings_values.sfx))<0.01
+			if not sliders.is_empty():UfeReviewUIEvents.click(app,sliders[0].get_global_rect().get_center())
+		1960:checks["volume_persisted"]=absf(float(UfePlayerSettings.values().sfx)-0.5)<0.02 and absf(float(UfePlayerSettings.values().sfx)-float(app.front.settings_values.sfx))<0.01
 		1970:UfePlayerSettings.apply(original_settings)
 		2000:click_button("返回")
 		2040:click_button("本地双人")
@@ -91,9 +91,10 @@ func drive_controls(frame: int, root: Node) -> void:
 		2340:click_button("对战电脑")
 		2380:key(KEY_J)
 		2400:key(KEY_KP_1)
+		2420:click_button("开始对战")
 		2550:checks["cpu_mode_starts"]=not app.front.visible and not app.training and not app.local
 		2650:
-			var file:=FileAccess.open(OUT+"navigation-evidence.json",FileAccess.WRITE)
+			var file:=FileAccess.open(output_dir.path_join("navigation-evidence.json"),FileAccess.WRITE)
 			file.store_string(JSON.stringify({"checks":checks,"all_passed":not checks.values().has(false),"screenshots":screenshots,"tape_frames":app.dummy_tape.size()},"\t"))
 func sample(frame: int,_sim: UfeMatchDirector) -> UfeInputFrame:
 	var a:=UfeInputFrame.make();passive=UfeInputFrame.make()
