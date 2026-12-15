@@ -125,8 +125,12 @@ func drive(tick: int) -> void:
 			@warning_ignore("integer_division")
 			var id: String=IDS[(tick-810)/120]
 			app.front.archive_view.jump_to(id)
+		if tick in [2285,2365,2445]:
+			UfeReviewUIEvents.click(app,app.front.archive_view.category_choice.get_global_rect().get_center())
 		if tick in [2290,2370,2450]:
-			app.front.archive_view.category_tabs.tab_changed.emit({2290:1,2370:2,2450:3}[tick])
+			var choice: PixelChoice=app.front.archive_view.category_choice
+			var index: int={2290:1,2370:2,2450:3}[tick]
+			UfeReviewUIEvents.click(app,choice.options.get_child(index).get_global_rect().get_center())
 		if tick==2520:
 			app.front.selections[0]="ultraman-taro"
 			app.front.open("commands")
@@ -223,7 +227,7 @@ func observe(tick: int) -> void:
 		if tick==620:snapshot("training-f1",tick)
 		if tick==750:checks.real_finishing_hit=app.simulation.finished and app.simulation.winner==0
 		if tick>=850 and tick<2290 and (tick-850)%120==0:snapshot("archive-"+str(app.front.archive_view.selected_id),tick)
-		if tick in [2330,2410,2490]:snapshot({2330:"archive-ultra",2410:"archive-kaiju",2490:"archive-alien"}[tick],tick)
+		if tick in [2330,2410,2490]:snapshot({2330:"archive-ultra",2410:"archive-kaiju",2490:"archive-dark-ultra"}[tick],tick)
 		if tick==2560:snapshot("commands-battle-form",tick)
 	else:
 		if tick==65:checks.real_hit_2p=app.simulation.fighters[1].stats.hp<app.simulation.fighters[1].definition.max_health

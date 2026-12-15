@@ -66,9 +66,5 @@ CHECKS: dict[str, dict[str, str]] = {
 }
 
 
-def registered_stems() -> set[str]:
-    return set(CHECKS.keys())
-
-
 def verify_stems() -> list[str]:
     return [name for name, meta in CHECKS.items() if meta.get("mode") == "verify"]

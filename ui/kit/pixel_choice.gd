@@ -69,8 +69,8 @@ func _ready() -> void:
 	resized.connect(_refresh_caption)
 	_refresh_caption()
 
-func add_item(label: String, id: int=-1) -> void:
-	items.append({"text":label,"id":id if id>=0 else items.size(),"metadata":null,"disabled":false,"tooltip":"","identity":""})
+func add_item(label: String) -> void:
+	items.append({"text":label,"metadata":null,"disabled":false,"tooltip":"","identity":""})
 	if selected<0:select(0)
 
 func clear() -> void:
@@ -85,15 +85,6 @@ func select(index: int) -> void:
 
 func get_item_text(index: int) -> String:return str(items[index].text)
 func get_item_metadata(index: int) -> Variant:return items[index].metadata
-func get_item_id(index: int) -> int:return int(items[index].id)
-func get_selected_id() -> int:return get_item_id(selected) if selected>=0 else -1
-func get_item_index(id: int) -> int:
-	for index in range(items.size()):
-		if get_item_id(index)==id:return index
-	return -1
-func set_item_text(index: int, value: String) -> void:
-	items[index].text=value
-	if index==selected:_refresh_caption()
 func is_item_disabled(index: int) -> bool:return bool(items[index].disabled)
 func set_item_metadata(index: int, value: Variant) -> void:items[index].metadata=value
 func set_item_tooltip(index: int, value: String) -> void:items[index].tooltip=value

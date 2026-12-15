@@ -67,10 +67,9 @@ def main() -> int:
         "art_source": args.art_source,
         "raw_sha256": sha256(raw),
     }
-    # 并行重画时多个执行者会同时改这张表，必须走带 flock 的读改写。
-    catalogue_store.update_entry(cid, fields)
-    entry = (catalogue_store.load()["entries"].get(cid, {}) if args.keep_strip else
-             catalogue_store.remove_fields(cid, ("strip", "frames", "strip_sha256", "idle_source")))
+    strip_fields = ("strip", "frames", "strip_sha256", "strip_cell", "strip_root", "strip_alignment",
+                    "strip_width_fit", "idle_source", "idle_source_texture", "idle_source_sha256")
+    entry = catalogue_store.update_entry(cid, fields, remove=() if args.keep_strip else strip_fields)
     print(json.dumps({"id": cid, "image": entry["image"], "sha256": entry["image_sha256"],
                       "visible_height": entry.get("visible_height_including_ornaments"),
                       "strip_cleared": not args.keep_strip}, ensure_ascii=False))

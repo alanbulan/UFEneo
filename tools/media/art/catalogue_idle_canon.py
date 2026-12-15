@@ -197,7 +197,7 @@ def main() -> int:
         report["basis"] = basis
         results.append(report)
         if not args.dry_run:
-            from media.art.catalogue_store import remove_fields, update_entry
+            from media.art.catalogue_store import update_entry
             update_entry(catalogue_id, {
                 "image": "res://" + report["image"],
                 "image_sha256": report["image_sha256"],
@@ -225,8 +225,7 @@ def main() -> int:
                 "idle_source_texture": report["source_texture"],
                 "idle_source_sha256": report["source_sha256"],
                 "art_source": "battle_idle_frames",
-            })
-            remove_fields(catalogue_id, ("raw_sha256", "rebuild_batch", "rebuild_receipt"))
+            }, remove=("raw_sha256", "rebuild_batch", "rebuild_receipt"))
 
     counts: dict[str, int] = {}
     for row in results:

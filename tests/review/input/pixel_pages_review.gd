@@ -101,6 +101,24 @@ func drive_controls(frame: int, root: Node) -> void:
 		1750:
 			checks["archive_select"]=app.front.archive_view != null and app.front.archive_view.selected_id=="zetton"
 			snapshot("flow-archive-zetton")
+		1755:
+			var archive: UfeArchivePanel=app.front.archive_view
+			archive.search.clear()
+			UfeReviewUIEvents.click(app,archive.category_choice.arrow.get_global_rect().get_center())
+		1760:key(KEY_DOWN)
+		1765:key(KEY_J)
+		1770:
+			var archive: UfeArchivePanel=app.front.archive_view
+			checks["archive_category"]=archive.category_choice.selected==1 and PixelChoice.active_choice==null and archive.catalog.row_for(archive.selected_id).kind=="hero"
+			archive.search.text="no-match-ufeneo"
+			archive.search.text_changed.emit(archive.search.text)
+		1775:
+			var archive: UfeArchivePanel=app.front.archive_view
+			checks["archive_empty"]=archive.empty.is_visible_in_tree() and archive.buttons.is_empty() and not archive.art_center.visible and not archive.description_panel.visible and not archive.info_button.visible
+			archive.jump_to("zetton")
+		1780:
+			var archive: UfeArchivePanel=app.front.archive_view
+			checks["archive_restore"]=archive.category_choice.selected==0 and archive.search.text.is_empty() and archive.selected_id=="zetton" and archive.art.is_visible_in_tree() and archive.info_button.visible
 		1800:click_button("返回")
 		1830:click_button("设置")
 		1880:checks["settings_open"]=app.front.page=="settings";snapshot("flow-settings")

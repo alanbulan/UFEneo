@@ -8,10 +8,8 @@ extends VBoxContainer
 ## - 右边形象按 384×256 原生画布 1 倍显示，外框刚好包住画布；
 ## - 资料改成分页文本，同样不用滚动条。
 signal back_requested
+const CATEGORIES := {"": "全部", "hero": "奥特战士", "kaiju": "怪兽宇宙人", "dark_ultra": "黑暗巨人", "form": "形态", "story": "剧情人物"}
 var catalog := UfeCatalogueDisplayCatalog.new()
-var fighters: Array = []
-var filtered: Array = []
-var category := ""
 var selected_id := "ultraman"
 var page := 0
 var pages := 1
@@ -20,7 +18,6 @@ var art := PixelCatalogueArt.new()
 ## 称号 + 主体名称两行显示，形态接在名字后面，三项分开取色。
 var heading := FighterName.new(13, true)
 var empty := Label.new()
-var category_tabs := PixelTabBar.new()
 var search := LineEdit.new()
 var page_label := Label.new()
 var previous := PixelButton.new("上页")
@@ -28,7 +25,6 @@ var next := PixelButton.new("下页")
 var back := PixelButton.new("返回")
 var category_choice := PixelChoice.new()
 var info_button := PixelButton.new("资料")
-var toolbar := HBoxContainer.new()
 var description_panel := PixelPanel.new()
 var art_center := CenterContainer.new()
 var pager := PixelTextPager.new()
@@ -51,7 +47,6 @@ func _ready() -> void:
 	add_child(row)
 	_build_list(row)
 	_build_detail(row)
-	set_info_mode(false)
 	filter_characters()
 
 func _build_toolbar() -> void:
@@ -70,6 +65,7 @@ func _build_toolbar() -> void:
 	back.custom_minimum_size = Vector2(56, 24)
 	header.add_child(back)
 	back.pressed.connect(func(): back_requested.emit())
+	var toolbar := HBoxContainer.new()
 	add_child(toolbar)
 	toolbar.add_theme_constant_override("separation", 4)
 	search.placeholder_text = "搜索角色或形态"
@@ -78,20 +74,17 @@ func _build_toolbar() -> void:
 	search.clear_button_enabled = true
 	toolbar.add_child(search)
 	category_choice.custom_minimum_size = Vector2(122, 24)
-	for category_name in ["全部", "奥特战士", "怪兽宇宙人", "黑暗巨人", "形态", "剧情人物"]: category_choice.add_item(category_name)
+	for category in CATEGORIES:
+		category_choice.add_item(CATEGORIES[category])
+		category_choice.set_item_metadata(category_choice.item_count - 1, category)
 	toolbar.add_child(category_choice)
-	category_choice.item_selected.connect(_category_changed)
+	category_choice.item_selected.connect(func(_index): page = 0; filter_characters(false))
 	for button in [previous, next]: button.custom_minimum_size.y = 24
 	toolbar.add_child(previous); toolbar.add_child(page_label); toolbar.add_child(next)
 	page_label.add_theme_font_size_override("font_size", 11)
 	previous.pressed.connect(func(): page -= 1; filter_characters(false))
 	next.pressed.connect(func(): page += 1; filter_characters(false))
 	search.text_changed.connect(func(_text): page = 0; filter_characters(false))
-	category_tabs.set_tabs(["全部", "奥特战士", "怪兽与宇宙人", "黑暗巨人", "形态", "剧情人物"])
-	category_tabs.hide()
-	# 必须挂进树里：未入树的节点不会随面板释放，会带着主题纹理一起泄漏。
-	toolbar.add_child(category_tabs)
-	category_tabs.tab_changed.connect(_category_changed)
 
 func _build_list(row: HBoxContainer) -> void:
 	# 列表自带底板，超长名字不会和右侧形象混在一起。
@@ -130,32 +123,22 @@ func _build_detail(row: HBoxContainer) -> void:
 	empty.text = "没有匹配的角色。"
 	detail.add_child(empty)
 
-func _category_changed(index: int) -> void:
-	category = ["", "hero", "kaiju", "dark_ultra", "form", "story"][index]
-	category_choice.select(index)
-	page = 0
-	filter_characters(false)
-
 func set_info_mode(value: bool) -> void:
 	# 形象页与资料页互斥：形象页要把整张 384×256 画布按 1 倍完好放出，
 	# 不跟长资料抢高度；资料页才显示分页文本。
 	info_mode = value
-	art_center.visible = not value
-	description_panel.visible = value
+	art_center.visible = not value and not empty.visible
+	description_panel.visible = value and not empty.visible
 	info_button.text = "形象" if value else "资料"
 
-func set_expanded(value: bool) -> void:
-	# 展开只隐藏搜索行，列表与形象始终保持在固定框内。
-	toolbar.visible = not value
-	set_info_mode(false)
-
 func filter_characters(keep_selected: bool = true) -> void:
+	var category := str(category_choice.get_item_metadata(category_choice.selected))
 	if keep_selected:
 		var location := catalog.page_for_id(selected_id, search.text, category)
 		if location >= 0: page = location
 	var result := catalog.query_page(search.text, category, page)
 	page = int(result.page); pages = int(result.pages)
-	filtered = result.rows; fighters = filtered
+	var filtered: Array = result.rows
 	page_label.text = "%d/%d · %d" % [page + 1, pages, int(result.total)]
 	previous.disabled = page == 0; next.disabled = page >= pages - 1
 	for child in list.get_children(): list.remove_child(child); child.queue_free()
@@ -185,7 +168,9 @@ func filter_characters(keep_selected: bool = true) -> void:
 		button.set_meta("fighter_id", id)
 		buttons.append(button)
 	empty.visible = filtered.is_empty()
-	heading.visible = not filtered.is_empty()
+	heading.visible = not empty.visible
+	info_button.visible = not empty.visible
+	set_info_mode(info_mode)
 	if not filtered.is_empty():
 		if not filtered.any(func(data): return str(data.id) == catalog.canonical_id(selected_id)): selected_id = str(filtered[0].id)
 		show_character(selected_id)
@@ -195,10 +180,7 @@ func jump_to(id: String) -> void:
 	if catalog.row_for(id).is_empty(): return
 	_play_entry_sound(id)
 	search.set_block_signals(true); search.text = ""; search.set_block_signals(false)
-	category = ""
 	category_choice.select(0)
-	category_tabs.tabs[0].set_pressed_no_signal(true)
-	page = maxi(0, catalog.page_for_id(id, "", ""))
 	selected_id = id
 	filter_characters()
 

@@ -1,8 +1,8 @@
 """单角色「图 + 视频（I2V）双模」统一制作管线 CLI。
 
 子命令：
-- anchor        登记/对比 magpie-image 与内置 image-generator 双通道待机锚候选，择优定标
-- extract-video 调用 art.video_frames 将 I2V 短片抽帧、去背、像素化到本人 ≤32 色板
+- anchor        登记、对比 Google Flow 待机锚候选，择优定标
+- extract-video 备用维护：调用 art.video_frames 抽帧、去背、像素化到本人 ≤32 色板
 - stage         调用 art.stage_cells 统一比例落格，并可选调用 art.compose_clip 拼合 clip
 - derive        调用 art.derive_fighter_data 按实测 Alpha 轮廓派生招式受击框与 state_frames
 - install       调用 art.install_cells 安装到 assets/fighters/<id>/animations
@@ -102,10 +102,6 @@ def _measure_anchor_candidate(
 
 def cmd_anchor(args: argparse.Namespace) -> int:
     candidates: list[tuple[str, Path]] = []
-    if args.magpie is not None:
-        candidates.append(("magpie-image", _resolve_repo_path(args.magpie)))
-    if args.builtin is not None:
-        candidates.append(("image-generator", _resolve_repo_path(args.builtin)))
     for spec in args.candidate:
         label, sep, p_text = spec.partition("=")
         if not sep or not label or not p_text:
@@ -119,7 +115,7 @@ def cmd_anchor(args: argparse.Namespace) -> int:
         if default_anchor.is_file():
             candidates.append(("installed-anchor", default_anchor))
         else:
-            raise SystemExit("请提供至少一个候选锚图（--magpie / --builtin / --candidate / --anchor）")
+            raise SystemExit("请提供至少一个候选锚图（--candidate 标签=路径 或 --anchor 路径）")
 
     measured = [
         _measure_anchor_candidate(label, path, args.target_standing)
@@ -312,11 +308,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="subcommand", required=True)
 
-    p_anchor = sub.add_parser("anchor", help="登记与对比双通道像素待机身份锚")
+    p_anchor = sub.add_parser("anchor", help="登记与对比 Google Flow 像素待机身份锚")
     p_anchor.add_argument("--fighter", required=True)
-    p_anchor.add_argument("--magpie", type=Path, default=None, help="magpie-image MCP 生成候选")
-    p_anchor.add_argument("--builtin", type=Path, default=None, help="内置 image-generator 生成候选")
-    p_anchor.add_argument("--candidate", action="append", default=[], help="额外候选 label=path")
+    p_anchor.add_argument("--candidate", action="append", default=[], help="候选 label=path，可重复指定")
     p_anchor.add_argument("--anchor", type=Path, default=None, help="直接核验单张待机锚")
     p_anchor.add_argument("--target-standing", type=int, default=0, help="归一化比较站高（默认取首候选实际高）")
     p_anchor.add_argument("--select", default="", help="定标并晋升指定候选标签/路径为正式待机锚")

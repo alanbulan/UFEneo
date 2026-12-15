@@ -27,9 +27,8 @@ DOCS_ENTRIES = {'HANDBOOK.md'}
 FX_ROOT = 'assets/fx/phase3'
 ART_ENTRIES = {
     '.gdignore',
-    'audio', 'catalogue-rebuild-20261113', 'fighters', 'shared',
+    'audio', 'fighters', 'shared',
 }
-ALLOWED_TRACKED_ART = {'art/.gdignore'}
 FORBIDDEN_TRACKED_EXTS = {
     '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.ico', '.ora', '.psd',
     '.wav', '.ogg', '.mp3', '.m4s', '.flac', '.aac',
@@ -124,8 +123,10 @@ def check_git_and_workspace_hygiene(errors: list[dict], *, allow_non_main_branch
             for rel in tracked.stdout.split('\0'):
                 if not rel:
                     continue
-                if rel.startswith('art/') and rel not in ALLOWED_TRACKED_ART:
-                    errors.append({'path': rel, 'reason': 'art authoring file must not be tracked in Git'})
+                if rel.startswith(('art/', 'reports/')) and rel not in {'art/.gdignore', 'reports/.gdignore'}:
+                    errors.append({'path': rel, 'reason': 'local authoring files and reports must not be tracked in Git'})
+                elif rel.endswith(('.merge.json', '.bak', '.tmp', '.orig', '.rej')):
+                    errors.append({'path': rel, 'reason': 'temporary file must not be tracked in Git'})
                 elif Path(rel).suffix.lower() in FORBIDDEN_TRACKED_EXTS:
                     errors.append({'path': rel, 'reason': 'binary media file must not be tracked in Git'})
 
@@ -261,7 +262,6 @@ def check_python_tool_hygiene(errors: list[dict]) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--skip-source-hashes', action='store_true', help='Kept for CLI compatibility')
     parser.add_argument('--allow-non-main-branch', action='store_true')
     args = parser.parse_args()
     errors = []

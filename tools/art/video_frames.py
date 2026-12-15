@@ -1,6 +1,6 @@
 """图生视频（I2V）短片抽帧、自动去背与像素化管线。
 
-将图生视频模型（如 magpie-image.generate_video）产出的 MP4 短片转换为
+备用维护路径：将 Google Flow 产出的带声 MP4 短片转换为
 干净、二值 Alpha、同比例缩放并映射到本人 ≤32 色调色板的 PNG 整帧序列，
 同时生成可直接喂给 tools/art/stage_cells.py 的清单。
 

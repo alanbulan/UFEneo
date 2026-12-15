@@ -9,9 +9,6 @@ const CANVAS := Vector2(384, 256)
 const FRAME_MS := 300
 var sprite := Sprite2D.new()
 var missing := Label.new()
-var native_root := Vector2.ZERO
-var pixel_scale := 1
-var painted_bounds := Rect2i()
 var frame_count := 1
 var frame_index := 0
 var frame_elapsed := 0
@@ -50,21 +47,9 @@ func set_display(data: Dictionary) -> void:
 	sprite.frame = 0
 	frame_index = 0
 	frame_elapsed = 0
-	var point: Array = data.get("native_root", [0, 0])
-	native_root = Vector2(float(point[0]), float(point[1]))
-	painted_bounds = _first_frame_bounds()
 	missing.visible = sprite.texture == null
 	_layout_sprite()
 	set_process(frame_count > 1)
-
-func _first_frame_bounds() -> Rect2i:
-	"""只看第 0 帧的可见范围：整条 strip 所有帧共用同一画布与根点。"""
-	if sprite.texture == null: return Rect2i()
-	var image := sprite.texture.get_image()
-	if image == null: return Rect2i()
-	if frame_count <= 1: return image.get_used_rect()
-	var slice_width := int(float(image.get_width()) / float(frame_count))
-	return image.get_region(Rect2i(0, 0, slice_width, image.get_height())).get_used_rect()
 
 func _process(delta: float) -> void:
 	if frame_count <= 1 or not is_visible_in_tree(): return
@@ -77,10 +62,7 @@ func _process(delta: float) -> void:
 func _layout_sprite() -> void:
 	if not is_inside_tree(): return
 	# 画布能放下几倍就放大几倍，放不下就保持 1 倍；始终不滚动。
-	pixel_scale = maxi(1, mini(floori(size.x / CANVAS.x), floori(size.y / CANVAS.y)))
+	var pixel_scale := maxi(1, mini(floori(size.x / CANVAS.x), floori(size.y / CANVAS.y)))
 	sprite.scale = Vector2.ONE * pixel_scale
 	# 画布居中；根点就是画布里的脚底位置，不再做非对称平移。
 	sprite.position = (size - CANVAS * pixel_scale) / 2.0
-
-func display_evidence() -> Dictionary:
-	return {"native_root": [native_root.x, native_root.y], "pixel_scale": pixel_scale, "display_root": [sprite.position.x + native_root.x * pixel_scale, sprite.position.y + native_root.y * pixel_scale], "texture": sprite.texture.resource_path if sprite.texture != null else "", "frames": frame_count, "size": [size.x, size.y], "scroll": [0, 0], "clips_to_detail": clip_contents}

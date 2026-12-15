@@ -1,23 +1,21 @@
 # UFEneo 工程与制作手册
 
-用途：查阅系统架构、仓库白名单、数据契约、双模美术流水线、音频规范、工具链命令与第三方许可时读本文件。根 [README.md](../README.md) 是项目总览与四核心文档索引；根 [AGENTS.md](../AGENTS.md) 是唯一执行准则；根 [REBUILD_2D_PLAN.md](../REBUILD_2D_PLAN.md) 保留游戏设计、2.5 节招式矩阵与工程阶段顺序。
+[启动与按键](../README.md) · [工作规则](../AGENTS.md) · [招式矩阵](../REBUILD_2D_PLAN.md#2.5)
 
----
+[架构](#architecture) · [目录与清理](#layout) · [数据](#data) · [美术](#art) · [音频](#audio) · [命令](#verification) · [许可](#licenses)
+
+<a id="architecture"></a>
 
 ## 1. 架构总览与六层单向依赖（DAG）
 
-项目继续采用 **Godot 4.7 + 自研整数 60 tick 确定性模拟**，不引入外部整套格斗引擎或 MUGEN CNS 解释器；数据、模拟与表现严格分离：
+Godot 4.7 负责装配、显示和设备接入，战斗由整数模拟每秒推进 60 tick。输入与表现的数据流：
 
-```
+```text
 设备 / 回放 → UfeInputFrame → UfeInputBuffer → UfeMatchDirector (60Hz)
             → 独立状态与判定 → 状态快照 → UfeSideView (只读)
 ```
 
 ### 1.1 六层单向依赖与确定性硬门
-
-```
-app ──→ ui ──→ presentation ──→ content ──→ core ←── input
-```
 
 | 层 | 允许依赖 | 禁止边界与核心职责 |
 | --- | --- | --- |
@@ -41,10 +39,10 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `UfeFighterMotion` | `core/fighters/fighter_motion.gd` | `jump_*`/`direction`/`duration`/`chase_window`/`land_window`/`bounce_*`、`crush_*`、`hit_pose`/`hit_crouch_guard_resume`/`pose*`、`ko_grounded_pose`、`throw_*`/`release_*`/`capture*` |
 | `UfeStateRules` | `core/states/state_rules.gd` | 状态分组、谓词（`is_airborne_state`/`is_crouch_state`/`is_guard_state`/`is_guardable_state`）与舞台边界单一事实源（`STAGE_LEFT = 28`、`STAGE_RIGHT = 1252`、`clamp_stage_x()`、`stage_pair_shift()`） |
 | `UfeMatchDirector` | `core/combat/match_director.gd` | 60Hz 主步进管线，负责输入消耗、物理推进、判定调度与状态迁移 |
-| `UfeMatchFingerprint` | `core/combat/match_fingerprint.gd` | 内容指纹 `compute()` 与确定性序列化 `state_hash()`（从 `MatchDirector` 拆出） |
+| `UfeMatchFingerprint` | `core/combat/match_fingerprint.gd` | 内容指纹 `compute()` 与确定性序列化 `state_hash()` |
 | `UfeInputBuffer` | `core/combat/input_buffer.gd` | 上下文映射 `command_state()`、缓冲 `remember()`（8 tick、保留最近 2 条）与取消释放 `release()` |
-| `UfeHitResolver` / `UfeMeleeHitGroups` | `core/combat/hit_resolver.gd`、`melee_hit_groups.gd` | 攻击框命中、防御结算与独立实体多段命中（`hit_groups` 独立计数） |
-| `UfeThrowResolver` / `UfeCaptureResolver` | `core/combat/throw_resolver.gd`、`capture_resolver.gd` | 双方推进后按抓点配对投技、3 tick 拆投窗口与多段捕获 |
+| `UfeHitResolver` / `UfeMeleeHitGroups` | `core/combat/hit_resolver.gd`、`core/combat/melee_hit_groups.gd` | 攻击框命中、防御结算与独立实体多段命中（`hit_groups` 独立计数） |
+| `UfeThrowResolver` / `UfeCaptureResolver` | `core/combat/throw_resolver.gd`、`core/combat/capture_resolver.gd` | 双方推进后按抓点配对投技、3 tick 拆投窗口与多段捕获 |
 | `UfeProjectileResolver` | `core/combat/projectile_resolver.gd` | 逐帧 `shots[]` 弹道推进、反射（保留原招来源并转移归属）、吸收与持续束追踪 |
 | `UfeBattleTransform` | `core/combat/battle_transform.gd` | 战斗变身切换、形态条件与回合内形态保持 |
 | `UfeContentDatabase` | `content/content_database.gd` | `_json_cache` 深拷贝缓存，加载招式时应用 `UfeFeelRules` 并执行 `UfeMoveData.validate()` 断言 |
@@ -60,6 +58,8 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 
 选人页的「可选」筛选、头像状态与确认共用 `UfeRosterModel.selection_issue()`。`PixelChoice` 在原生视口内展示选项和接收遮罩点击。`content/presentation/supers.json` 中 `portrait_faces_left` 只标记原图朝左的特写，缺省为朝右；选人、暂停和必杀特写按所在一侧决定是否翻转，普通头像和战斗帧不套用这个标记。VS 同时测量双方整段登场的脚底锚点与轮廓，统一倍率。
 
+图鉴用 `PixelChoice` 的选项元数据筛选类别，搜索和分类共用 `query_page()`。无匹配时隐藏旧形象与资料，跳转到指定角色时重置筛选。列表选择只切换图集，画布、根点和像素范围由资源检查验证。
+
 `UfePlayerSettings` 仅合并改动项，先写同目录临时文件再替换正式设置。音量拖动时即时试听，松开或退出时提交。场景方向导航只更新预览，确认、保存其他场景偏好或离开选场页时写入。
 
 `game_app.gd` 中的 `_live_inputs()` 为每个玩家选择一种输入来源。陪练优先于本地 2P 与电脑，回放直接解包录像。`_advance_match()` 统一步进和记录实际输入，`_present_match()` 只读呈现。回放末尾等待结算和声音结束后校验一次，保留结论直至重播或换局。再战和载入成功都清空上一局的 HUD 与训练记录，陪练磁带保留到主动开始新录制。
@@ -74,24 +74,34 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 
 ---
 
+<a id="layout"></a>
+
 ## 2. 目录白名单与仓库卫生硬门
 
-仓库卫生由 `tools/maintenance/repository_audit.py` 硬门守卫并随 `tools/verify.py` 自动执行：
+六个运行层的职责见[架构表](#architecture)。[仓库审计](../tools/maintenance/repository_audit.py)随完整回归执行，检查目录、依赖工具、资源路径、敏感内容与 Git 跟踪范围。
 
 | 检查域 | 白名单与强制规范 |
 | --- | --- |
 | 根目录文件 | 仅 `.editorconfig`、`.gitattributes`、`.gitignore`、`AGENTS.md`、`README.md`、`REBUILD_2D_PLAN.md`、`project.godot`、`开始游戏.command` |
-| 根目录目录 | 仅 `addons`、`app`、`art`、`assets`、`content`、`core`、`docs`、`input`、`presentation`、`tests`、`third_party`、`tools`、`ui` |
-| `docs/` | 仅允许 `HANDBOOK.md`（历史 `docs/verification/` 已彻底清除） |
-| `art/` | Git 仅跟踪 `art/.gdignore`；本地制作源（`fighters/`、`audio/`、`shared/`、`catalogue-rebuild-20261113/`）留存本机由 `.gitignore` 忽略，禁止启用 Git LFS |
+| 项目目录 | 六层 `app/`、`ui/`、`presentation/`、`input/`、`content/`、`core/`，以及 `assets/`、`art/`、`docs/`、`tests/`、`tools/`、`third_party/`、`addons/`。另有本机输出 `reports/` |
+| `docs/` | 仅本手册 `HANDBOOK.md` |
+| `art/` | 本机制作源只放在 `fighters/`、`audio/`、`shared/`，不按日期另建顶层目录。Git 仅跟踪 `art/.gdignore` |
+| `reports/` | 本机验证与审片输出，Git 仅跟踪 `reports/.gdignore`。临时交接文件 `*.merge.json`、补丁残留和备份不入库 |
 | `tools/` 顶层 | 可执行入口仅 `verify.py` 与 `godot_lock.py`（另含 `.gdignore`、`requirements-checks.txt`、`requirements-art.txt`） |
-| Python 工具卫生 | 已彻底删除 `tools/rebuild/` 与 `layout_runtime` 猴子补丁；`tools/` 下模块名全局唯一，禁止通配 `sys.path` 注入，强制校验 `ROOT = parents[N]` |
-| 全仓 `.md` 落盘白名单 | 只允许出现在根三核心（`README.md`、`AGENTS.md`、`REBUILD_2D_PLAN.md`）、`docs/HANDBOOK.md`、角色卡 `content/fighters/<id>/{MOVES.md,SOUNDS.md}`，以及 `third_party/**` / `addons/**` |
-| 分支与仓外纪律 | 仅在仓库根目录 `main` 分支开发，禁止 `git worktree`、遗留本地分支及仓外母目录残留文件夹；禁止硬编码凭据与 >95MB 大文件 |
+| Python 模块 | `tools/` 下模块名全局唯一，禁止通配 `sys.path` 注入与路径猴子补丁，`ROOT = parents[N]` 必须指向仓库根 |
+| 文档 | [四份核心文档](../README.md#四核心文档索引)和 `content/fighters/<id>/{MOVES.md,SOUNDS.md}`。第三方与素材的上游说明、许可和归属文件随组件保留 |
+| Git | 单仓、单目录，仅 `main`。不建工作树、备份目录或仓外角色目录，不启用 Git LFS。禁止硬编码凭据和超过 95 MiB 的文件 |
 
-`reports/` 仅跟踪 `reports/.gdignore`。`tools/verify.py` 在 `reports/verification/latest-run.json` 写入本次结果，`logs/` 中每项只保留最近一份日志。回归用的截图、逐帧数据、回放和隔离存档在 `reports/verification/runs/` 下临时生成，退出时自动清除。手动基线对比仍使用各脚本指定的基线。录屏审完即删。现用源稿、制作台账和在制动作留在 `art/`。音频清单中未直接引用的分轨、原始音源仍需核对 `content/audio/sources.json` 和制作任务，不能按未引用列表批删。
+### 清理顺序
 
-在仓库根目录运行 `.venv/bin/python -B tools/art/storage.py` 只预览可清理项。加 `--index` 可在终端查看逐文件路径、字节数和 SHA-256。有本机媒体时一并核对图鉴静图和动画条。执行清理用 `.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/art/storage.py --clean`。范围限于 Git 已忽略的工具字节码、排除导入目录下的旧 `.import`、失去来源和导入引用的 Godot 缓存及对应折叠记录。保留编辑器设置、有效导入缓存、虚拟环境和原始媒体。
+1. 先运行预览。`--index` 列出路径、字节数和 SHA-256；本机媒体齐备时还会核对图鉴静图和动画条。
+2. 缓存清理仅限 Git 已忽略的工具字节码、排除导入目录下的旧 `.import`、失去来源和导入引用的 Godot 缓存及对应折叠记录。确认范围后再执行第二条命令，完成后重复预览。
+3. 其它文件逐一核对消费者、动态路径和 SHA。手动审片输出审完即删，不能把 `reports/` 整棵目录当缓存。原始音源、分轨和在制动作还要核对[制作台账](#audio)。保留有效导入、玩家存档、编辑器设置、虚拟环境和活动锁。
+
+```bash
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/art/storage.py --index
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/art/storage.py --clean
+```
 
 ### 2.1 `tools/` 子包职责与 GDScript 零警告硬门
 
@@ -116,11 +126,15 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 
 ---
 
+<a id="data"></a>
+
 ## 3. 数据格式契约
 
 所有模拟招式与状态轮廓均由 `content/` 下的 JSON 定义；脚底原点为 `(0, 0)`，朝前为 `+x`，离地向上为 `+y`，单位为原生像素。
 
 ### 3.1 核心文件契约表
+
+**查当前状态**：选人看 `content/roster/selection.json`、角色定义和 `UfeRosterModel.selection_issue()`；图鉴看 `content/roster/catalogue_display.json`。动作实装核对命令表、招式数据、图集清单和文件哈希。制作记录查单角 `production_plan.json`、`coverage.json`（如有）和角色卡；`content/roster/production.json` 是阶段快照，不代表当前可玩或人工审核状态。
 
 | 文件路径 | 核心字段与结构说明 |
 | --- | --- |
@@ -132,11 +146,7 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `content/states.json` | 状态 ID 到 `res://core/states/*.gd` 脚本路径映射（包含 `transform`、`form_entry`、`capturing`、`captured` 全部运行状态） |
 | `content/presentation/phase3_projectiles.json` | 全项目飞行道具、光束、刀光、受击与蓄气特效唯一注册表（`texture`、`rects`、`ticks`、`atlas_sha256`、`colors`、`alpha_binary`、`display_scale: [1,1]`） |
 
-现行输入只认当前方向与独立动作键：I+↖/↑/↗/↘/↙分别对应 `motion_41236` / `motion_22` / `motion_236` / `motion_623` / `motion_214`，一方向一招。`motion_*` 只保留技能 ID 与动作，236/623/214/22/41236 序列识别已移除。P 独立必杀、E 独立形态；删除 J+K 必杀与 22+P 形态重复别名，保留爆气的防御+蓄能、挑衅的防御+投技。F2 直接列唯一现行命令，不再分“快捷/原”双行。
-
-I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻击框或贴身投技，伤害通过真实飞行物/光束接触；人物整帧要体现本人发射动作，旧拳脚帧叠弹体不能作为完成。当前未整改的近战 I 技必须在角色卡保留缺口，不据现存实现推翻新规则。
-
-1P Space（空格）与 2P 小键盘+独立跳跃；W、2P ↑仅是组合上方向。手柄默认 L3 必杀、R3 独立跳跃、Back 形态、Start 暂停，上方向不跳。resolver 不吞显式 `JUMP`，不再用 `consume_jump` 回收起跳；`InputGlyphs.show_input()` 的第三参数为当前方向候选项而非连续序列，保留二参数与四参数调用，按钮位 `512` 显示跳跃。设置页对上方向与跳跃执行正常冲突检查，不再豁免 2P 共用 ↑；Back 可绑定，Esc 或取消按钮退出捕获，未绑定不回退组合别名。已有自定义键格式与用户设置保持，不自动清空。
+**输入显示**：[键位表](../README.md#controls)与[方向槽映射](../REBUILD_2D_PLAN.md#2.5.7)分别维护。`InputGlyphs.show_input()` 第三参数是当前方向候选项，保留二参数与四参数调用；按钮位 `512` 显示跳跃。上方向和跳跃正常检查冲突，重绑保留旧配置格式，未绑定不回退组合别名。F2 每条指令只列一次。未完成的 I 远程改造在单角卡中保留缺口。
 
 ### 3.2 招式帧、远程、多段与投技协议
 
@@ -151,14 +161,16 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
     "impact_effect": "impact_light", "block_effect": "impact_guard"
   }
   ```
-- **图集剪辑结构（`animations/manifest.json`）**：
+- **图集剪辑结构（`assets/fighters/<id>/animations/manifest.json` 节选，哈希为占位符）**：
   ```json
-  "clips": {
-    "idle": {
-      "texture": "res://assets/fighters/ultraseven/animations/idle/atlas.png",
-      "cell": 192, "anchor": [96, 184], "anchor_y": 184,
-      "rects": [[0, 0, 192, 192], [192, 0, 192, 192]], "ticks": [10, 10],
-      "loop": true, "atlas_sha256": "..."
+  {
+    "clips": {
+      "idle": {
+        "texture": "res://assets/fighters/ultraseven/animations/idle/atlas.png",
+        "cell": 192, "anchor": [96, 184], "anchor_y": 184,
+        "rects": [[0, 0, 192, 192], [192, 0, 192, 192]], "ticks": [10, 10],
+        "loop": true, "atlas_sha256": "..."
+      }
     }
   }
   ```
@@ -173,35 +185,32 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
   - `kind: "strike"` 多段实体招式在根定义 `"hit_groups": {"1": {...}, "2": {...}}`，有效帧填正整数 `"hit_group"`；每段在一次发动内最多接触一次并在 `UfeFighterCombat.hit_groups` 独立记账。
 - **投技帧对齐（`target`）**：投技帧通过 `target` 指定被投方 `pose`、`sprite`、`facing`、`mode`（`"hold"`/`"release"`）、`grab_point`、`grip`、`root` 及可选 `hold_point_overrides`/`root_overrides`，靠墙时双方整体平移。
 
+<a id="battle-forms"></a>
+<a id="第-5-节--combat_designmd"></a>
+<a id="指挥定案"></a>
+
 ### 3.3 战斗形态、变身与三槽必杀规范
 
-<a id="第-5-节--combat_designmd"></a>
 - **形态与变身**：运行配置以 `content/catalogs/battle_forms.json` 为准（`E` 独立形态键触发，命令标记 `transform: true`；`mode` 为 `palette` 调色板切换或 `definition` 完整角色替换，EX 形态切换后保持至 KO 与胜败结算，新局重建）。只有轮廓完全相同、仅换配色的形态可共用帧；八套装甲（亚刻三装甲、布莱泽法德兰、欧米伽四装甲）未各自齐备 S2–S7 动作、武器、技能、声音与回放闭环前不开放。
 - **三槽必杀差异规则**：1/2/3 格能量必杀必须对应**三个不同名称、独立整帧人物动作与实际效果差异的技能**（例如近战/投摔、飞刃切割、连续射击、持续光线、抓取爆炸），不得仅靠改名、加粗光束或改数值拆分同一招式；原剧技能确实极少者须绑定角色、版本与可核实依据登记例外。
 - **官方依据与改编边界**：角色 `MOVES.md` 按技能登记圆谷、官方播出平台或官方授权出版物的 URL、已读原文、使用者/版本和实际用途；百科仅作查找线索。官方角色页仅列专名时，不能据此推导动作、颜色或攻击用途。帧数、数值、方向与射程可以游戏化，治疗、复活、补能、传送和识破伪装必须保留用途；无据方案不能靠标注「游戏改编」转为定稿。制作状态分开记录来源已核、机制已接、美术已审、运行审片和听审。
 
 ---
 
+<a id="art"></a>
+
 ## 4. 角色与特效美术流水线（图/视频双模与统一硬门）
 
 制作严格遵循「**先定帧数据与手感 → 训练模式验手感 → 按逻辑时长生产美术**」。美术帧数与每帧 tick 服从帧数据，严禁切肢拼片、骨骼旋转贴肢、静止人物加特效冒充动作或拉长单帧凑时长。
 
-### 4.1 双生图通道与双模动作生产流程
+### 4.1 Google Flow 待机锚与带声动作生产
 
-1. **定帧数据与体感**：按 [REBUILD_2D_PLAN.md](../REBUILD_2D_PLAN.md) 2.5 节与 `core/combat/feel_rules.gd` 写定帧数据与手感档，在训练模式实测双向帧差、取消与滑动推退。
+1. **定帧数据与手感**：按[招式矩阵](../REBUILD_2D_PLAN.md#2.5)与 `core/combat/feel_rules.gd` 写定帧数据与手感档，在训练模式实测双向帧差、取消与滑动推退。
 2. **官方皮套照定待机架势**：以 `art/fighters/<id>/sources/` 官方非玩具侧视参考定格斗待机架势（两脚外缘间距 ÷ 站高 = `0.65–0.80`，前后脚屈膝，双拳胸前护架，视线朝前）。`tools/art/identity_anchor.py` 产出的 4× 图鉴锚若原生宽 `<60 px` 则仅保证配色与像素块，不得单独作身材参考。
-3. **Google Flow（Nano Banana）定待机身份锚**：统一走 Google Flow（经 `chrome-devtools` MCP 操控本机 Chrome）出图并选出待机锚，提示词不写作品名、角色名、技能专名；禁止内置 `image-generator` 子代理和 `magpie-image`。下载后立即移入 `art/fighters/<id>/flow-<日期>/` 并登记 SHA、模型与提示词；经 `tools/art/character_pipeline.py anchor` 对比分辨率、色数、连通块与轮廓比例后，定稿 **唯一 1 张侧视像素待机整帧** 作为后续全部动作的唯一身份锚。
-4. **Google Flow 图生视频 + `sprite-gen` 生产动作（只引用同一张待机像素锚，出片必带声音）**：
-   - 用户 2026-11-23 裁定允许用 Flow 图生视频生产动作，并通过 Flow 内视频模型做 A/B 择优；2026-11-24 进一步规定**后续使用视频模型生成动作或招式视频时必须开启带声音生成**，便于直接从原视频提取对应动作音效，减少单独配音返工。标准流程：`sprite-gen video-canvas` 制作纯绿幕首帧 → Flow 出片（开启带声生成）→ 下载并移入 `art/fighters/<id>/flow-<日期>/` → `sprite-gen video-frames` 去背 → 循环剪辑用 `sprite-gen video-loop` → `character_pipeline.py stage` 统一比例落格、量化到本人 `≤ 32` 色调色板 → `sprite_quality.py` 硬门（若采纳随片声音，须提取至本地音频制作源再走第 5 节质检与人工听审）。提示词约 `150–250` 字，不出现作品名、角色名与技能专名，只写外观和动作，并要求四肢粗细与锚一致、不写入角色没有的部件。
-   - `tools/art/character_pipeline.py extract-video`（`video_frames.py`）仅保留作备用维护路径；主游戏真实短录屏是验证材料，审阅或废弃后及时永久删除，保留必要的小型数值记录。
-5. **同比例落格、装配与数据派生**：
-   ```bash
-   .venv/bin/python tools/art/stage_cells.py --fighter <id> \
-     --scale-source <待机第0帧.png> --target-standing <设定站高> \
-     --frame idle-00=<raw-00.png> --air jump-00
-   ```
-   - 默认制作格 `192×192`、根点 `[96, 184]`（高大/宽展角色按需统一升格如 `256×256` / `[128, 248]` 并在 `cells.json` 与 `manifest.json` 登记）；站高取 `content/roster/catalogue_display.json` 的设定档，全套共用同一源比例，严禁按帧外框归一身高或裁切轮廓。
-   - 经 `compose_clip.py`（拼合剪辑）→ `install_cells.py`（输出水平拼接 `atlas.png` 与 `manifest.json`）→ `derive_fighter_data.py`（按实测 Alpha 轮廓派生受击框与 `state_frames.json`）→ `character_pipeline.py check`（运行 `sprite_quality.py` 与 `parity_matrix.py`）。
+3. **定唯一待机锚**：按[美术硬门](../AGENTS.md#美术硬门)通过本机 Chrome 的 Google Flow（Nano Banana）出图。下载后立即移入 `art/fighters/<id>/flow-<YYYYMMDD>/`，登记 SHA、模型和提示词。用 `character_pipeline.py anchor` 比较分辨率、色数、连通块与轮廓比例，选一张侧视像素待机整帧作为全部动作的身份锚。
+4. **带声动作**：`sprite-gen video-canvas` 制作绿幕首帧 → Flow 视频模型开启声音、A/B 择优 → 原片归入同一制作目录 → `sprite-gen video-frames` 去背 → 循环剪辑用 `sprite-gen video-loop`。提示词约 150–250 字，只写外观与动作，保持四肢粗细，不加本人没有的部件，不写作品、角色或技能专名。采纳随片声音时走[音频质检与听审](#audio)。
+5. **同比例落格**：用 `character_pipeline.py stage` 统一缩放并映射到本人色板。默认格 `192×192`、根点 `[96, 184]`。高大或宽展动作可升格，如 `256×256` / `[128, 248]`，在 `cells.json` 与 `manifest.json` 登记各剪辑的格和根点。站高取 `content/roster/catalogue_display.json`，不逐帧缩放或裁切轮廓。
+6. **装配与检查**：`compose_clip.py` 拼剪辑 → `install_cells.py` 输出 `atlas.png` 与 `manifest.json` → `derive_fighter_data.py` 按 Alpha 轮廓派生受击框与 `state_frames.json` → `character_pipeline.py check` 检查像素与覆盖缺口。参数见[制作命令](#authoring)。
 
 ### 4.2 武器、脱手挂件与 PixelFX 规范
 
@@ -224,15 +233,17 @@ I 的所有组合按 2026-11-21 用户裁定统一远程：招式不含近战攻
 
 > **制动规则**：同一项检查连续拒收 3 帧立即暂停并输出诊断图，同一问题最多尝试 2 种修法；逻辑或数值检查通过不等于美术人工审片通过。
 
-逐帧非站姿登记须给出 `standing_reason`、制作 `output` 与 `output_sha256`。`sprite_quality.py` 仅在制作输出哈希和当前图集对应帧像素均一致时采用豁免；同名旧帧、缺少原因或已变更的输出只报失效登记并恢复站姿检查。默认读取本角色 `stage1/cells/cells.json`，其它当前制作目录可用 `--standing-metadata` 明确指定；登记与输出必须位于本角色 `art/fighters/<id>/` 内。数值过门不替代姿势原因和美术审阅。
+逐帧非站姿登记须给出 `standing_reason`、制作 `output` 与 `output_sha256`。`sprite_quality.py` 仅在制作输出哈希和当前图集对应帧像素均一致时采用豁免；同名旧帧、缺少原因或已变更的输出只报失效登记并恢复站姿检查。默认读取 `art/fighters/<id>/stage1/cells/cells.json`，其它当前制作目录可用 `--standing-metadata` 明确指定；登记与输出必须位于本角色 `art/fighters/<id>/` 内。数值过门不替代姿势原因和美术审阅。
 
 ---
+
+<a id="audio"></a>
 
 ## 5. 音频规范
 
 ### 5.1 台账双向绑定与来源分级
 
-`content/audio/sources.json` 与 `content/audio/runtime.json`（`sounds` 键与 `voices` 映射）严格 **1:1 双向绑定**，未安装记录标 `pending_install`，已安装运行音频存放在 `assets/audio/`。
+`content/audio/sources.json` 的已安装记录与 `content/audio/runtime.json` 的 `sounds` 键双向绑定，`voices` 通过声音 ID 引用。未安装记录标 `pending_install`，已安装运行音频存放在 `assets/audio/`。
 
 `tools/check/audio_manifest.py` 按文件统计运行引用、仅待装成品、制作素材和待复核项，并报告原视频路径缺失或哈希不符。运行清单和待装记录共用同一路径时只计入运行引用。`assets/audio/production/v3/` 下的 `source/`、`clips/loop-input/` 和 `clips/separate-input/` 只供离线制作，使用 `.gdignore` 跳过 Godot 导入。`clips/v002/` 和 `kits/` 含待装或在用成品，`phase3_fx_audio` 会实际加载待装音频。
 
@@ -246,36 +257,43 @@ Flow 动作音效装机后，若提取的 WAV 与运行文件逐字节相同，�
 | `source_kind = original` | 项目自制（合成、录音、自制编曲或从本机 Flow 带声生成视频提取的动作音效），保留工程参数/原视频来源信息 |
 | `source_kind = episode` | 原剧/官方音源；公开转载副本必须同时写 `reprint: true` 并登记 `platform`、`uploader`、`source_url`、`source_timecode`、`raw_sha256`、`captured_utc` |
 | `source_kind = derivative` | 二创、翻奏、MAD 等；严禁把二创或转载冒充原剧原声 |
-| 图鉴试听与审听诚实 | `ui/kit/catalogue_sound.gd` 只复用已装合规音源；从视频提取音效或逻辑/格式检查通过，均不得把 `listening_reviewed` 写成 `true` |
+| 人工听审 | 从视频提取音效、通过逻辑或格式检查、可在图鉴试听，均不代表已听审。未经人工听审不得把 `listening_reviewed` 写成 `true` |
+
+**图鉴试听顺序**：[选声代码](../ui/kit/catalogue_sound.gd)优先按本体查找 `roars-v3/intro.wav`、`roar_threat.wav`、`c-type/preview-v001/call-1/sound.wav`。没有可用文件时，再查 `voices.<id>.intro`，排除 `NON_SELF_INTRO`，同时要求台账为 `installed` 或 `installed_pending_user_listening` 且资源可加载。最后回退到 `catalogue_pick.wav`，不借用他人声音或胜利、攻击音效。
 
 ### 5.2 音频规格、质检门与 Kits 边界
 
 - **格式与混音标准**：运行时音效与语音统一 **48kHz、16-bit PCM WAV**；战斗 BGM 循环为 **48kHz 双声道 OGG Vorbis**（必杀仅把 BGM 音量压低到 `0.55` 不切曲）。
-- **检查门门槛**：`tools/check/fx_audio.py` 校验 `sha256`、时长及 `true_peak_dbfs <= -1.8`；`tools/check/audio_manifest.py` 校验全部清单路径存在性、波形峰值 `0.01..0.995`（无静音/削波）、最小时长 `>= 0.03s` 与同类（sfx/voice/music）RMS 极差 `<= 12.0 dB`。
+- **检查范围**：`tools/check/fx_audio.py` 校验 `sha256`、时长及 `true_peak_dbfs <= -1.8`；`tools/check/audio_manifest.py` 检查路径和最小时长 `>= 0.03s`，对可解码波形检查峰值 `0.01..0.995` 与同类 RMS 极差 `<= 12.0 dB`。无波形数据的 OGG 不参与峰值和 RMS 检查。
 - **Kits 离线接口**：`tools/audio/pipeline.py` 仅作离线人声分离、分轨与语音转换（非文生音效/音乐）；凭据仅存本机环境变量 `UFE_KITS_API_KEY` 或 `~/.codex/secrets/ufeneo-music.key`（权限 `0600`），严禁入库、打印或复制。
 
 ---
 
+<a id="verification"></a>
+
 ## 6. 工具链速查表
 
-运行游戏不依赖任何制作工具或网络密钥；本地校验需 `.venv`（`tools/requirements-checks.txt`），美术/媒体制作另需 `tools/requirements-art.txt` 与本机 `ffmpeg`/`ffprobe`。
+从仓库根目录执行，首次配置和完整回归命令见 [README](../README.md#开发与验证)。所有 Godot 导入、验证、截图与录制都通过 `tools/godot_lock.py` 串行；不删除活锁，不关闭用户进程。
 
 ### 6.1 验证与审片命令
 
+完整验证会导入资源、运行游戏回归和桌面页面测试、审计仓库、执行[注册表](../tools/check/registry.py)中 `verify` 类检查，并启动主游戏。`authoring_gate` 为制作期专项检查，不包含在日常回归内。导入成功后可分项复查：
+
 ```bash
-.venv/bin/python tools/maintenance/repository_audit.py
-.venv/bin/python tools/check/layering.py
-.venv/bin/python tools/godot_lock.py -- .venv/bin/python tools/check/gdscript_warnings.py
-.venv/bin/python tools/godot_lock.py -- .venv/bin/python tools/verify.py --keep-going
-.venv/bin/python tools/godot_lock.py -- .venv/bin/python tools/verify.py --skip-import --only logic_2d
-.venv/bin/python tools/check/sprite_quality.py --fighter <id>
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/maintenance/repository_audit.py
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/verify.py --skip-import --only layering gdscript_warnings logic_2d
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/verify.py --skip-import --only pixel_ui check.pixel_ui main_ui_controls main_ui_pages
 ```
 
-`tests/` 的回归按 `app`、`content`、`core`、`input`、`presentation`、`ui` 和 `review` 归类，数据夹具放在 `fixtures/`。`tools/verify.py` 递归发现直接继承 `SceneTree` 的入口，文件主名必须唯一。`--only` 使用主名，选同名 Python 检查可写 `--only check.pixel_ui`。佐菲四种投技的双向审片为八段，每段 180 tick。`tools/check/registry.py` 统一登记 Python 检查项。
-- **`verify` 模式（随 `tools/verify.py` 默认运行）**：`gdscript_warnings`、`layering`、`seven_demo_pipeline`、`catalogue_references`、`audio_manifest`、`fx_audio`、`pixel_ui`、`catalogue_idle`。
-- **`authoring_gate` 模式（制作期与专项硬门）**：`catalogue_facing`、`frame_scale_jumps`、`sprite_quality`。
+`tests/` 按运行层和 `review/` 分组，数据夹具放在 `fixtures/`。`tools/verify.py` 递归发现直接继承 `SceneTree` 的入口，文件主名必须唯一。`--only` 使用主名，同名的 Python 检查加 `check.` 前缀。专项审片的长度由对应驱动决定，例如佐菲四种投技双向共八段，每段 180 tick。
+
+`reports/verification/latest-run.json` 只反映最近一次执行，包括 `--only`。`logs/` 每项只保留最近一次日志，`repository-audit.json` 是仓库审计结果。回归截图、逐帧数据、回放与隔离存档在 `runs/` 下临时生成，退出时清除；手工截图、录屏审完即删。
+
+<a id="authoring"></a>
 
 ### 6.2 制作工具命令
+
+离线制作使用 `.venv/bin/python -m pip install -r tools/requirements-art.txt`（已包含检查依赖），另需 `ffmpeg`、`ffprobe`。表中 `<…>` 为待替换的实参，`[…]` 为可选参数。
 
 | 工具 | 命令与子命令 | 说明 |
 | --- | --- | --- |
@@ -286,10 +304,12 @@ Flow 动作音效装机后，若提取的 WAV 与运行文件逐字节相同，�
 | 质检与缺口 | `.venv/bin/python tools/art/character_pipeline.py check --fighter <id>` | 串联 `sprite_quality.py` 硬门与 `parity_matrix.py` 完整度检查 |
 | 单项美术工具 | `tools/art/{identity_anchor,stage_cells,compose_clip,derive_fighter_data,install_cells,parity_matrix}.py` | 4× 锚、落格、拼 clip、按像素轮廓派生受击框、安装图集、缺口对比 |
 | 图鉴原生/缩放 | `tools/media/art/{catalogue_native,catalogue_rescale}.py` | 生成与重设 `384×256` 图鉴静态定稿与待机条 |
-| 主游戏 UI 截图 | `.venv/bin/python tools/runtime/capture_ui.py <pages...> [--resolution 1280x720]` | 经 `res://tests/review/cli_harness.gd` 截取主游戏 UI 页面 |
+| 主游戏 UI 截图 | `.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/runtime/capture_ui.py title select --resolution 1280x720` | 经 `res://tests/review/cli_harness.gd` 截取主游戏 UI 页面，默认输出到 `reports/review/ui-captures/` |
 | 音频工具 | `.venv/bin/python tools/audio/pipeline.py <doctor\|models\|extract\|prepare-voice\|cut-cue\|submit\|poll\|download\|mix>` | 本地依赖与 Kits 分轨/转换工作流 |
 
 ---
+
+<a id="licenses"></a>
 
 ## 7. 第三方许可归属
 
