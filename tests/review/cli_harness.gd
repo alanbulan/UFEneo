@@ -335,9 +335,8 @@ func override_inputs(app: Control, tick: int, first: UfeInputFrame, second: UfeI
 			first = gate_b_driver.sample(tick, app.simulation)
 	else:
 		first = review_driver.sample(tick, app.simulation)
-		second = review_driver.second_sample(tick)
-		if review_driver is UfePixelPagesReview and int(app.dummy) == 4 and not bool(app.dummy_recording):
-			second = app._dummy_input()
+		var playing_tape := review_driver is UfePixelPagesReview and bool(app.training) and int(app.dummy) == 4 and not bool(app.dummy_recording)
+		if not playing_tape: second = review_driver.second_sample(tick)
 		review_driver.remember_inputs([first, second])
 	return [first, second]
 

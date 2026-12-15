@@ -6,6 +6,7 @@ const ROW_HEIGHT=36
 var model: UfeRosterModel
 var cursors: Array=[0,1]
 var selected_ids: Array=["ultraman","zetton"]
+var hover_selection: bool = true
 var column:=VBoxContainer.new()
 var before:=Control.new()
 var grid:=GridContainer.new()
@@ -58,9 +59,11 @@ func make_cell() -> void:
 		cursor.add_child(tag)
 		tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if player==0 else Control.PRESET_TOP_RIGHT)
 		cursors_for_cell.append(cursor)
-	cell.pressed.connect(func():picked.emit(int(cell.get_meta("index"))))
+	cell.pressed.connect(func():
+		hover_selection = false
+		picked.emit(int(cell.get_meta("index"))))
 	cell.mouse_entered.connect(func():
-		if PixelChoice.allows_hover_selection():picked.emit(int(cell.get_meta("index"))))
+		if hover_selection and PixelChoice.allows_hover_selection():picked.emit(int(cell.get_meta("index"))))
 	cells.append(cell)
 	pictures.append(picture)
 	markers.append(cursors_for_cell)

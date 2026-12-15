@@ -93,6 +93,7 @@ func verify_replay_display(raw: String,label: String) -> void:
 				if expected_hud[player].size()>12:expected_hud[player].pop_front()
 				if expected_history[player].size()>4:expected_history[player].pop_front()
 		app._physics_process(1.0/60.0)
+		if tick==0:check("回放" in app.hud.mode_label.text and "%" in app.hud.mode_label.text,"普通 HUD 显示回放进度/"+label)
 		check(app.hud.input_history==expected_hud,"回放HUD逐tick实际输入/%s/%d"%[label,tick])
 		check(app.training_overlay.history==expected_history and app.training_overlay.previous==expected_previous,"回放训练板逐tick实际输入/%s/%d"%[label,tick])
 		for player in range(2):
@@ -103,6 +104,11 @@ func verify_replay_display(raw: String,label: String) -> void:
 		if tick<hashes.size():check(app.simulation.state_hash()==hashes[tick],"回放逐tick模拟hash未变/%s/%d"%[label,tick])
 	app._physics_process(1.0/60.0)
 	check(app.simulation.state_hash()==data.final_hash and app.paused,"完整正式回放最终hash一致/"+label)
+	check(app.hud.mode_label.text=="回放验证一致" and "F4" in app.hud.hint_label.text,"回放结论与重播提示无需 F1/"+label)
+	key(KEY_ENTER)
+	check(app.hud.menu.visible and app.paused,"结束后一键打开菜单/"+label)
+	key(KEY_ESCAPE)
+	check(app.paused and not app.hud.menu.visible and app.replay_complete,"关闭菜单后停在回放结论/"+label)
 	check(canonical_frames(app.replay.frames)==canonical_frames(data.frames),"显示更新不改录像原输入/"+label)
 func source(ids: Array,name: String,rule_changed: bool=false) -> String:
 	app.changed_rule=rule_changed
@@ -177,6 +183,7 @@ func attempt(raw: String,current_ids: Array,label: String,should_load: bool,reas
 		check(app.simulation==old_sim and app.simulation.state_hash()==old_hash and app.replay==null and app.selected_fighters==old_selected,"拒绝后原对局和选人保持/"+label)
 		check(app.paused and app.hud.settings.visible and app.dummy_cursor==1 and app.dummy_recording and app.recorder==old_recorder,"拒绝后暂停菜单和磁带游标保持/"+label)
 		check(not app.message.is_empty(),"拒绝提供说明/"+label)
+		check(app.hud.toast.visible and app.hud.toast.label.text==app.message,"失败原因在当前菜单直接可见/"+label)
 		if not reason.is_empty():check(reason in app.message,"拒绝原因准确/"+label)
 	rows.append(row)
 func run() -> void:

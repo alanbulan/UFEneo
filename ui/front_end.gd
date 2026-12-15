@@ -2,6 +2,13 @@ class_name UfeFrontEnd
 extends Control
 signal action_requested(action: String)
 signal sound_requested(id: String, owner: int)
+const SELECT_BUTTONS := {
+	JOY_BUTTON_DPAD_LEFT:[KEY_A, KEY_LEFT], JOY_BUTTON_DPAD_RIGHT:[KEY_D, KEY_RIGHT],
+	JOY_BUTTON_DPAD_UP:[KEY_W, KEY_UP], JOY_BUTTON_DPAD_DOWN:[KEY_S, KEY_DOWN],
+	JOY_BUTTON_LEFT_SHOULDER:[KEY_Q, KEY_KP_7], JOY_BUTTON_RIGHT_SHOULDER:[KEY_E, KEY_KP_9],
+	JOY_BUTTON_A:[KEY_J, KEY_KP_1],
+}
+const MENU_BUTTONS := {JOY_BUTTON_DPAD_LEFT:KEY_A, JOY_BUTTON_DPAD_RIGHT:KEY_D, JOY_BUTTON_DPAD_UP:KEY_W, JOY_BUTTON_DPAD_DOWN:KEY_S, JOY_BUTTON_A:KEY_J}
 var page: String=""
 var body: MarginContainer
 var content: VBoxContainer
@@ -70,7 +77,7 @@ func open(next: String) -> void:
 		"controls":_controls()
 		"commands":
 			var commands:=UfeCommandPages.new();content.add_child(commands);commands.set_fighter(UfeBattleFormCatalog.prepare(selections[0],mode=="training").definition)
-			button(content,"返回",func():action_requested.emit("back"))
+			commands.back_requested.connect(func():action_requested.emit("back"))
 	for node in content.find_children("*","Button",true,false):
 		if node is PixelButton:focus_buttons.append(node)
 	if page!="select":_focus_first.call_deferred()
@@ -123,12 +130,13 @@ func _title() -> void:
 	button(menu,"设置",func():open("settings"))
 	button(menu,"退出",func():action_requested.emit("quit"))
 	for option in menu.get_children():option.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	label(content,"WASD / 方向键选择　J / 小键盘1确认　Esc返回").horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label(content,"WASD / 方向键选择　J / 小键盘1 / 手柄 A 确认　Esc / 手柄 B 返回").horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 func _header(title: String) -> void:
 	var row:=HBoxContainer.new();content.add_child(row)
 	var heading_label:=label(row,title);heading_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	button(row,"返回",func():action_requested.emit("back"))
 func _select() -> void:
+	active_player = 1 if confirmed[0] and not confirmed[1] else 0
 	category="all";era="all";series="all";model.filter()
 	_header("共同选人 · "+{"cpu":"对战电脑","local":"本地双人","training":"训练"}[mode])
 	var tabs:=PixelTabBar.new();content.add_child(tabs);tabs.set_tabs(["全部","奥特曼","怪兽","宇宙人"])
@@ -142,7 +150,9 @@ func _select() -> void:
 	var works:=PixelChoice.new();works.size_flags_horizontal=Control.SIZE_EXPAND_FILL;works.custom_minimum_size.x=150;works.add_item("全部作品")
 	for work in model.catalog.series:works.add_item(work.name);works.set_item_tooltip(works.item_count-1,work.name)
 	filters.add_child(works);works.item_selected.connect(func(index):series="all" if index==0 else str(model.catalog.series[index-1].id);_filter())
-	button(filters,"鼠标：切换玩家",func():active_player=1-active_player;_preview())
+	button(filters,"切换玩家",_switch_player)
+	for player in range(2):
+		button(filters,"确认 %dP" % (player + 1),confirm.bind(player))
 	var preview_row:=HBoxContainer.new();preview_row.custom_minimum_size.y=64;content.add_child(preview_row)
 	for player in range(2):
 		var art:=SlidePortrait.new();preview_row.add_child(art);previews.append(art)
@@ -160,6 +170,12 @@ func _select() -> void:
 	_preview()
 func _filter() -> void:
 	model.filter(category,era,series);grid.bind(model);_preview()
+
+func _switch_player() -> void:
+	active_player = 1 - active_player
+	grid.hover_selection = true
+	_preview()
+
 func choose(player: int,index: int) -> void:
 	if index<0 or index>=model.filtered.size():return
 	if selections[player]==model.filtered[index].id:return
@@ -176,7 +192,11 @@ func confirm(player: int) -> void:
 	if not definition.get("playable",true) and not UfeBattleFormCatalog.battle_playable(str(selections[player])) and mode!="training":toast.show_message("试制角色目前仅开放训练模式");return
 	var available: Array=UfeFighterDisplay.select_forms(str(selections[player])).filter(func(form):return form.id==selected_forms[player] and bool(form.implemented))
 	if available.is_empty():toast.show_message("该形态未实装或已撤下");return
-	confirmed[player]=true;_preview()
+	confirmed[player]=true
+	if not confirmed[1-player]:
+		active_player=1-player
+		grid.hover_selection = true
+	_preview()
 	if confirmed[0] and confirmed[1]:open("stage")
 func _entry(id: String) -> Dictionary:
 	for entry in model.entries:
@@ -217,7 +237,7 @@ func _preview() -> void:
 			@warning_ignore("integer_division")
 			var last_row:=(grid.scroll_vertical+grid.size.y)/RosterGrid.ROW_HEIGHT
 			if player_row<first_row or player_row>last_row:offscreen+=" %dP在视区外"%(player+1)
-	selection_hint.text="%d个对象 · 鼠标%dP · J / 小键盘1确认%s\nQ/E 或 小键盘7/9：战斗外形态 / 配色；未实装项不可选"%[model.filtered.size(),active_player+1,offscreen]
+	selection_hint.text="%d个对象 · 当前%dP · J / 小键盘1 / 手柄 A 确认%s\nQ/E、小键盘7/9 或肩键换形态 / 配色　单手柄 X 切换玩家"%[model.filtered.size(),active_player+1,offscreen]
 
 func _stage() -> void:
 	_header("选择场景与配乐")
@@ -283,22 +303,58 @@ func _controls() -> void:
 func capture_binding_input(event: InputEvent) -> bool:
 	return is_visible_in_tree() and page=="controls" and is_instance_valid(control_bindings) and control_bindings.capture_event(event)
 
-func handle_key(key: int) -> bool:
+func handle_input(event: InputEvent) -> bool:
+	if not event.is_pressed() or event.is_echo(): return false
+	if event is InputEventKey:
+		if event.keycode == KEY_ESCAPE or (page == "commands" and event.keycode == KEY_F2):
+			_back()
+			return true
+		return handle_key(event.keycode)
+	if not event is InputEventJoypadButton: return false
+	if event.button_index == JOY_BUTTON_B:
+		_back()
+		return true
+	if page == "select":
+		var player := UfeInputRouter.slots.devices.find(event.device)
+		if player < 0: return false
+		if UfeInputRouter.slots.devices.has(-1):
+			if event.button_index == JOY_BUTTON_X:
+				_switch_player()
+				return true
+			player = active_player
+		if SELECT_BUTTONS.has(event.button_index): return handle_key(SELECT_BUTTONS[event.button_index][player])
+	elif MENU_BUTTONS.has(event.button_index):
+		return handle_key(MENU_BUTTONS[event.button_index], true)
+	return false
+
+func _back() -> void:
+	if page == "controls": open("settings")
+	elif page != "title": action_requested.emit("back")
+
+func handle_key(key: int, from_pad: bool = false) -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	if not from_pad and (focused is LineEdit or focused is TextEdit): return false
+	if page == "commands" and (content.get_child(0) as UfeCommandPages).handle_key(key): return true
 	if page=="stage" and is_instance_valid(stage_selector) and stage_selector.handle_key(key):return true
 	if page!="select":
-		focus_buttons=[]
-		for node in content.find_children("*","Button",true,false):
-			if node is PixelButton and node.is_visible_in_tree():focus_buttons.append(node)
-		if key in [KEY_W,KEY_S]:
-			var focus_index:=focus_buttons.find(get_viewport().gui_get_focus_owner())
-			if not focus_buttons.is_empty():focus_buttons[posmod(focus_index+(-1 if key==KEY_W else 1),focus_buttons.size())].grab_focus()
+		if page == "title" and key in [KEY_A, KEY_D, KEY_W, KEY_S, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+			var step := -1 if key in [KEY_A, KEY_W, KEY_LEFT, KEY_UP] else 1
+			focus_buttons[posmod(focus_buttons.find(focused) + step, focus_buttons.size())].grab_focus()
 			return true
-		if key==KEY_J:
-			var focused:=get_viewport().gui_get_focus_owner()
-			if focused is Button:focused.pressed.emit()
+		if focused is HSlider and key in [KEY_A, KEY_D]:
+			focused.value += -5 if key == KEY_A else 5
+			return true
+		if key in [KEY_W, KEY_S, KEY_A, KEY_D] and focused != null:
+			var sides := {KEY_W:SIDE_TOP, KEY_S:SIDE_BOTTOM, KEY_A:SIDE_LEFT, KEY_D:SIDE_RIGHT}
+			var neighbor := focused.find_valid_focus_neighbor(sides[key])
+			if neighbor != null: neighbor.grab_focus()
+			return true
+		if key in [KEY_J,KEY_KP_1]:
+			if focused is Button and focused.is_visible_in_tree() and not focused.disabled:focused.pressed.emit()
 			return true
 		return false
 	if key in [KEY_Q,KEY_E,KEY_KP_7,KEY_KP_9]:
+		grid.hover_selection = false
 		var p:=0 if key in [KEY_Q,KEY_E] else 1
 		var choice: PixelChoice=form_choices[p]
 		if choice.item_count<=1:return true
@@ -319,6 +375,7 @@ func handle_key(key: int) -> bool:
 		KEY_J,KEY_KP_1:confirm(player);return true
 		KEY_ENTER:confirm(0 if not confirmed[0] else 1);return true
 		_:return false
+	grid.hover_selection = false
 	choose(player,clampi(index,0,model.filtered.size()-1));return true
 func _process(delta: float) -> void:
 	if not visible:

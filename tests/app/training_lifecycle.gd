@@ -20,6 +20,130 @@ func seed_tape() -> void:
 	app.dummy_relative=true
 	app.dummy=4
 	app.dummy_cursor=2
+
+func test_pause_navigation() -> void:
+	app.intro=0
+	app._physics_process(1.0/60.0)
+	check(app.training_overlay.history==[[],[]] and app.training_overlay.info[0].text.is_empty(),"普通对局不构建训练输入图标和帧数据")
+	check(app.hud.debug_label.text.is_empty() and not app.hud.input_history[0].is_empty(),"关闭 F1 时只保留历史，不拼调试文字")
+	var frozen_hash:=app.simulation.state_hash()
+	UfeReviewUIEvents.tap(app,KEY_ENTER)
+	var commands_button: Button=app.hud.menu.get_child(0).get_child(3)
+	commands_button.grab_focus()
+	UfeReviewUIEvents.tap(app,KEY_ENTER)
+	check(app.paused and app.hud.commands.visible,"从暂停菜单打开招式表")
+	UfeReviewUIEvents.tap(app,KEY_F2)
+	check(app.paused and app.hud.menu.visible and commands_button.has_focus(),"关闭招式表返回原暂停按钮")
+	app._physics_process(1.0/60.0)
+	check(app.simulation.state_hash()==frozen_hash,"关闭子页不偷跑一帧")
+	app._action("back_pause")
+	var settings_button: Button=app.hud.menu.get_child(0).get_child(4)
+	settings_button.grab_focus()
+	UfeReviewUIEvents.tap(app,KEY_ENTER)
+	var focused:=app.viewport.gui_get_focus_owner()
+	check(app.hud.settings.visible and focused!=null and app.hud.settings.is_ancestor_of(focused),"训练设置有初始焦点")
+	UfeReviewUIEvents.tap(app,KEY_F2)
+	UfeReviewUIEvents.tap(app,KEY_ESCAPE)
+	check(app.paused and app.hud.settings.visible and focused!=null and focused.has_focus(),"Esc 从招式表回训练设置原焦点")
+	UfeReviewUIEvents.tap(app,KEY_ESCAPE)
+	check(app.paused and app.hud.menu.visible and settings_button.has_focus(),"Esc 从训练设置回暂停原焦点")
+	UfeReviewUIEvents.tap(app,KEY_ESCAPE)
+	check(not app.paused and not app.hud.menu.visible,"暂停顶层 Esc 恢复对局")
+
+func test_training_display() -> void:
+	app.training=true
+	app.reset_round()
+	app.intro=0
+	app._physics_process(1.0/60.0)
+	check(app.computers[1].last_tick==-1,"训练陪练不推进电脑反应队列")
+	check(app.training_overlay.lists[0].get_child_count()==1,"训练显示实际输入")
+	var first_glyph: Node=app.training_overlay.lists[0].get_child(0)
+	Input.action_press("p1_right")
+	app._physics_process(1.0/60.0)
+	Input.action_release("p1_right")
+	check(app.training_overlay.lists[0].get_child(0)==first_glyph,"新输入复用仍在历史中的图标")
+	app.training_overlay.feedback_ticks[0]=30
+	app._action("pause")
+	var word_age:=app.hud.word_age
+	for tick in range(5):app._physics_process(1.0/60.0)
+	check(app.training_overlay.feedback_ticks[0]==30 and app.hud.word_age==word_age,"暂停冻结训练提示和 HUD 时间")
+	app._action("restart")
+	check(app.training_overlay.history==[[],[]] and app.training_overlay.feedback_ticks==[0,0],"再战清空双方输入和旧反馈")
+	check(app.training_overlay.lists[0].get_child_count()==0 and app.training_overlay.info[0].text.is_empty(),"再战移除上一局图标与帧数据")
+	app._action("pause")
+	app._action("settings")
+	app._action("dummy_playback")
+	check(app.paused and app.hud.settings.visible and "暂无" in app.hud.toast.label.text,"空陪练带在设置内给出提示并保留暂停")
+	for step in range(4):app._action("dummy")
+	check(app.dummy==0, "无录制时切换陪练跳过空磁带")
+	app._action("dummy_record")
+	app.intro=0
+	app._physics_process(1.0/60.0)
+	check("录制" in app.hud.mode_label.text and app.dummy_tape.size()==1,"录制期间 HUD 有常驻标记")
+	UfeReviewUIEvents.tap(app,KEY_ESCAPE)
+	check(app.paused and not app.dummy_recording and app.dummy_tape.size()==1,"Esc 暂停停止录制并保留磁带")
+
+func pad_button(device: int, button: JoyButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.device = device
+		event.button_index = button
+		event.pressed = pressed
+		app.get_viewport().push_input(event)
+
+func test_controller_navigation() -> void:
+	var original := UfeInputRouter.slots.devices.duplicate()
+	UfeInputRouter.slots.devices = PackedInt32Array([6, -1])
+	var start := InputEventJoypadButton.new()
+	start.device = 6
+	start.button_index = JOY_BUTTON_START
+	InputMap.action_add_event("pause", start)
+	app.reset_round()
+	pad_button(6, JOY_BUTTON_START)
+	app._physics_process(1.0 / 60.0)
+	check(app.paused and app.hud.menu.visible and app.intro == 75, "手柄 Start 只暂停一次")
+	check("A 确认" in app.hud.hint_label.text and "R1" in app.training_overlay.titles[0].text, "手柄事件同步菜单和训练提示")
+	check("小键盘7" in app.training_overlay.titles[1].text, "1P 手柄不改变 2P 键盘提示")
+	for frame in range(3): await process_frame
+	pad_button(6, JOY_BUTTON_DPAD_DOWN)
+	pad_button(6, JOY_BUTTON_DPAD_DOWN)
+	pad_button(6, JOY_BUTTON_A)
+	check(app.hud.commands.visible and "L1 / R1" in app.hud.commands.navigation.text, "十字键和手柄 A 打开招式表")
+	pad_button(6, JOY_BUTTON_B)
+	check(app.paused and app.hud.menu.visible, "手柄 B 从招式表返回暂停")
+	app._action("settings")
+	pad_button(6, JOY_BUTTON_B)
+	check(app.paused and app.hud.menu.visible, "手柄 B 从设置返回暂停")
+	pad_button(6, JOY_BUTTON_B)
+	check(not app.paused and not app.hud.menu.visible, "手柄 B 从暂停恢复对局")
+	app._action("select")
+	pad_button(6, JOY_BUTTON_X)
+	check(app.front.active_player == 1, "单手柄可切换玩家")
+	pad_button(6, JOY_BUTTON_X)
+	pad_button(6, JOY_BUTTON_DPAD_RIGHT)
+	check(app.front.selections[0] == "zetton", "手柄方向键移动 1P 选人光标")
+	pad_button(6, JOY_BUTTON_DPAD_LEFT)
+	pad_button(6, JOY_BUTTON_A)
+	check(app.front.confirmed == [true, false], "单手柄先确认 1P")
+	pad_button(6, JOY_BUTTON_A)
+	check(app.front.page == "stage", "单手柄接着确认 2P")
+	for frame in range(3): await process_frame
+	for step in range(32):
+		if app.viewport.gui_get_focus_owner() == app.front.stage_selector.begin_button: break
+		pad_button(6, JOY_BUTTON_DPAD_DOWN)
+	check(app.viewport.gui_get_focus_owner()==app.front.stage_selector.begin_button,"手柄可到达开始对战按钮")
+	pad_button(6, JOY_BUTTON_B)
+	check(app.front.page == "select", "手柄 B 从场景回选人")
+	UfeInputRouter.slots.devices = PackedInt32Array([6, 9])
+	pad_button(9, JOY_BUTTON_DPAD_LEFT)
+	check(app.front.selections == ["ultraman", "ultraman"], "双手柄 2P 方向只动自己的光标")
+	pad_button(9, JOY_BUTTON_DPAD_RIGHT)
+	app._front_action("begin_match")
+	InputMap.action_erase_event("pause", start)
+	UfeInputRouter.slots.devices = original
+	app.screen.refresh_bindings()
+	check("远程 I" in app.training_overlay.titles[0].text, "断开手柄回退键盘提示")
+
 func enter_replay(complete: bool) -> void:
 	app.selected_fighters=["zetton","ultraman"]
 	app.training=true
@@ -66,6 +190,9 @@ func test_transition(complete: bool,recording: bool) -> void:
 func run() -> void:
 	UfeInputRouter.configure()
 	app=TestApp.new();root.add_child(app);app.set_physics_process(false);app.start_match()
+	test_pause_navigation()
+	test_training_display()
+	await test_controller_navigation()
 	for complete in [false,true]:
 		for recording in [false,true]:test_transition(complete,recording)
 	# 转换失败必须保留正在播放的局、选人、磁带和模式。

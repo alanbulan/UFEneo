@@ -230,10 +230,12 @@ func _focus_action(action: String) -> void:
 	if is_instance_valid(target):target.grab_focus();row_scroll.ensure_control_visible(target)
 
 func _binding_text(action: String) -> String:
-	if device_kind=="keyboard":return UfeInputRouter.binding_label(player,action)
-	var value: Variant=UfeInputRouter.get_joy_binding(player,action)
-	if value is int or value is float:value={"kind":"button","button":int(value)} if int(value)>=0 else {"kind":"none"}
-	if not value is Dictionary or str(value.get("kind","none"))=="none":return "未绑定"
+	return binding_text(player, action, device_kind == "joypad")
+
+static func binding_text(owner_index: int, action: String, gamepad: bool) -> String:
+	if not gamepad: return UfeInputRouter.binding_label(owner_index, action)
+	var value := UfeInputRouter.get_joy_binding(owner_index, action)
+	if str(value.get("kind","none"))=="none":return "未绑定"
 	if value.kind=="button":return _joy_button_text(int(value.button))
 	var axis:=int(value.get("axis",0));var side:=int(value.get("value",1))
 	var axis_name: String="L2" if axis==JOY_AXIS_TRIGGER_LEFT else "R2" if axis==JOY_AXIS_TRIGGER_RIGHT else "左摇杆" if axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y] else "右摇杆" if axis in [JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y] else "轴%d"%axis

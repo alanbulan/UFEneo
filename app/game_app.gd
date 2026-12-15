@@ -6,6 +6,8 @@ var simulation: UfeMatchDirector
 var recorder: UfeReplayRecorder
 var replay: UfeReplayRecorder
 var replay_cursor: int = 0
+var replay_complete: bool = false
+var screen: UfeBattleScreen
 var viewport: SubViewport
 var view: UfeSideView
 var image: SubViewportContainer
@@ -44,6 +46,7 @@ var ai_difficulty: String="normal"
 
 func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
 	UfeInputRouter.configure()
+	if is_instance_valid(screen): screen.refresh_bindings()
 
 func _ready() -> void:
 	UfeWindowFitter.size_window(self)
@@ -75,6 +78,7 @@ func _ready() -> void:
 		_show_page("title")
 	if harness != null:
 		harness.after_ready(self)
+		_refresh_hud()
 	print("UFEneo 2D | 60 tick | replay v6")
 
 func content_commands() -> UfeCommandPages:
@@ -99,6 +103,7 @@ func start_match() -> void:
 	_reset_computers()
 	replay = null
 	replay_cursor = 0
+	replay_complete = false
 	message = ""
 	paused = false
 	intro = 0 if demo else 75
@@ -114,7 +119,7 @@ func start_match() -> void:
 	hud = UfeBattleHUD.new()
 	training_overlay = UfeTrainingOverlay.new()
 	front = UfeFrontEnd.new()
-	var screen := UfeBattleScreen.new(view, hud, training_overlay, front)
+	screen = UfeBattleScreen.new(view, hud, training_overlay, front)
 	viewport = screen.viewport
 	image = screen.image
 	add_child(screen)
@@ -124,29 +129,31 @@ func start_match() -> void:
 	audio = UfeSideAudio.new()
 	add_child(audio)
 	audio.configure_battle_music(simulation.fighters.map(func(f):return f.definition.id),view.selected_stage,battle_preferences)
-	UfePlayerSettings.apply(UfePlayerSettings.values(),false)
+	UfePlayerSettings.apply(battle_preferences,false)
+	screen.refresh_bindings()
+	_refresh_hud()
 	if harness != null:
 		harness.after_start_match(self)
 
 func _action(action: String) -> void:
-	# 回放播完会自动暂停；首次按暂停应显示菜单，避免反复恢复后又立即暂停。
-	if action=="pause" and replay != null and replay_cursor >= replay.frames.size() and not hud.menu.visible:
-		paused=true
-		hud.show_pause(true)
-		audio.set_context("menu")
-		return
 	match action:
 		"pause":
-			paused = not paused
-			hud.show_pause(paused)
+			if hud.commands.visible:
+				_toggle_commands()
+			elif hud.settings.visible:
+				hud.show_pause(true, true)
+			else:
+				dummy_recording = false
+				if dummy == 4 and dummy_tape.is_empty(): dummy = 0
+				hud.show_pause(not hud.menu.visible)
+				paused = hud.menu.visible or replay_complete
 		"boxes": view.show_boxes = not view.show_boxes
 		"back_pause":
 			paused = true
-			hud.show_pause(true)
+			hud.show_pause(true, true)
 		"settings":
 			paused = true
-			hud.close_overlays()
-			hud.settings.show()
+			hud.show_settings()
 		"restart": reset_round()
 		"training":
 			training = not training
@@ -156,13 +163,21 @@ func _action(action: String) -> void:
 			training = false
 			reset_round()
 		"dummy":
+			if dummy_recording:
+				hud.toast.show_message("请先暂停，结束陪练录制")
+				return
 			dummy = (dummy + 1) % DUMMY_NAMES.size()
-			hud.toast.show_message("对手行为：" + DUMMY_NAMES[dummy])
+			if dummy == 4 and dummy_tape.is_empty(): dummy = 0
+			dummy_cursor = 0
+			hud.toast.show_message(("对手行为：" if training and replay==null else "进入训练后生效：") + DUMMY_NAMES[dummy])
 		"dummy_facing":
 			dummy_relative=not dummy_relative
 			dummy_cursor=0
 			hud.toast.show_message("陪练按当前朝向复现，从头播放" if dummy_relative else "陪练按原始左右复现，从头播放")
 		"dummy_record","dummy_playback":
+			if action == "dummy_playback" and dummy_tape.is_empty():
+				hud.toast.show_message("暂无陪练录制，请先用 2P 录制")
+				return
 			if not _prepare_dummy_session():return
 			training=true
 			dummy=4
@@ -174,9 +189,7 @@ func _action(action: String) -> void:
 			paused=false
 			hud.close_overlays()
 			hud.toast.show_message("录制陪练：使用2P键位，Enter停止" if dummy_recording else "循环播放陪练录制")
-		"commands":
-			hud.show_commands(simulation.fighters[0].definition,simulation.fighters)
-			paused = hud.commands.visible
+		"commands": _toggle_commands()
 		"home":
 			hud.close_overlays()
 			_show_page("title")
@@ -188,7 +201,17 @@ func _action(action: String) -> void:
 			front.selected_forms=selected_forms.duplicate()
 			front.confirmed=[false,false]
 			_show_page("select")
+	_refresh_hud()
 	audio.set_context("select" if front.visible and front.page in ["select","stage","vs"] else "menu" if front.visible else "paused" if paused else "battle")
+
+func _toggle_commands() -> void:
+	hud.show_commands(simulation.fighters[0].definition, simulation.fighters)
+	paused = replay_complete or hud.has_overlay()
+
+func _refresh_hud() -> void:
+	hud.set_mode(training, local, ai_difficulty, DUMMY_NAMES[dummy], dummy_relative, dummy_recording)
+	if replay != null:
+		hud.show_replay(replay_cursor, replay.frames.size(), message if replay_complete else "")
 
 func _show_page(page: String) -> void:
 	dummy_recording=false
@@ -250,25 +273,25 @@ func _install_round(next_match: UfeMatchDirector, playback: UfeReplayRecorder = 
 	view.bind_match(simulation)
 	replay = playback
 	replay_cursor = 0
+	replay_complete = false
 	message = ""
 	paused = false
+	training_overlay.reset_display()
+	hud.reset_display()
+	screen.refresh_bindings()
 	if replay == null:
 		recorder = UfeReplayRecorder.new()
 		_reset_computers()
 		intro = harness.intro_ticks(75, false) if harness != null else 75
-		training_overlay.last_moves = [{}, {}]
 	else:
 		selected_fighters = replay.fighter_ids.duplicate()
 		selected_forms = replay.forms.duplicate()
 		intro = 0
-		hud.debug_label.text = ""
-		training_overlay.reset_display()
 	ending_tick=0
 	audio.configure_battle_music(simulation.fighters.map(func(f):return f.definition.id),view.selected_stage,battle_preferences)
 	audio.next_battle()
 	if view.layered_stage!=null:view.layered_stage.restart()
-	hud.input_history = [[],[]]
-	hud.close_overlays()
+	_refresh_hud()
 
 func _reset_computers() -> void:
 	ai_difficulty=str(UfePlayerSettings.values().get("ai_difficulty","normal"))
@@ -279,34 +302,35 @@ func _reset_computers() -> void:
 func play_replay() -> void:
 	var candidate := UfeReplayMatch.load_last(recorder if replay == null else null, _battle_match)
 	if candidate == null:
-		message = UfeReplayRecorder.last_error
+		if replay == null: message = UfeReplayRecorder.last_error
+		hud.toast.show_message(UfeReplayRecorder.last_error, 4.0)
 		return
 	_install_round(candidate.simulation, candidate.recording)
 
 func _input(event: InputEvent) -> void:
+	if _shutting_down or not is_instance_valid(front): return
 	if training_input_audit!=null:training_input_audit.record_event(event)
-	if is_instance_valid(front) and front.has_method("capture_binding_input") and bool(front.call("capture_binding_input",event)):
+	UfeInputRouter.track_menu_input(event, paused or front.visible)
+	if front.capture_binding_input(event) or PixelChoice.handle_active_input(event):
 		get_viewport().set_input_as_handled()
 		return
-	if PixelChoice.handle_active_input(event):
+	screen.track_device(event)
+	if front.visible:
+		if front.handle_input(event): get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("pause") or (paused and event.is_action_pressed("ui_cancel")):
+		_action("pause")
+		get_viewport().set_input_as_handled()
+		return
+	if paused and event is InputEventJoypadButton and event.pressed and hud.handle_pad(event.button_index):
 		get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo: return
-	if is_instance_valid(front) and front.visible:
-		if event.keycode==KEY_ESCAPE:
-			if front.page=="controls":front.open("settings")
-			else:_front_action("back")
-		elif front.handle_key(event.keycode):pass
-		else:return
+	if paused and hud.handle_key(event.keycode):
 		get_viewport().set_input_as_handled()
 		return
 	match event.keycode:
-		KEY_ENTER:
-			if dummy_recording:dummy_recording=false
-			var focused := viewport.gui_get_focus_owner()
-			if paused and focused is Button and focused.is_visible_in_tree(): focused.pressed.emit()
-			else: _action("pause")
-		KEY_ESCAPE: _action("pause")
+		KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE: _action("pause")
 		KEY_F1: _action("boxes")
 		KEY_F2: _action("commands")
 		KEY_F3: _action("training")
@@ -366,38 +390,57 @@ func _physics_process(_delta: float) -> void:
 		return
 	if harness != null:
 		harness.before_simulation_step(self, capture_tick)
-	if Input.is_action_just_pressed("pause"): _action("pause")
-	if not paused:
-		if intro > 0: intro -= 1
-		elif replay != null:
-			if replay_cursor < replay.frames.size():
-				var pair: Array = replay.frames[replay_cursor]
-				var inputs: Array=[UfeInputFrame.unpack(pair[0]),UfeInputFrame.unpack(pair[1])]
-				if training_input_audit!=null:training_input_audit.sampled(inputs[1],"replay")
-				simulation.step(inputs)
-				hud.record_inputs(inputs)
-				training_overlay.record(inputs)
-				replay_cursor += 1
-			else:
+	if not paused: _advance_match()
+	_present_match()
+	if harness != null:
+		harness.after_step(self, capture_tick)
+	_finish_tick()
+
+func _live_inputs() -> Array:
+	var first: UfeInputFrame = computers[0].sample(simulation) if demo else UfeInputRouter.poll(0)
+	var second: UfeInputFrame
+	if training: second = _dummy_input()
+	elif local: second = UfeInputRouter.poll(1)
+	else: second = computers[1].sample(simulation)
+	if harness != null:
+		var overridden := harness.override_inputs(self, capture_tick, first, second)
+		if overridden.size() == 2: return overridden
+	return [first, second]
+
+func _advance_match() -> void:
+	if intro > 0:
+		intro -= 1
+		return
+	var inputs: Array
+	if replay != null:
+		if replay_cursor >= replay.frames.size():
+			if ko_finish.can_pause_replay(simulation, ending_tick) and not audio.has_pending_ending_voice():
 				message = "回放验证一致" if replay.final_hash == simulation.state_hash() else "回放状态不一致"
-				if ko_finish.can_pause_replay(simulation,ending_tick) and not audio.has_pending_ending_voice():paused = true
-		elif not simulation.finished:
-			var first: UfeInputFrame=computers[0].sample(simulation) if demo else UfeInputRouter.poll(0)
-			var second: UfeInputFrame=UfeInputRouter.poll(1) if local else computers[1].sample(simulation)
-			if training: second = _dummy_input()
-			if harness != null:
-				var overridden := harness.override_inputs(self, capture_tick, first, second)
-				if overridden.size() == 2:
-					first = overridden[0] as UfeInputFrame
-					second = overridden[1] as UfeInputFrame
-			_record_dummy_input(second)
-			var inputs: Array = [first,second]
-			if training_input_audit!=null:training_input_audit.sampled(second,"live")
-			simulation.step(inputs)
-			recorder.append(inputs,simulation)
-			hud.record_inputs(inputs)
-			training_overlay.record(inputs)
-			if simulation.finished: recorder.save_file(UfeReplayMatch.LAST_PATH)
+				replay_complete = true
+				paused = true
+				_refresh_hud()
+				audio.set_context("paused")
+			return
+		var pair: Array = replay.frames[replay_cursor]
+		inputs = [UfeInputFrame.unpack(pair[0]), UfeInputFrame.unpack(pair[1])]
+	else:
+		if simulation.finished: return
+		inputs = _live_inputs()
+		if dummy_recording: _record_dummy_input(inputs[1])
+	if training_input_audit != null: training_input_audit.sampled(inputs[1], "replay" if replay != null else "live")
+	simulation.step(inputs)
+	hud.record_inputs(inputs)
+	if training: training_overlay.record(inputs)
+	elif replay == null and not demo: hud.record_denials(simulation, local)
+	if replay != null:
+		replay_cursor += 1
+		hud.show_replay(replay_cursor, replay.frames.size())
+	else:
+		recorder.append(inputs, simulation)
+		if simulation.finished and recorder.save_file(UfeReplayMatch.LAST_PATH) != OK:
+			hud.toast.show_message("无法保存本局回放")
+
+func _present_match() -> void:
 	var display_sim:=ko_finish.sample(simulation,paused)
 	if not is_same(view.simulation,display_sim):
 		audio.begin_finish(simulation,display_sim)
@@ -406,19 +449,13 @@ func _physics_process(_delta: float) -> void:
 	view.ending_tick=ending_tick
 	if not paused and display_sim.finished: ending_tick+=1
 	view.feedback.advance_effects(ko_finish.effect_steps, simulation.hitstop>0)
-	var label: String = "训练：" + DUMMY_NAMES[dummy] if training else ("本地双人" if local else "对战电脑")
-	hud.dummy_relative = dummy_relative
-	hud.dummy_name = DUMMY_NAMES[dummy]
 	hud.debug_visible = view.show_boxes
-	hud.update_match(display_sim,label+"  | Enter 暂停  F1 判定框  F2 招式表  F3 训练  "+message,intro,training)
+	hud.update_match(display_sim, message, intro, training, paused)
 	training_overlay.visible=training and not paused and not view.show_boxes
-	training_overlay.update_match(simulation)
+	if training and not paused: training_overlay.update_match(simulation)
 	view.update_view()
 	audio.sync(display_sim,paused,intro>0,simulation)
 	if not paused:audio.ceremony(display_sim,intro,ending_tick)
-	if harness != null:
-		harness.after_step(self, capture_tick)
-	_finish_tick()
 
 func _finish_tick() -> void:
 	capture_tick += 1

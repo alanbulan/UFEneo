@@ -3,9 +3,9 @@ extends HBoxContainer
 @warning_ignore("unused_signal")
 signal action_requested(action: String)
 var history: Array=[[],[]]
+var titles: Array[Label] = []
 var info: Array=[]
 var lists: Array=[]
-var frame_names: Array=[]
 var previous: Array=["",""]
 var last_moves: Array=[{},{}]
 var feedback: Array=["", ""]
@@ -15,12 +15,23 @@ func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	for i in range(2):
 		var panel:=PixelPanel.new();panel.custom_minimum_size.x=184;add_child(panel)
+		panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var column:=VBoxContainer.new();panel.add_child(column)
-		var title:=Label.new();title.text=str(i+1)+"P 输入 / 帧数据";column.add_child(title)
+		column.add_theme_constant_override("separation", 2)
+		var title:=Label.new();column.add_child(title)
+		title.add_theme_color_override("font_color", Color("ffd166"))
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		titles.append(title)
 		var label:=Label.new();label.custom_minimum_size.x=1;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(label);info.append(label)
 		var list:=HBoxContainer.new();column.add_child(list);lists.append(list)
 		if i==0:
 			var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;spacer.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(spacer)
+	update_bindings([false, false])
+
+func update_bindings(gamepads: Array[bool]) -> void:
+	for player in range(titles.size()):
+		titles[player].text = "%dP 帧数据 · 远程 %s" % [player + 1, UfeControlBindings.binding_text(player, "ranged", gamepads[player])]
+
 func reset_display() -> void:
 	history=[[],[]]
 	previous=["",""]
@@ -38,10 +49,14 @@ func record(inputs: Array) -> void:
 		if key==previous[i]:continue
 		previous[i]=key
 		history[i].append([direction,f.buttons])
-		if history[i].size()>4:history[i].pop_front()
-		for child in lists[i].get_children():lists[i].remove_child(child);child.queue_free()
-		for entry in history[i]:
-			var glyph:=InputGlyphs.new();glyph.show_input(entry[0],entry[1]);lists[i].add_child(glyph)
+		if history[i].size()>4:
+			history[i].pop_front()
+			var oldest: Node = lists[i].get_child(0)
+			lists[i].remove_child(oldest)
+			oldest.queue_free()
+		var glyph := InputGlyphs.new()
+		glyph.show_input(direction, f.buttons)
+		lists[i].add_child(glyph)
 func update_match(sim: UfeMatchDirector) -> void:
 	for event in sim.events:
 		if str(event.get("kind",""))=="move_denied" and str(event.get("reason",""))=="energy":
@@ -65,21 +80,25 @@ func update_match(sim: UfeMatchDirector) -> void:
 			last_moves[i]=move
 			state_name=str(move.get("display_name",f.move_id))
 			phase="起手" if f.move_tick<int(move.get("startup",0)) else "攻击" if f.move_tick<int(move.get("startup",0))+int(move.get("active",0)) else "收招"
+		if not is_visible_in_tree():
+			feedback_ticks[i] = maxi(0, int(feedback_ticks[i]) - 1)
+			continue
 		var last: Dictionary=last_moves[i]
-		info[i].text="%s · 连段%d\n"%[state_name,f.combat.combo]
-		if last.is_empty():info[i].text+="起手 — / 攻击 — / 收招 —"
-		else:info[i].text+="%s %s\n起手%d 攻击%d 收招%d"%[phase,str(last.get("display_name","")) if f.move_id.is_empty() else str(f.move_tick),int(last.startup),int(last.active),int(last.recovery)]
+		var details := "%s · 连段%d\n"%[state_name,f.combat.combo]
+		if last.is_empty():details+="起手 — / 攻击 — / 收招 —"
+		else:details+="%s %s\n起手%d 攻击%d 收招%d"%[phase,str(last.get("display_name","")) if f.move_id.is_empty() else str(f.move_tick),int(last.startup),int(last.active),int(last.recovery)]
 		var delay := f.combat.stamina_delay
 		var recovery:=UfeStaminaRules.rate(f)
-		info[i].text+="\n体力%d / 1000 · 远程%s"%[f.stats.stamina,UfeInputRouter.binding_label(i,"ranged")]
-		if not f.move_id.is_empty() and int(last.get("stamina_cost",0))>0:info[i].text+=" · 本招消耗%d"%int(last.get("stamina_cost",0))
-		if recovery==0:info[i].text+="\n发力/受阻中暂停恢复"
-		elif delay>0:info[i].text+="\n恢复等待%.1f秒"%(float(delay)/60.0)
-		else:info[i].text+="\n每秒恢复%d"%(recovery*60)
-		if f.state=="dodge" and f.motion.dodge_tired:info[i].text+="\n体力不足：闪避无敌缩短"
+		details+="\n体力 %d/%d"%[f.stats.stamina,UfeStaminaRules.MAXIMUM]
+		if not f.move_id.is_empty() and int(last.get("stamina_cost",0))>0:details+="  -%d"%int(last.get("stamina_cost",0))
+		if recovery==0:details+="\n发力/受阻中暂停恢复"
+		elif delay>0:details+="\n恢复等待%.1f秒"%(float(delay)/60.0)
+		else:details+="\n每秒恢复%d"%(recovery*60)
+		if f.state=="dodge" and f.motion.dodge_tired:details+="\n体力不足：闪避无敌缩短"
 		if f.state=="crush_charge" or str(f.move_id).begins_with("crush_charge"):
-			info[i].text+="\n超重击 %d档"%f.motion.crush_tier
-			if f.state=="crush_charge":info[i].text+=" · 按住%d tick"%f.motion.crush_hold
+			details+="\n超重击 %d档"%f.motion.crush_tier
+			if f.state=="crush_charge":details+=" · 按住%d tick"%f.motion.crush_hold
 		if int(feedback_ticks[i])>0:
-			info[i].text+="\n"+str(feedback[i])
+			details+="\n"+str(feedback[i])
 			feedback_ticks[i]=int(feedback_ticks[i])-1
+		info[i].text = details

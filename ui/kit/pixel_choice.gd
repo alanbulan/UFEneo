@@ -48,6 +48,7 @@ func _ready() -> void:
 	options.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	options.add_theme_constant_override("separation",0)
 	scroll.add_child(options)
+	resized.connect(_refresh_caption)
 	_refresh_caption()
 
 func add_item(label: String, id: int=-1) -> void:
@@ -158,8 +159,6 @@ func show_popup() -> void:
 	popup.position=Vector2i(screen_point)
 	popup.popup()
 	if focus_item!=null:focus_item.grab_focus()
-
-func _process(_delta: float) -> void:_refresh_caption()
 
 func _refresh_caption() -> void:
 	if caption==null:return

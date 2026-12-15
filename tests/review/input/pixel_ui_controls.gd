@@ -80,6 +80,18 @@ func drive_controls(frame: int, app: Node) -> void:
 	if frame in [450,454]: key(app,KEY_A,frame==450)
 	if frame in [530,540]: key(app,KEY_UP,frame==530)
 	if frame in [550,551]: key(app,KEY_KP_ADD,frame==550)
+	if frame in [565,566]: key(app,KEY_ENTER,frame==565)
+	if frame in [570,580,585,589]: key(app,KEY_J,frame in [570,585])
+	if frame == 575:
+		checks["menu_confirm_resumes"] = not app.paused and not app.hud.menu.visible
+		checks["held_confirm_does_not_attack"] = not UfeInputRouter.poll(0).held(UfeInputFrame.LIGHT)
+	if frame == 587: checks["new_press_after_resume_attacks"] = UfeInputRouter.poll(0).held(UfeInputFrame.LIGHT)
+	if frame == 590: UfeInputRouter.configure_values({"key_bindings":{"p1_light":KEY_V}})
+	if frame in [591,595]: key(app,KEY_J,frame==591)
+	if frame == 593: checks["removed_binding_inactive"] = not UfeInputRouter.poll(0).held(UfeInputFrame.LIGHT)
+	if frame in [597,602]: key(app,KEY_V,frame==597)
+	if frame == 600: checks["new_binding_active"] = UfeInputRouter.poll(0).held(UfeInputFrame.LIGHT)
+	if frame == 604: UfeInputRouter.configure()
 
 func observe_walk(frame: int, sim: UfeMatchDirector, view: UfeSideView) -> void:
 	var fighter := sim.fighters[0]
@@ -100,6 +112,10 @@ func observe_walk(frame: int, sim: UfeMatchDirector, view: UfeSideView) -> void:
 		checks["p2_up_is_direction_only"] = UfeInputRouter.poll(1).y==1 and second.height==0 and second.state not in ["air","takeoff"]
 	if frame == 560: checks["p2_keypad_plus_jumps"] = second.height>0
 	if frame in LAYOUT_FRAMES:
+		var hud: UfeBattleHUD = current_app.hud
+		checks["layout_%d_context_fits"%frame] = hud.mode_label.get_global_rect().end.x <= hud.stamina[1].get_global_rect().position.x and hud.hint_label.get_global_rect().position.x >= hud.stamina[0].get_global_rect().end.x and hud.bottom_bar.get_global_rect().end.x <= 640
+		if frame == 95: checks["training_mode_caption"] = "训练" in hud.mode_label.text
+		if frame == 110: checks["cpu_mode_caption"] = "电脑" in hud.mode_label.text
 		if frame == 95: baseline_zoom = view.camera_zoom
 		var window_size: Vector2i = current_app.get_window().size
 		var native_size: Vector2i = current_app.viewport.size

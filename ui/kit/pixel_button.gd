@@ -1,6 +1,8 @@
 class_name PixelButton
 extends Button
 var caption: Label
+var _highlighted: bool = false
+var _disabled: bool = false
 func _init(value: String = "") -> void:
 	theme = PixelPanel.NEO_THEME
 	theme_type_variation = "PixelButton"
@@ -23,16 +25,19 @@ func _ready() -> void:
 	add_child(caption)
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_hover_pressed_color"]:
 		add_theme_color_override(state,Color.TRANSPARENT)
-	_refresh_caption()
+	_refresh_caption(true)
 
-func _process(_delta: float) -> void: _refresh_caption()
-func _refresh_caption() -> void:
-	if caption==null:return
+func _process(_delta: float) -> void:
+	if is_visible_in_tree(): _refresh_caption()
+
+func _refresh_caption(force: bool = false) -> void:
+	var highlighted := has_focus() and not disabled
+	if not force and caption.text == text and _highlighted == highlighted and _disabled == disabled and caption.horizontal_alignment == alignment: return
+	_highlighted = highlighted
+	_disabled = disabled
 	caption.text=text
 	caption.horizontal_alignment=alignment
-	caption.modulate=Color("8794a6") if disabled else Color.WHITE
-	# 主题的 focus 底图会在文字之后绘制，旧配色会把标题盖住；焦点改成文字描边高亮。
-	caption.add_theme_color_override("font_outline_color", Color("ffd166") if has_focus() and not disabled else Color("101827"))
+	caption.modulate=Color("8794a6") if disabled else Color("ffd166") if highlighted else Color.WHITE
 	caption.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 	if not text.is_empty():
 		var margin:=PixelTextBounds.insets(self)

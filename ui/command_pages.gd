@@ -1,5 +1,6 @@
 class_name UfeCommandPages
 extends PixelPanel
+signal back_requested
 const TITLES=["站立","下蹲","跳跃","空连","状态","投技","专属","必杀","体力"]
 var entries: Array=[]
 var rows:=PixelList.new()
@@ -15,6 +16,11 @@ var table_headers: HBoxContainer
 var match_choices: HBoxContainer
 var match_buttons: Array[Button]=[]
 var match_fighters: Array=[]
+var binding_help := Label.new()
+var navigation := Label.new()
+var _binding_player: int = 0
+var _gamepads: Array[bool] = [false, false]
+var _menu_gamepad: bool = false
 func _init() -> void:
 	theme=PixelPanel.NEO_THEME
 	theme_type_variation="PixelPanel"
@@ -30,10 +36,16 @@ func _init() -> void:
 	fighter_choice=FighterName.new(12,true);fighter_choice.custom_minimum_size.x=136;heading.add_child(fighter_choice)
 	var next:=PixelButton.new("下一位");heading.add_child(next)
 	next.pressed.connect(func():cycle_fighter(1))
+	var back := PixelButton.new("返回")
+	heading.add_child(back)
+	back.pressed.connect(func(): back_requested.emit())
 	match_choices=HBoxContainer.new();column.add_child(match_choices);match_choices.hide()
 	for player in range(2):
 		var button:=PixelButton.new("%dP当前"%[player+1]);match_choices.add_child(button);match_buttons.append(button)
 		button.pressed.connect(select_match_player.bind(player))
+	navigation.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	navigation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	match_choices.add_child(navigation)
 	form_note=RichTextLabel.new();form_note.bbcode_enabled=true;form_note.fit_content=false;form_note.scroll_active=true;form_note.custom_minimum_size.y=28;column.add_child(form_note)
 	tabs=PixelTabBar.new();column.add_child(tabs);tabs.set_tabs(TITLES)
 	tabs.tab_changed.connect(show_page)
@@ -41,7 +53,39 @@ func _init() -> void:
 	for cell in [["输入",132],["招式",220],["起手",40],["攻击",40],["收招",40],["伤害",40]]:
 		var label:=Label.new();label.text=cell[0];label.custom_minimum_size.x=cell[1];headers.add_child(label)
 	rows.custom_minimum_size.y=72;rows.size_flags_vertical=Control.SIZE_EXPAND_FILL;column.add_child(rows)
-	var help:=Label.new();help.text="方向技：远程+↖/↑/↗/↘/↙（1P %s / 2P %s）；形态：1P %s / 2P %s\n上方向：1P %s / 2P %s（只组合不跳）；独立跳跃：1P %s / 2P %s\n蓄能%s　闪避%s　必杀%s　超重击%s（点按出招，按住蓄力）；设置可自定义。"%[UfeInputRouter.binding_label(0,"ranged"),UfeInputRouter.binding_label(1,"ranged"),UfeInputRouter.binding_label(0,"transform"),UfeInputRouter.binding_label(1,"transform"),UfeInputRouter.binding_label(0,"up"),UfeInputRouter.binding_label(1,"up"),UfeInputRouter.binding_label(0,"jump"),UfeInputRouter.binding_label(1,"jump"),UfeInputRouter.binding_label(0,"charge"),UfeInputRouter.binding_label(0,"dodge"),UfeInputRouter.binding_label(0,"special"),UfeInputRouter.binding_label(0,"crush")];help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(help)
+	binding_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(binding_help)
+
+func handle_key(key: int) -> bool:
+	match key:
+		KEY_Q, KEY_E:
+			show_page(posmod(page + (-1 if key == KEY_Q else 1), TITLES.size()))
+			tabs.tabs[page].grab_focus()
+		KEY_PAGEUP, KEY_PAGEDOWN:
+			var distance := maxi(1, int(rows.size.y) - 20)
+			rows.scroll_vertical += -distance if key == KEY_PAGEUP else distance
+		_: return false
+	return true
+
+func update_bindings(gamepads: Array[bool], menu_gamepad: bool) -> void:
+	_gamepads = gamepads
+	_menu_gamepad = menu_gamepad
+	if visible: _show_bindings()
+
+func _show_bindings() -> void:
+	var gamepad := _gamepads[_binding_player]
+	navigation.text = "方向键选择　A 确认　B 返回　L1 / R1 翻页" if _menu_gamepad else "Q / E 切换分类　PgUp / PgDn 翻页"
+	var lines := PackedStringArray()
+	for group in [["light", "heavy", "throw", "guard", "crush"], ["ranged", "special", "charge", "dodge", "transform"]]:
+		var keys := PackedStringArray()
+		for action in group:
+			keys.append("%s %s" % [UfeControlBindings.LABELS[action], UfeControlBindings.binding_text(_binding_player, action, gamepad)])
+		lines.append("　".join(keys))
+	var up := UfeControlBindings.binding_text(_binding_player, "up", gamepad)
+	var jump := UfeControlBindings.binding_text(_binding_player, "jump", gamepad)
+	lines.append("远程 + ↖/↑/↗/↘/↙　%s 只组合方向　%s 独立跳跃　按住超重击蓄力" % [up, jump])
+	binding_help.text = "%dP　" % (_binding_player + 1) + "\n".join(lines)
+
 static func category(entry: Dictionary) -> int:
 	var id:=str(entry.move)
 	if id.begins_with("special") or id in ["air_special","battle_transform","super_special3"]:return 7
@@ -64,11 +108,13 @@ func set_match_fighters(fighters: Array) -> void:
 func select_match_player(player: int) -> void:
 	if player<0 or player>=match_fighters.size():return
 	var selected: Dictionary=match_fighters[player]
-	set_fighter(selected.definition,str(selected.form_id),str(selected.get("base_id","")))
+	set_fighter(selected.definition,str(selected.form_id),str(selected.get("base_id","")),player)
 	title.text="招式表 · %dP当前 · F2关闭"%[player+1]
 
-func set_fighter(data: UfeFighterDefinition, form_id: String="", base_id: String="") -> void:
+func set_fighter(data: UfeFighterDefinition, form_id: String="", base_id: String="", player: int = 0) -> void:
 	title.text="招式表 · F2关闭"
+	_binding_player = player
+	_show_bindings()
 	# 形态定义以本人基础ID读切换表；招式与动画仍取当前形态自己的数据。
 	var registry_id: String=base_id if not base_id.is_empty() else data.id
 	if UfeBattleFormCatalog.battle_playable(registry_id) and not data.moves.has("battle_transform"):
@@ -112,14 +158,15 @@ func set_fighter(data: UfeFighterDefinition, form_id: String="", base_id: String
 		notes.append("[color=#"+color+"]"+str(form.name).replace("[","[lb]")+"[/color] · 战斗中切换"+("" if implemented else "（未实装）"))
 	if data.moves.has("battle_transform"):
 		if enabled_form.has("choices"):
-			notes.append("形态键%s（手柄键位见设置）：单按回标准形态，加方向切换其它已开放形态；不耗气、不限次数、切换中不无敌。"%UfeInputRouter.binding_label(0,"transform"))
+			notes.append("单按形态键回到标准形态，配合方向切换其它已开放形态。切换不耗气、不限次数，过程中没有无敌时间。")
 		else:
 			var suffix: String="宇宙奇迹光线后恢复普通泰罗。" if data.id=="ultraman-taro" else "EX形态持续至本局结束。"
-			notes.append("形态键%s（手柄键位见设置）：满3格且生命≤一半，本局一次；演出无敌。"%UfeInputRouter.binding_label(0,"transform")+suffix)
+			notes.append("满 3 格且生命不超过一半时可按形态键变身，每局一次，演出时无敌。"+suffix)
 	form_note.text="\n".join(notes);form_note.visible=not notes.is_empty()
 	show_page(page)
 func show_page(index: int) -> void:
 	page=index
+	rows.scroll_vertical = 0
 	for i in range(tabs.tabs.size()):tabs.tabs[i].set_pressed_no_signal(i==index)
 	for child in rows.rows.get_children():rows.rows.remove_child(child);child.queue_free()
 	if table_headers!=null:table_headers.visible=index!=8

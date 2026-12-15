@@ -7,6 +7,10 @@ const BUTTONS := [-1,-1,-1,-1,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_A,-1,-1,JOY_B
 static var slots := UfeControllerSlots.new()
 static var key_bindings: Dictionary = {}
 static var joy_bindings: Dictionary = {}
+static var _keys: Array[Dictionary] = [{}, {}]
+static var _pads: Array[Dictionary] = [{}, {}]
+static var _actions: Array[Dictionary] = [{}, {}]
+static var _menu_held: Dictionary[StringName, bool] = {}
 const SETTINGS_PATH := "user://settings.json"
 
 static func default_key_binding(player: int, action: String) -> Dictionary:
@@ -62,16 +66,19 @@ static func configure() -> void:
 static func configure_values(settings: Dictionary) -> void:
 	key_bindings = settings.get("key_bindings",{}).duplicate(true)
 	joy_bindings = settings.get("joy_bindings",{}).duplicate(true)
+	_menu_held.clear()
 	if not InputMap.has_action("pause"):InputMap.add_action("pause")
 	InputMap.action_erase_events("pause")
 	var assigned := slots.update(Input.get_connected_joypads())
 	for player in range(2):
 		var device: int = int(assigned[player]) if int(assigned[player])>=0 else 1024+player
 		for action in ACTIONS:
-			var name := "p%d_%s"%[player+1,action]
+			var name := StringName("p%d_%s"%[player+1,action])
+			_actions[player][action] = name
 			if not InputMap.has_action(name):InputMap.add_action(name,0.35)
 			InputMap.action_erase_events(name)
 			var binding := get_key_binding(player,action)
+			_keys[player][action] = binding
 			if int(binding.keycode)>0:
 				var key := InputEventKey.new()
 				key.physical_keycode=int(binding.keycode) as Key
@@ -79,6 +86,7 @@ static func configure_values(settings: Dictionary) -> void:
 				key.shift_pressed=bool(binding.shift);key.meta_pressed=bool(binding.meta)
 				InputMap.action_add_event(name,key)
 			var pad := get_joy_binding(player,action)
+			_pads[player][action] = pad
 			if str(pad.get("kind","none"))=="button":_add_pad_button(name,device,int(pad.button))
 			elif str(pad.get("kind","none"))=="axis":
 				var axis := InputEventJoypadMotion.new()
@@ -92,11 +100,27 @@ static func _add_pad_button(action: String, device: int, button: int) -> void:
 	event.device=device;event.button_index=button as JoyButton
 	InputMap.action_add_event(action,event)
 
+static func matches_player(event: InputEvent, player: int) -> bool:
+	for action in _actions[player].values():
+		if event.is_action(action): return true
+	return false
+
+static func track_menu_input(event: InputEvent, in_menu: bool) -> void:
+	if not event is InputEventKey and not event is InputEventJoypadButton: return
+	if event.is_echo(): return
+	if in_menu and event.is_pressed():
+		for player_actions in _actions:
+			for action in player_actions.values():
+				if event.is_action(action): _menu_held[action] = true
+	elif not _menu_held.is_empty():
+		for action in _menu_held.keys():
+			if event.is_action(action): _menu_held.erase(action)
+
 static func _keyboard_actions(player: int) -> Dictionary:
 	var winners: Dictionary = {}
 	for owner in range(2):
 		for action in ACTIONS:
-			var binding := get_key_binding(owner,action)
+			var binding: Dictionary = _keys[owner][action]
 			var code := int(binding.keycode)
 			if code<=0 or not Input.is_physical_key_pressed(code):continue
 			var score := 0
@@ -106,10 +130,9 @@ static func _keyboard_actions(player: int) -> Dictionary:
 					if not Input.is_key_pressed(int(pair[1])):valid=false
 					score+=16+int(pair[2])
 			if not valid:continue
-			var key := str(code)
 			var candidate := {"player":owner,"action":action}
-			if not winners.has(key) or score>int(winners[key].score):winners[key]={"score":score,"actions":[candidate]}
-			elif score==int(winners[key].score):winners[key].actions.append(candidate)
+			if not winners.has(code) or score>int(winners[code].score):winners[code]={"score":score,"actions":[candidate]}
+			elif score==int(winners[code].score):winners[code].actions.append(candidate)
 	var result: Dictionary = {}
 	for row in winners.values():
 		for candidate in row.actions:
@@ -117,21 +140,27 @@ static func _keyboard_actions(player: int) -> Dictionary:
 	return result
 
 static func _joy_held(player: int, action: String) -> bool:
-	var device: int = int(slots.devices[player]) if int(slots.devices[player])>=0 else 1024+player
-	var binding := get_joy_binding(player,action)
+	var device := slots.devices[player]
+	if device < 0: return false
+	var binding: Dictionary = _pads[player][action]
 	if str(binding.get("kind","none"))=="button":return Input.is_joy_button_pressed(device,int(binding.button))
 	if str(binding.get("kind","none"))=="axis":
 		return Input.get_joy_axis(device,int(binding.axis))*int(binding.value)>0.35 or (binding.has("dpad") and Input.is_joy_button_pressed(device,int(binding.dpad)))
 	return false
 
 static func poll(player: int) -> UfeInputFrame:
+	if _actions[player].is_empty(): configure()
 	var keyboard := _keyboard_actions(player)
 	var held: Dictionary = {}
 	for action in ACTIONS:
-		var binding := get_key_binding(player,action)
+		var name: StringName = _actions[player][action]
+		if _menu_held.has(name):
+			held[action] = false
+			continue
+		var binding: Dictionary = _keys[player][action]
 		# 同一主键带修饰时以最具体组合为准；保留原训练工具的action注入。
 		var physical_held := int(binding.keycode)>0 and Input.is_physical_key_pressed(int(binding.keycode))
-		var synthetic := not physical_held and Input.is_action_pressed("p%d_%s"%[player+1,action])
+		var synthetic := not physical_held and Input.is_action_pressed(name)
 		held[action]=keyboard.has(action) or _joy_held(player,action) or synthetic
 	var mask := 0
 	for i in range(4,ACTIONS.size()):

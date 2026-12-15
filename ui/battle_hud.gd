@@ -1,6 +1,9 @@
 class_name UfeBattleHUD
 extends Control
 signal action_requested(action: String)
+const DENIALS := {"energy":"能量不足", "stamina":"体力不足", "capture_receiver":"对手无法被捕获"}
+const LEVELS := {"easy":"简单", "normal":"普通", "hard":"困难"}
+const PAD_DIRECTIONS := {JOY_BUTTON_DPAD_UP:SIDE_TOP, JOY_BUTTON_DPAD_DOWN:SIDE_BOTTOM, JOY_BUTTON_DPAD_LEFT:SIDE_LEFT, JOY_BUTTON_DPAD_RIGHT:SIDE_RIGHT}
 var menu: PixelPanel
 var commands: UfeCommandPages
 var settings: PixelPanel
@@ -33,9 +36,19 @@ var word_center: CenterContainer
 var word_key: String=""
 var word_age: int=0
 var toast: Toast
-var dummy_name: String="站立"
-var dummy_relative: bool=false
-var dummy_facing_button: Button
+var mode_label: Label
+var hint_label: Label
+var health_labels: Array[Label] = []
+var _buttons: Dictionary[String, PixelButton] = {}
+var _commands_parent: Control
+var _commands_focus: Control
+var _mode: String = ""
+var _hint: String = ""
+var _replay_percent: int = -1
+var _menu_gamepad: bool = false
+var _recording: bool = false
+var _denial_text: Array[String] = ["", ""]
+var _denial_end: Array[int] = [0, 0]
 
 func text(parent: Node, value: String, font_size: int=12) -> Label:
 	var label:=Label.new()
@@ -50,14 +63,6 @@ func ignore(node: Control) -> void: node.mouse_filter=Control.MOUSE_FILTER_IGNOR
 func margin(parent: Node, value: int=8) -> MarginContainer:
 	var node:=MarginContainer.new()
 	for side in ["left","right","top","bottom"]: node.add_theme_constant_override("margin_"+side,value)
-	ignore(node)
-	parent.add_child(node)
-	return node
-
-func spacer(parent: Node) -> Control:
-	var node:=Control.new()
-	node.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	node.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	ignore(node)
 	parent.add_child(node)
 	return node
@@ -132,7 +137,19 @@ func _ready() -> void:
 	ignore(bottom)
 	column.add_child(bottom)
 	_player_bottom(bottom,0)
-	spacer(bottom)
+	var context := VBoxContainer.new()
+	context.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	context.alignment = BoxContainer.ALIGNMENT_CENTER
+	context.add_theme_constant_override("separation", 1)
+	ignore(context)
+	bottom.add_child(context)
+	mode_label = text(context, "")
+	hint_label = text(context, "")
+	for label in [mode_label, hint_label]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_constant_override("outline_size", 2)
+		label.add_theme_color_override("font_outline_color", Color("101827"))
+	mode_label.add_theme_color_override("font_color", Color("ffd166"))
 	_player_bottom(bottom,1)
 	var debug_margin:=margin(self)
 	debug_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -144,6 +161,7 @@ func _ready() -> void:
 	debug_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	debug_label.hide()
 	_build_overlays()
+	set_mode(false, false, "normal", "站立", false, false)
 
 func _player_top(parent: Node, player: int) -> void:
 	var row:=HBoxContainer.new()
@@ -174,6 +192,7 @@ func _player_top(parent: Node, player: int) -> void:
 	ignore(sub_row)
 	data.add_child(sub_row)
 	var sub:=text(sub_row,"1P" if player==0 else "2P",12)
+	health_labels.append(sub)
 	var badge:=text(sub_row,"",11)
 	badge.add_theme_color_override("font_color",Color(0.55,0.92,1.0))
 	badge.visible=false
@@ -215,6 +234,7 @@ func _player_bottom(parent: Node, player: int) -> void:
 	if player==1:lower.move_child(gauge,0)
 	stamina.append(gauge)
 	var transform_hint:=text(column,"形态键 %s 可变身"%UfeInputRouter.binding_label(player,"transform"),11)
+	if player == 1: transform_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	transform_hint.visible=false
 	transform_hints.append(transform_hint)
 
@@ -236,6 +256,7 @@ func _button(panel: PixelPanel, value: String, action: String) -> PixelButton:
 	var button:=PixelButton.new(value)
 	button.pressed.connect(func(): action_requested.emit(action))
 	panel.get_child(0).add_child(button)
+	_buttons[action] = button
 	return button
 
 func _build_overlays() -> void:
@@ -245,17 +266,17 @@ func _build_overlays() -> void:
 	for item in [["训练 / 对战电脑 F3","training"],["本地双人","local"],["对手行为 F5","dummy"],["训练角色 F6","select"],["播放回放 F4","replay"],["返回暂停菜单","back_pause"]]: _button(settings,item[0],item[1])
 	_button(settings,"录制陪练（2P）","dummy_record")
 	_button(settings,"循环播放陪练录制","dummy_playback")
-	dummy_facing_button=_button(settings,"陪练方向：原始左右","dummy_facing")
+	_button(settings,"陪练方向：原始左右","dummy_facing")
 	var command_center:=CenterContainer.new()
 	command_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ignore(command_center)
 	add_child(command_center)
 	commands=UfeCommandPages.new()
 	command_center.add_child(commands)
+	commands.back_requested.connect(func(): action_requested.emit("commands"))
 	commands.hide()
 	var toast_anchor:=CenterContainer.new()
-	toast_anchor.anchor_left=0.5
-	toast_anchor.anchor_right=0.5
+	toast_anchor.anchor_right=1.0
 	toast_anchor.anchor_top=0.82
 	toast_anchor.anchor_bottom=0.82
 	ignore(toast_anchor)
@@ -265,16 +286,127 @@ func _build_overlays() -> void:
 
 func close_overlays() -> void:
 	for panel in [menu,commands,settings]: panel.hide()
+	_commands_parent = null
+	_commands_focus = null
 
-func show_pause(value: bool) -> void:
+func has_overlay() -> bool:
+	return menu.visible or settings.visible or commands.visible
+
+func show_pause(value: bool, from_settings: bool = false) -> void:
 	close_overlays()
 	menu.visible=value
-	if value: (menu.get_child(0).get_child(1) as Button).grab_focus()
+	if value: _buttons["settings" if from_settings else "pause"].grab_focus()
 
-func update_match(sim: UfeMatchDirector, message: String, intro: int, training: bool) -> void:
-	dummy_facing_button.text="陪练方向：随当前朝向" if dummy_relative else "陪练方向：原始左右"
-	(settings.get_child(0).get_child(1) as Button).text="当前：训练 / 切换对战" if training else "当前：对战 / 切换训练"
-	(settings.get_child(0).get_child(3) as Button).text="对手行为："+dummy_name
+func show_settings() -> void:
+	close_overlays()
+	settings.show()
+	_buttons["training"].grab_focus()
+
+func handle_pad(button: JoyButton) -> bool:
+	if button == JOY_BUTTON_B:
+		action_requested.emit("pause")
+		return true
+	if button == JOY_BUTTON_A:
+		if not has_overlay(): action_requested.emit("pause")
+		else: handle_key(KEY_ENTER)
+		return true
+	if commands.visible and button in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		return commands.handle_key(KEY_PAGEUP if button == JOY_BUTTON_LEFT_SHOULDER else KEY_PAGEDOWN)
+	if PAD_DIRECTIONS.has(button):
+		_move_focus(PAD_DIRECTIONS[button])
+		return true
+	return false
+
+func _move_focus(side: Side) -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null: return
+	var next := focused.find_valid_focus_neighbor(side)
+	if next != null: next.grab_focus()
+
+func handle_key(key: Key) -> bool:
+	if not has_overlay(): return false
+	if commands.visible and commands.handle_key(key): return true
+	var focused := get_viewport().gui_get_focus_owner()
+	if key in [KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_KP_1]:
+		if focused is Button and focused.is_visible_in_tree() and not focused.disabled and is_ancestor_of(focused):
+			focused.pressed.emit()
+		return true
+	if key in [KEY_W, KEY_S]:
+		_move_focus(SIDE_TOP if key == KEY_W else SIDE_BOTTOM)
+		return true
+	return false
+
+func reset_display() -> void:
+	close_overlays()
+	toast.hide()
+	input_history = [[], []]
+	debug_label.text = ""
+	combo_age = [0, 0]
+	previous_combo = [0, 0]
+	word_age = 0
+	word_key = ""
+	_denial_end.fill(0)
+
+func update_bindings(gamepads: Array[bool], menu_gamepad: bool) -> void:
+	_menu_gamepad = menu_gamepad
+	for player in range(2):
+		var binding := UfeControlBindings.binding_text(player, "transform", gamepads[player])
+		transform_hints[player].text = "形态键 %s 可变身" % binding if binding != "未绑定" else "可变身 · 形态键未绑定"
+	commands.update_bindings(gamepads, menu_gamepad)
+
+func set_mode(training: bool, local: bool, difficulty: String, dummy: String, relative: bool, recording: bool) -> void:
+	_replay_percent = -1
+	_recording = recording
+	_buttons["pause"].text = "继续"
+	_buttons["dummy_facing"].text = "陪练方向：随当前朝向" if relative else "陪练方向：原始左右"
+	_buttons["training"].text = ("切回本地双人 F3" if local else "切回对战电脑 F3") if training else "切换训练 F3"
+	_buttons["dummy"].text = "对手行为：" + dummy
+	_mode = "本地双人" if local else "电脑 · " + str(LEVELS.get(difficulty, "普通"))
+	_hint = "Enter 暂停  F2 招式"
+	if training:
+		_mode = "陪练录制中" if recording else "训练 · " + dummy
+		_hint = "Enter 停止录制" if recording else "F5 陪练  F2 招式"
+
+func show_replay(cursor: int, total: int, result: String = "") -> void:
+	var percent := floori(100.0 * cursor / maxi(1, total))
+	if _replay_percent == percent and result.is_empty(): return
+	_replay_percent = percent
+	_mode = "回放 · %d%%" % percent if result.is_empty() else result
+	_hint = "Enter 暂停  F2 招式" if result.is_empty() else "Enter 菜单  F4 重播"
+	if not result.is_empty(): _buttons["pause"].text = "查看回放结果"
+
+func record_denials(sim: UfeMatchDirector, local: bool) -> void:
+	for event in sim.events:
+		if event.kind != "move_denied" or not DENIALS.has(event.reason): continue
+		var player := int(event.player)
+		if player == 1 and not local: continue
+		_denial_end[player] = sim.tick + 60
+		_denial_text[player] = DENIALS[event.reason]
+
+func _update_status(sim: UfeMatchDirector, player: int) -> void:
+	var badge := status_badges[player]
+	var stats := sim.fighters[player].stats
+	if sim.finished:
+		badge.hide()
+	elif stats.chill_ticks > 0:
+		badge.text = "冰霜 减速%d%% %.1fs" % [100 - stats.chill_percent, float(stats.chill_ticks) / 60.0]
+		badge.show()
+	elif sim.tick < _denial_end[player]:
+		badge.text = _denial_text[player]
+		badge.show()
+	else:
+		badge.hide()
+
+func update_match(sim: UfeMatchDirector, message: String, intro: int, training: bool, frozen: bool = false) -> void:
+	var delta := 0.0 if frozen else 1.0 / 60.0
+	mode_label.text = _mode
+	if menu.visible or settings.visible: hint_label.text = "A 确认  B 返回" if _menu_gamepad else "Enter 确认  Esc 返回"
+	elif _menu_gamepad:
+		if _recording: hint_label.text = "Start 停止录制"
+		elif sim.finished or frozen: hint_label.text = "Start 菜单"
+		else: hint_label.text = "Start 暂停 / 招式表"
+	elif sim.finished and _replay_percent < 0: hint_label.text = "R 再战  F6 重选"
+	else: hint_label.text = _hint
 	for i in range(2):
 		var f:=sim.fighters[i]
 		names[i].set_fighter(f.definition.id,""," · 长名称布局审查" if review_long_text else "",f.form_id)
@@ -283,18 +415,16 @@ func update_match(sim: UfeMatchDirector, message: String, intro: int, training: 
 			primary_display_form=f.form_id
 		portraits[i].set_fighter(f.definition.id,f.form_id)
 		transform_hints[i].visible=UfeBattleTransform.can_transform(f, "") and not sim.finished
-		var chill_ticks: int = int(f.stats.chill_ticks)
-		if i < status_badges.size():
-			status_badges[i].visible = chill_ticks > 0 and not sim.finished
-			if status_badges[i].visible:
-				var slow_pct: int = 100 - int(f.stats.chill_percent)
-				status_badges[i].text = "冰霜 减速%d%% %.1fs" % [slow_pct, float(chill_ticks) / 60.0]
-		health[i].update_value(float(f.stats.hp)/f.definition.max_health,1.0/60,sim.tick)
-		stamina[i].update_value(float(f.stats.stamina)/1000,1.0/60,sim.tick)
-		for j in range(3): energy[i][j].update_value((float(f.stats.energy)-j*1000)/1000,1.0/60,sim.tick)
+		_update_status(sim, i)
+		var fraction := clampf(float(f.stats.hp) / f.definition.max_health, 0.0, 1.0)
+		var percent := clampi(ceili(float(f.stats.hp * 100) / f.definition.max_health), 0, 100)
+		health_labels[i].text = ("1P  %d%%" if i == 0 else "%d%%  2P") % percent
+		health[i].update_value(fraction,delta,sim.tick)
+		stamina[i].update_value(float(f.stats.stamina)/UfeStaminaRules.MAXIMUM,delta,sim.tick)
+		for j in range(3): energy[i][j].update_value((float(f.stats.energy)-j*1000)/1000,delta,sim.tick)
 		var combo: int=int(f.combat.combo)
 		if combo!=previous_combo[i]: combo_age[i]=0
-		combo_age[i]+=1
+		if not frozen: combo_age[i]+=1
 		previous_combo[i]=combo
 		combos[i].text="%d 连击"%combo if combo>=2 else ""
 		combos[i].pivot_offset=combos[i].size/2
@@ -311,18 +441,20 @@ func update_match(sim: UfeMatchDirector, message: String, intro: int, training: 
 	result_panel.visible=sim.finished and sim.winner>=0
 	if result_panel.visible:result_name.set_fighter(sim.fighters[sim.winner].definition.id,""," 获胜",sim.fighters[sim.winner].form_id)
 	timer.text="%02d"%ceili(sim.remaining/60.0)
-	var low: bool=(int(sim.fighters[0].stats.hp)>0 and int(sim.fighters[0].stats.hp)<=300) or (int(sim.fighters[1].stats.hp)>0 and int(sim.fighters[1].stats.hp)<=300)
+	var low := (health[0].bar.value > 0 and health[0].bar.value <= 0.3) or (health[1].bar.value > 0 and health[1].bar.value <= 0.3)
 	timer_frame.texture=theme.get_icon("timer_red" if low and sim.tick%30<15 else "timer","NeoKit")
 	debug_label.visible=debug_visible
-	debug_label.text=message+"\n"
-	for i in range(2):
-		var f:=sim.fighters[i]
-		debug_label.text+="P%d %s %s 帧%d 连段%d\n输入 %s\n"%[i+1,f.state,f.move_id,f.move_tick,f.combat.combo," ".join(input_history[i])]
+	if debug_visible:
+		var details := "F1 判定框  F2 招式表  F3 %s  %s\n" % ["退出训练" if training else "训练", message]
+		for player in range(2):
+			var fighter := sim.fighters[player]
+			details += "P%d %s %s 帧%d 连段%d\n输入 %s\n" % [player+1,fighter.state,fighter.move_id,fighter.move_tick,fighter.combat.combo," ".join(input_history[player])]
+		debug_label.text = details
 	var next: String="ready" if intro>24 else "fight" if intro>0 else "time_up" if sim.finished and sim.remaining<=0 else "draw" if sim.finished and sim.winner<0 else "victory" if sim.finished else ""
 	if next!=word_key:
 		word_key=next
 		word_age=0
-	word_age+=1
+	if not frozen: word_age+=1
 	word.visible=not next.is_empty() and (not sim.finished or word_age<240)
 	if not next.is_empty():
 		word.texture=theme.get_icon("word_"+next,"NeoKit")
@@ -339,12 +471,24 @@ func record_inputs(inputs: Array) -> void:
 			if input_history[i].size()>12: input_history[i].pop_front()
 
 func show_commands(data: UfeFighterDefinition, fighters: Array=[]) -> void:
-	var was_visible:=commands.visible
-	close_overlays()
-	commands.set_fighter(data,primary_display_form if data.id==primary_display_id else "")
+	if commands.visible:
+		commands.hide()
+		if _commands_parent != null:
+			_commands_parent.show()
+			if is_instance_valid(_commands_focus): _commands_focus.grab_focus()
+		_commands_parent = null
+		_commands_focus = null
+		return
+	_commands_parent = menu if menu.visible else settings if settings.visible else null
+	if _commands_parent != null:
+		_commands_focus = get_viewport().gui_get_focus_owner()
+		_commands_parent.hide()
 	commands.set_match_fighters(fighters)
-	commands.visible=not was_visible
-	if commands.visible and commands.match_choices.visible:commands.match_buttons[0].grab_focus()
+	if not commands.match_choices.visible:
+		commands.set_fighter(data,primary_display_form if data.id==primary_display_id else "")
+	commands.show()
+	if commands.match_choices.visible: commands.match_buttons[0].grab_focus()
+	else: commands.tabs.tabs[commands.page].grab_focus()
 
 ## 缩放预算只看常驻HUD，不随训练信息或诊断/暂停覆盖层显隐改变。
 func battle_zoom_rect() -> Rect2:

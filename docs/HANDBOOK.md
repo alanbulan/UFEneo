@@ -50,9 +50,17 @@ app ──→ ui ──→ presentation ──→ content ──→ core ←─�
 | `UfeContentDatabase` | `content/content_database.gd` | `_json_cache` 深拷贝缓存，加载招式时应用 `UfeFeelRules` 并执行 `UfeMoveData.validate()` 断言 |
 | `UfeSideView` | `presentation/side_view.gd` | 只读表现视图；`_animation(f, manifest)` 仅保留开场/胜负覆盖、缺省回退与图集映射 |
 | `UfeBattleEffects` | `presentation/battle_effects.gd` | 管理投射物、挂件、状态覆盖层与拖尾，返回参与镜头取景的持握实体，换局清空采样历史 |
-| `UfeBattleScreen` | `app/battle_screen.gd` | 装配 640×360 原生视口、战斗视图、HUD、训练面板与菜单，随窗口调整外层缩放 |
+| `UfeBattleScreen` | `app/battle_screen.gd` | 装配 640×360 原生视口、战斗视图和 UI，随窗口调整外层缩放。按玩家记录最近使用的设备，向 HUD、招式表和训练面板同步提示 |
+| `UfeInputRouter` | `input/devices/input_router.gd` | 配置或热插拔时重建按键与手柄映射。菜单按下的键在释放前从战斗轮询中排除 |
+| `UfeBattleHUD` | `ui/battle_hud.gd` | 管理常驻安全区、血量、拒招原因、模式与回放提示，记录招式表的来源面板和焦点 |
 | `UfeReplayMatch` | `app/replay_match.gd` | 用录像中的人物和出场形态装配候选对局，验证内容指纹后交给主场景切换 |
 | `UfeAppHarness` | `app/app_harness.gd` | `app/game_app.gd` 运行期审片抽象基类，通过 `--harness=res://tests/review/cli_harness.gd` 注入 |
+
+主游戏先处理重绑弹窗和下拉框，再把事件交给前台页面或战斗菜单。Start 与键盘暂停在事件入口消费一次。招式表从实战直接打开时，关闭后继续实战。从暂停或训练设置进入时，关闭后回到原面板，期间保持模拟冻结。
+
+`game_app.gd` 中的 `_live_inputs()` 为每个玩家选择一种输入来源。陪练优先于本地 2P 与电脑，回放直接解包录像。`_advance_match()` 统一步进和记录实际输入，`_present_match()` 只读呈现。回放末尾等待结算和声音结束后校验一次，保留结论直至重播或换局。再战和载入成功都清空上一局的 HUD 与训练记录，陪练磁带保留到主动开始新录制。
+
+常驻 HUD 在两侧能量槽之间显示模式与操作提示。出招失败提示沿用模拟的 `move_denied` 事件，保留 60 个模拟 tick，优先显示冰霜状态。训练面板记录最近四次输入变化，F1 调试历史独立保留最近十二次。普通对局跳过训练输入图标的创建和帧数据排版。关闭 F1 时仍记录输入，只在打开后生成调试文字。
 
 ### 1.3 单源站姿与序列化协议
 

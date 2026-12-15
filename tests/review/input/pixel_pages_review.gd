@@ -21,6 +21,10 @@ func drive_controls(frame: int, root: Node) -> void:
 	app=root
 	match frame:
 		0:original_settings=UfePlayerSettings.values().duplicate()
+		25:key(KEY_D)
+		30:checks["title_d_moves_right"]=app.viewport.gui_get_focus_owner().text=="本地双人"
+		35:key(KEY_A)
+		40:checks["title_a_moves_left"]=app.viewport.gui_get_focus_owner().text=="对战电脑"
 		50:snapshot("flow-title")
 		90:click_button("训练")
 		120:checks["title_to_shared_grid"]=app.front.page=="select";snapshot("flow-select")
@@ -36,11 +40,18 @@ func drive_controls(frame: int, root: Node) -> void:
 		400:checks["vs_to_training_match"]=not app.front.visible and app.training;snapshot("flow-training")
 		960:key(KEY_F2)
 		985:checks["f2_commands"]=app.hud.commands.visible;snapshot("flow-commands")
+		990:key(KEY_E)
+		995:checks["next_command_tab"]=app.hud.commands.page==1
+		1000:key(KEY_Q)
+		1005:checks["previous_command_tab"]=app.hud.commands.page==0
 		1010:click_button("跳跃")
 		1040:click_button("专属")
 		1070:click_button("必杀")
 		1100:key(KEY_F2)
 		1140:key(KEY_ENTER)
+		1145:click_button("招式表 / 操作提示")
+		1150:click_button("返回")
+		1160:checks["mouse_commands_restore_pause"]=app.paused and app.hud.menu.visible and app.viewport.gui_get_focus_owner().text=="招式表 / 操作提示"
 		1170:click_button("训练设置")
 		1200:click_button("对手行为：站立")
 		1220:click_button("对手行为：下蹲")
@@ -55,6 +66,9 @@ func drive_controls(frame: int, root: Node) -> void:
 		1590:click_button("返回主菜单")
 		1630:click_button("档案")
 		1670:checks["archive_open"]=app.front.page=="archive";snapshot("flow-archive")
+		1675:app.front.archive_view.search.grab_focus()
+		1680:key(KEY_W);key(KEY_S);key(KEY_J)
+		1685:checks["archive_search_owns_typing"]=app.front.page=="archive" and app.front.archive_view.search.has_focus()
 		1690:
 			if app.front.archive_view != null:
 				app.front.archive_view.search.text="杰顿"
@@ -89,13 +103,22 @@ func drive_controls(frame: int, root: Node) -> void:
 		2260:checks["alien_tab_separate"]=app.front.model.filtered.all(func(e):return e.selection_category=="alien");snapshot("flow-select-aliens")
 		2300:click_button("返回")
 		2340:click_button("对战电脑")
-		2380:key(KEY_J)
-		2400:key(KEY_KP_1)
+		2350:UfeReviewUIEvents.click(app,app.front.grid.cells[0].get_global_rect().get_center())
+		2355:UfeReviewUIEvents.hover(app,app.front.grid.cells[1].get_global_rect().get_center())
+		2360:checks["clicked_fighter_survives_hover"]=app.front.selections[0]=="ultraman"
+		2380:click_button("确认 1P")
+		2390:checks["mouse_select_switches_to_p2"]=app.front.confirmed==[true,false] and app.front.active_player==1
+		2400:click_button("确认 2P")
+		2410:checks["mouse_both_confirm_to_stage"]=app.front.page=="stage"
 		2420:click_button("开始对战")
 		2550:checks["cpu_mode_starts"]=not app.front.visible and not app.training and not app.local
 		2650:
 			var file:=FileAccess.open(output_dir.path_join("navigation-evidence.json"),FileAccess.WRITE)
 			file.store_string(JSON.stringify({"checks":checks,"all_passed":not checks.values().has(false),"screenshots":screenshots,"tape_frames":app.dummy_tape.size()},"\t"))
+	if frame >= 1441 and frame < 1560:
+		var index := frame - 1441
+		var matches: bool = app.dummy_cursor == index + 1 and app.dummy_tape.size() > index and app.recorder.frames.back()[1] == app.dummy_tape[index]
+		checks["dummy_one_sample_per_tick"] = checks.get("dummy_one_sample_per_tick", true) and matches
 func sample(frame: int,_sim: UfeMatchDirector) -> UfeInputFrame:
 	var a:=UfeInputFrame.make();passive=UfeInputFrame.make()
 	if frame in [420,434,448]:a=UfeInputFrame.make(0,0,UfeInputFrame.LIGHT)
