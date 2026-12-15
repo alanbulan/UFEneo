@@ -64,8 +64,8 @@ static func configure() -> void:
 	configure_values(_saved_settings())
 
 static func configure_values(settings: Dictionary) -> void:
-	key_bindings = settings.get("key_bindings",{}).duplicate(true)
-	joy_bindings = settings.get("joy_bindings",{}).duplicate(true)
+	key_bindings = settings.key_bindings.duplicate(true) if settings.get("key_bindings") is Dictionary else {}
+	joy_bindings = settings.joy_bindings.duplicate(true) if settings.get("joy_bindings") is Dictionary else {}
 	_menu_held.clear()
 	if not InputMap.has_action("pause"):InputMap.add_action("pause")
 	InputMap.action_erase_events("pause")

@@ -52,5 +52,9 @@ func run() -> void:
 	sim.tick+=60
 	hud.update_match(sim,"",0,false)
 	require(not hud.status_badges[0].visible and not hud.status_badges[1].visible,"提示在 60 个模拟 tick 后清除")
+	hud.reset_display()
+	for player in range(2):
+		require(not hud.health[player].ghost.visible and hud.health[player].hold==0 and hud.health[player].bar.value==1,"再战时清空受击残影")
+		for gauge in hud.energy[player]:require(gauge.bar.value==0 and not gauge.glow.visible,"再战时清空能量和高亮")
 	print("像素HUD资源和菜单状态验证完成")
 	quit()

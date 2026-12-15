@@ -51,7 +51,7 @@ func sync(sim: UfeMatchDirector,camera_x: int,camera_y: int) -> void:
 			portrait.texture=load(config[key].portrait)
 			if f.move_id=="super_special3": portrait.texture=load("res://assets/fx/phase3/ultraman-taro/super_portrait/atlas.png")
 			portrait.position=Vector2(148 if f.facing>0 else 492,158)
-			portrait.flip_h=f.facing<0
+			portrait.flip_h=(f.facing<0)!=bool(config[key].get("portrait_faces_left",false))
 			portrait.visible=true
 	var slot:=0
 	for p in sim.projectiles:

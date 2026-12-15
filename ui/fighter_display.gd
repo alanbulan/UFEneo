@@ -5,9 +5,9 @@ static var entries: Dictionary={}
 static var portraits: Dictionary={}
 static var models: Dictionary={}
 static var profiles: Dictionary={}
+static var cut_ins: Dictionary={}
 static var form_entries: Dictionary={}
 static var unlisted_form_displays: Dictionary={}
-static var identity_displays: Dictionary={}
 
 static func identity_id(id: String) -> String:
 	return UfeIdentityCatalog.identity_id(id)
@@ -86,6 +86,16 @@ static func portrait(id: String) -> Texture2D:
 			portraits[id]=PixelPanel.NEO_THEME.get_icon("locked","NeoKit")
 	return portraits[id]
 
+static func feature_data(id: String) -> Dictionary:
+	if cut_ins.is_empty():cut_ins=UfeContentDatabase.read_json("res://content/presentation/supers.json")
+	var source:=id
+	if not cut_ins.has(source):
+		var base:=str(identity_entry(id).get("base_character",""))
+		if cut_ins.has(base) and portrait(id)==portrait(base):source=base
+	var data: Dictionary=cut_ins.get(source,{})
+	var path:=str(data.get("portrait",""))
+	return data if not path.is_empty() and ResourceLoader.exists(path) else {}
+
 static func _unlisted_battle_form(id: String) -> Dictionary:
 	if not unlisted_form_displays.has(id):
 		unlisted_form_displays[id]={}
@@ -124,12 +134,6 @@ static func profile(id: String) -> Dictionary:
 		var path:="res://content/fighters/%s/profile.json"%id
 		profiles[id]=UfeContentDatabase.read_json(path) if FileAccess.file_exists(path) else {}
 	return profiles[id]
-
-static func warm_visible(rows: Array) -> void:
-	for data in rows:
-		if UfeRosterModel.implemented(str(data.id)):
-			portrait(str(data.id))
-			model(str(data.id))
 
 static func forms(id: String) -> Array:
 	if not form_entries.has(id):

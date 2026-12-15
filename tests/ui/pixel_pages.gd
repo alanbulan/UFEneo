@@ -47,6 +47,20 @@ func check_control_binding_capture() -> void:
 		editor.device_kind="keyboard";editor.begin_capture("jump")
 		checks["Esc取消键盘捕获且原绑定不变"]=editor.capture_event(escape) and not editor.is_capturing() and UfePlayerSettings.values()==after_back
 		editor.free()
+		var invalid:={"sfx":-1,"voice":3,"music":"oops","ai_difficulty":"oops","fullscreen":null,"key_bindings":false,"joy_bindings":[]}
+		UfeInputRouter.configure_values(invalid)
+		checks["损坏键位可回退默认映射"]=UfeInputRouter.get_key_binding(0,"light")==UfeInputRouter.default_key_binding(0,"light")
+		UfePlayerSettings._normalize(invalid)
+		checks["音量限幅并修正无效设置"]=invalid.sfx==0 and invalid.voice==1 and invalid.music==UfePlayerSettings.VOLUMES.music and invalid.ai_difficulty=="normal" and invalid.fullscreen==false
+		var slider:=PixelSlider.new();root.add_child(slider)
+		var commits: Array[float]=[]
+		slider.committed.connect(func():commits.append(slider.value))
+		slider.drag_started.emit();slider.value=35;slider.value=42
+		await process_frame
+		checks["拖动音量仅试听"]=commits.is_empty()
+		slider.drag_ended.emit(true)
+		checks["松开音量只提交最终数值"]=commits.size()==1 and commits[0]==42
+		slider.free()
 	if existed:
 		var restored:=FileAccess.open(UfePlayerSettings.PATH,FileAccess.WRITE)
 		checks["原设置文件可还原"]=restored!=null
@@ -75,12 +89,25 @@ func run() -> void:
 		model.filter(cat)
 		require(not model.filtered.is_empty(),"三个分类必须独立可用")
 		for entry in model.filtered:require(entry.selection_category==cat,"筛选分类错误")
+	for mode in ["cpu","local","training"]:
+		model.filter("playable","all","all",mode)
+		for entry in model.entries:
+			require((model.index_of(entry.id)>=0)==model.selection_issue(entry.id,mode).is_empty(),"开放筛选与确认条件不一致 "+entry.id)
+		require(model.index_of("ultraman")>=0 and model.index_of("zetton")>=0 and model.filtered.size()<model.entries.size(),"首屏只列开放角色")
+		require(not model.selection_issue("ultraman",mode,"missing-form").is_empty(),"不能使用未实装的形态")
 	model.filter("all","showa","ultraman")
 	for entry in model.filtered:require(entry.era=="showa" and "ultraman" in entry.series_ids,"年代作品交集错误")
 	model.filter()
 	var grid:=RosterGrid.new();root.add_child(grid);grid.size=Vector2(600,170);grid.bind(model)
 	await process_frame
 	require(grid.loaded_cells<=70,"列表只能创建可见行")
+	var loaded:=grid.loaded_cells
+	grid.size.y=80
+	await process_frame
+	require(grid.loaded_cells<loaded,"视口变小时同步回收多余行")
+	grid.size.y=170
+	await process_frame
+	require(grid.loaded_cells==loaded,"首行相同时扩大视口也要补齐可见行")
 	grid.reveal(model.filtered.size()-1)
 	await process_frame
 	require(grid.first_row>0 and grid.loaded_cells<=70,"底部滚动应保持虚拟化")

@@ -123,6 +123,7 @@ func start_match() -> void:
 	viewport = screen.viewport
 	image = screen.image
 	add_child(screen)
+	hud.set_stage(view.selected_stage)
 	hud.action_requested.connect(_action)
 	front.action_requested.connect(_front_action)
 	front.sound_requested.connect(func(id:String,owner_index:int):audio.cue(id,false,owner_index))
@@ -234,12 +235,13 @@ func _front_action(action: String) -> void:
 		return
 	match action:
 		"quit":shutdown()
-		"back":_show_page("select" if front.page=="stage" else "title")
+		"back":_show_page({"vs":"stage", "stage":"select"}.get(front.page,"title"))
 		"begin_match":
 			selected_fighters=front.selections.duplicate()
 			selected_forms=front.selected_forms.duplicate()
 			battle_preferences=front.stage_options.duplicate(true) if not front.stage_options.is_empty() else UfePlayerSettings.values()
 			view.set_stage(str(battle_preferences.get("battle_stage",UfeBattleStageCatalog.default_id())))
+			hud.set_stage(view.selected_stage)
 			training=front.mode=="training"
 			local=front.mode=="local"
 			reset_round()

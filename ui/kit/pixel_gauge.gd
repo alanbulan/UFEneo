@@ -70,6 +70,11 @@ func _ready() -> void:
 	add_child(glow)
 	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	glow.hide()
+func reset(value: float) -> void:
+	delayed=value
+	last_value=value
+	hold=0.0
+	update_value(value,0.0,0)
 func update_value(value: float, delta: float, tick: int) -> void:
 	value=clampf(value,0,1)
 	if value<last_value:hold=0.4

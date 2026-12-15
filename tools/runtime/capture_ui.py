@@ -13,9 +13,10 @@ def capture(page: str, res: str, out_dir: Path, long_text: bool) -> None:
         raise RuntimeError("截图输出必须位于本工程reports目录内")
     out_dir.mkdir(parents=True, exist_ok=True)
     name = f"{page}-{res}{'-long' if long_text else ''}"
-    cmd = [godot_path(), "--path", str(ROOT), "--resolution", res, "--",
+    frame = 150 if page == "title" else 45
+    cmd = [godot_path(), "--path", str(ROOT), "--resolution", res, "--fixed-fps", "60", "--",
            "--harness=res://tests/review/cli_harness.gd", f"--capture-size={res}", f"--capture-ui={page}",
-           f"--capture={out_dir / (name + '.png')}", "--capture-frame=45", "--auto-quit=65"]
+           f"--capture={out_dir / (name + '.png')}", f"--capture-frame={frame}", f"--auto-quit={frame + 20}"]
     if long_text:
         cmd.append("--review-long-text")
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=80,

@@ -32,10 +32,6 @@ func prepare(game: Control, review_mode: String, directory: String) -> void:
 			if arg.begins_with("--victory-pair="):mode="victory-review"
 			if arg=="--forms-review":mode="forms-review"
 			if arg=="--forms-popup-review":forms_popup_review=true
-	if forms_popup_review:
-		app.get_window().gui_embed_subwindows=true
-		# 自动展开菜单时忽略真实鼠标悬停，避免弹窗收起后改选脚本指定的角色。
-		app.get_viewport().gui_disable_input=true
 	if mode=="victory-review":
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--victory-pair="):portrait_pair.assign(arg.trim_prefix("--victory-pair=").split(","))
@@ -78,9 +74,7 @@ func drive(tick: int) -> void:
 		if forms_popup_review:
 			if tick==30:choose(0,"gomora");choose(1,"zetton")
 			if tick==45:app.front.form_choices[0].show_popup()
-			if tick==80:
-				app.front.form_choices[0].get_popup().hide()
-				app.front.form_choices[1].show_popup()
+			if tick==80:app.front.form_choices[1].show_popup()
 			if tick==140:
 				app.front.form_choices[1].get_popup().hide()
 				choose(0,"ultraman");choose(1,"ultraman-taro")
@@ -175,6 +169,9 @@ func observe(tick: int) -> void:
 			checks.archive_forms_public_text=app.front.archive_view.pager.source
 			snapshot("archive-forms-taro",tick)
 		if tick in [60,120,180]:
+			if forms_popup_review:
+				var current: PixelChoice=app.front.form_choices[1 if tick==120 else 0]
+				checks["popup-%d"%tick]=current.get_popup().visible and PixelChoice.active_choice==current and current.arrow.texture==current.theme.get_icon("d8","NeoKit")
 			var choices: Array=[]
 			for player in range(2):
 				var items: Array=[]

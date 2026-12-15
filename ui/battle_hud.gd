@@ -49,6 +49,10 @@ var _menu_gamepad: bool = false
 var _recording: bool = false
 var _denial_text: Array[String] = ["", ""]
 var _denial_end: Array[int] = [0, 0]
+var dimmer := ColorRect.new()
+var pause_stage: PixelArt
+var pause_faces: Array[PixelArt] = []
+var pause_stage_name: Label
 
 func text(parent: Node, value: String, font_size: int=12) -> Label:
 	var label:=Label.new()
@@ -99,6 +103,7 @@ func _ready() -> void:
 	number_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	timer=text(number_center,"180",24)
 	_player_top(top,1)
+	_shade_bar(top,true)
 	arena_space=Control.new()
 	arena_space.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	ignore(arena_space)
@@ -151,6 +156,7 @@ func _ready() -> void:
 		label.add_theme_color_override("font_outline_color", Color("101827"))
 	mode_label.add_theme_color_override("font_color", Color("ffd166"))
 	_player_bottom(bottom,1)
+	_shade_bar(bottom,false)
 	var debug_margin:=margin(self)
 	debug_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	debug_margin.add_theme_constant_override("margin_top",60)
@@ -162,6 +168,18 @@ func _ready() -> void:
 	debug_label.hide()
 	_build_overlays()
 	set_mode(false, false, "normal", "站立", false, false)
+
+func _shade_bar(bar: Control, at_top: bool) -> void:
+	var shade:=ColorRect.new()
+	shade.color=Color("030c21a8")
+	ignore(shade)
+	add_child(shade)
+	move_child(shade,0)
+	bar.item_rect_changed.connect(func():
+		var bounds:=bar.get_global_rect()
+		shade.position=Vector2(0,0.0 if at_top else bounds.position.y-4)
+		shade.size=Vector2(size.x,bounds.end.y+4 if at_top else size.y-bounds.position.y+4))
+	bar.visibility_changed.connect(func():shade.visible=bar.visible)
 
 func _player_top(parent: Node, player: int) -> void:
 	var row:=HBoxContainer.new()
@@ -192,6 +210,7 @@ func _player_top(parent: Node, player: int) -> void:
 	ignore(sub_row)
 	data.add_child(sub_row)
 	var sub:=text(sub_row,"1P" if player==0 else "2P",12)
+	sub.theme_type_variation="PlayerOneLabel" if player==0 else "PlayerTwoLabel"
 	health_labels.append(sub)
 	var badge:=text(sub_row,"",11)
 	badge.add_theme_color_override("font_color",Color(0.55,0.92,1.0))
@@ -217,7 +236,7 @@ func _player_bottom(parent: Node, player: int) -> void:
 	var row:=HBoxContainer.new()
 	ignore(row)
 	column.add_child(row)
-	text(row,"能量")
+	text(row,"能量").add_theme_color_override("font_color",Color("ffe09c"))
 	for i in range(3):
 		var energy_gauge:=PixelGauge.new("energy",player==1)
 		energy_gauge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -227,7 +246,7 @@ func _player_bottom(parent: Node, player: int) -> void:
 	var lower:=HBoxContainer.new()
 	ignore(lower)
 	column.add_child(lower)
-	text(lower,"体力")
+	text(lower,"体力").add_theme_color_override("font_color",Color("a5f8d5"))
 	var gauge:=PixelGauge.new("stamina",player==1)
 	gauge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	lower.add_child(gauge)
@@ -238,19 +257,53 @@ func _player_bottom(parent: Node, player: int) -> void:
 	transform_hint.visible=false
 	transform_hints.append(transform_hint)
 
-func _dialog(title: String, width: int=240) -> PixelPanel:
+func _dialog(title: String, show_match: bool=false) -> PixelPanel:
 	var center:=CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ignore(center)
 	add_child(center)
 	var panel:=PixelPanel.new("dialog")
-	panel.custom_minimum_size.x=width
+	panel.custom_minimum_size.x=256
 	center.add_child(panel)
 	var column:=VBoxContainer.new()
 	panel.add_child(column)
-	text(column,title).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var heading:=_pause_header(column,title) if show_match else text(column,title,16)
+	heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color",Color("ffd477"))
 	panel.hide()
 	return panel
+
+func _pause_header(column: VBoxContainer, title: String) -> Label:
+	var banner:=Control.new()
+	banner.custom_minimum_size.y=60
+	column.add_child(banner)
+	pause_stage=PixelArt.stage_banner(banner,UfeBattleStageCatalog.default_id(),Color("909bba"))
+	for player in range(2):
+		var face:=PixelArt.new()
+		banner.add_child(face)
+		face.size=Vector2(62,60)
+		face.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if player==0 else Control.PRESET_TOP_RIGHT,Control.PRESET_MODE_KEEP_SIZE)
+		pause_faces.append(face)
+	pause_stage_name=text(banner,"")
+	pause_stage_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_stage_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	pause_stage_name.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
+	pause_stage_name.offset_bottom=-5
+	var heading_row:=HBoxContainer.new();banner.add_child(heading_row)
+	heading_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	heading_row.alignment=BoxContainer.ALIGNMENT_CENTER
+	heading_row.offset_bottom=-15
+	heading_row.add_child(PixelArt.new("pause_icon",Vector2(16,16)))
+	var heading:=text(heading_row,title,16)
+	for caption in [heading,pause_stage_name]:
+		caption.add_theme_constant_override("outline_size",3)
+		caption.add_theme_color_override("font_outline_color",Color("050d23"))
+	return heading
+
+func set_stage(stage_id: String) -> void:
+	var stage:=UfeBattleStageCatalog.get_stage(stage_id)
+	pause_stage.texture=load(stage.thumbnail)
+	pause_stage_name.text=stage.name
 
 func _button(panel: PixelPanel, value: String, action: String) -> PixelButton:
 	var button:=PixelButton.new(value)
@@ -260,7 +313,11 @@ func _button(panel: PixelPanel, value: String, action: String) -> PixelButton:
 	return button
 
 func _build_overlays() -> void:
-	menu=_dialog("暂停")
+	dimmer.color=Color("030b209c")
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.hide()
+	add_child(dimmer)
+	menu=_dialog("暂停",true)
 	for item in [["继续","pause"],["再战","restart"],["招式表 / 操作提示","commands"],["训练设置","settings"],["返回主菜单","home"],["判定框开关 F1","boxes"]]: _button(menu,item[0],item[1])
 	settings=_dialog("训练设置")
 	for item in [["训练 / 对战电脑 F3","training"],["本地双人","local"],["对手行为 F5","dummy"],["训练角色 F6","select"],["播放回放 F4","replay"],["返回暂停菜单","back_pause"]]: _button(settings,item[0],item[1])
@@ -275,6 +332,8 @@ func _build_overlays() -> void:
 	command_center.add_child(commands)
 	commands.back_requested.connect(func(): action_requested.emit("commands"))
 	commands.hide()
+	for overlay in [menu,commands,settings]:
+		overlay.visibility_changed.connect(func():dimmer.visible=has_overlay())
 	var toast_anchor:=CenterContainer.new()
 	toast_anchor.anchor_right=1.0
 	toast_anchor.anchor_top=0.82
@@ -345,6 +404,14 @@ func reset_display() -> void:
 	previous_combo = [0, 0]
 	word_age = 0
 	word_key = ""
+	word.hide()
+	result_panel.hide()
+	for player in range(2):
+		health[player].reset(1.0)
+		stamina[player].reset(1.0)
+		for gauge in energy[player]:gauge.reset(0.0)
+		status_badges[player].hide()
+		combos[player].text=""
 	_denial_end.fill(0)
 
 func update_bindings(gamepads: Array[bool], menu_gamepad: bool) -> void:
@@ -414,6 +481,10 @@ func update_match(sim: UfeMatchDirector, message: String, intro: int, training: 
 			primary_display_id=f.definition.id
 			primary_display_form=f.form_id
 		portraits[i].set_fighter(f.definition.id,f.form_id)
+		if menu.visible and pause_faces[i].get_meta("fighter_id","")!=portraits[i].fighter_id:
+			pause_faces[i].set_meta("fighter_id",portraits[i].fighter_id)
+			pause_faces[i].set_feature(portraits[i].fighter_id,i)
+			pause_faces[i].material=portraits[i].picture.material
 		transform_hints[i].visible=UfeBattleTransform.can_transform(f, "") and not sim.finished
 		_update_status(sim, i)
 		var fraction := clampf(float(f.stats.hp) / f.definition.max_health, 0.0, 1.0)
@@ -436,6 +507,7 @@ func update_match(sim: UfeMatchDirector, message: String, intro: int, training: 
 		word_center.reparent(ceremony_parent,false)
 		word_center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if sim.finished else Control.PRESET_FULL_RECT)
 		if sim.finished:
+			move_child(word_center,dimmer.get_index())
 			word_center.offset_top=8
 			word_center.offset_bottom=8
 	result_panel.visible=sim.finished and sim.winner>=0

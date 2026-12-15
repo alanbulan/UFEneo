@@ -62,7 +62,8 @@ func _build_toolbar() -> void:
 	add_child(header)
 	var page_title := Label.new()
 	page_title.text = "角色图鉴"
-	page_title.theme_type_variation = "FighterName"
+	page_title.add_theme_font_size_override("font_size",16)
+	page_title.add_theme_color_override("font_color", Color("ffd477"))
 	page_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(page_title)
@@ -73,9 +74,10 @@ func _build_toolbar() -> void:
 	toolbar.add_theme_constant_override("separation", 4)
 	search.placeholder_text = "搜索角色或形态"
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	search.custom_minimum_size = Vector2(80, 24)
+	search.custom_minimum_size = Vector2(80, 28)
+	search.clear_button_enabled = true
 	toolbar.add_child(search)
-	category_choice.custom_minimum_size = Vector2(88, 24)
+	category_choice.custom_minimum_size = Vector2(122, 24)
 	for category_name in ["全部", "奥特战士", "怪兽宇宙人", "黑暗巨人", "形态", "剧情人物"]: category_choice.add_item(category_name)
 	toolbar.add_child(category_choice)
 	category_choice.item_selected.connect(_category_changed)

@@ -28,6 +28,7 @@ func _init() -> void:
 	var column:=VBoxContainer.new();add_child(column)
 	var heading:=HBoxContainer.new();column.add_child(heading)
 	title=Label.new();title.text="招式表 · F2关闭";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title)
+	title.add_theme_color_override("font_color", Color("ffd477"))
 	var roster:=UfeRosterModel.new()
 	for entry in roster.entries:
 		if UfeRosterModel.implemented(str(entry.id)):fighter_ids.append(str(entry.id))
@@ -52,8 +53,10 @@ func _init() -> void:
 	var headers:=HBoxContainer.new();table_headers=headers;column.add_child(headers)
 	for cell in [["输入",132],["招式",220],["起手",40],["攻击",40],["收招",40],["伤害",40]]:
 		var label:=Label.new();label.text=cell[0];label.custom_minimum_size.x=cell[1];headers.add_child(label)
+		label.add_theme_color_override("font_color",Color("8ddaff"))
 	rows.custom_minimum_size.y=72;rows.size_flags_vertical=Control.SIZE_EXPAND_FILL;column.add_child(rows)
 	binding_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	binding_help.add_theme_color_override("font_color",Color("bfd8ff"))
 	column.add_child(binding_help)
 
 func handle_key(key: int) -> bool:
@@ -189,8 +192,10 @@ func show_page(index: int) -> void:
 		var details:=VBoxContainer.new();details.custom_minimum_size.x=220;row.add_child(details)
 		var label:=Label.new();label.text=move_title(entry,move,is_ready);label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;details.add_child(label)
 		var costs:=Label.new();costs.text=move_costs(move) if is_ready else "费用待实装核验";costs.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;details.add_child(costs)
+		costs.add_theme_color_override("font_color",Color("9cbbdd") if is_ready else Color("ffbe81"))
 		for key in ["startup","active","recovery","damage"]:
 			var number:=Label.new();number.text=str(int(move.get(key,0))) if is_ready else "—";number.custom_minimum_size.x=40;row.add_child(number)
+			if key=="damage" and is_ready:number.add_theme_color_override("font_color",Color("ffd477"))
 
 static func move_title(entry: Dictionary, move: Dictionary, is_ready: bool) -> String:
 	var move_name:=str(move.get("display_name",entry.get("display_name",entry.get("move","未命名招式"))))

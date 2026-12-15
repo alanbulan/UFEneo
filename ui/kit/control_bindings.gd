@@ -9,6 +9,7 @@ class CapturePopup extends PopupPanel:
 const LABELS := {"left":"向左","right":"向右","up":"向上 / 斜向","down":"向下 / 斜向", "light":"轻击", "heavy":"重击", "throw":"投技", "guard":"防御", "charge":"蓄气", "special":"必杀", "crush":"超重击", "ranged":"远程技", "dodge":"闪避", "jump":"独立跳跃", "transform":"切换形态"}
 const RESERVED_KEYS := [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_F1,KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6,KEY_R]
 var player: int=0
+var player_choice:=PixelChoice.new()
 var device_kind: String="keyboard"
 var row_list: VBoxContainer
 var row_scroll: ScrollContainer
@@ -26,9 +27,9 @@ func _ready() -> void:
 	theme=PixelPanel.NEO_THEME
 	add_theme_constant_override("separation",4)
 	var options:=HBoxContainer.new();add_child(options)
-	var players:=PixelChoice.new();players.custom_minimum_size.x=80;options.add_child(players)
-	players.add_item("玩家一");players.add_item("玩家二")
-	players.item_selected.connect(func(index):cancel_capture();player=index;_build_rows())
+	player_choice.custom_minimum_size.x=100;options.add_child(player_choice)
+	player_choice.add_item("玩家一");player_choice.add_item("玩家二")
+	player_choice.item_selected.connect(func(index):cancel_capture();player=index;_build_rows())
 	var devices:=PixelChoice.new();devices.custom_minimum_size.x=100;options.add_child(devices)
 	devices.add_item("键盘");devices.add_item("手柄")
 	devices.item_selected.connect(func(index):cancel_capture();device_kind="keyboard" if index==0 else "joypad";_build_rows())
@@ -195,7 +196,6 @@ func _store(action: String, value: Variant) -> void:
 		message.text="未保存：此键位与%s冲突，请先调整冲突项。"%used;return
 	var error:=UfePlayerSettings.apply({field:bindings})
 	if error!=OK:message.text="保存失败，请检查设置文件是否可写。";return
-	UfeInputRouter.configure()
 	message.text="已保存并立即生效：%dP %s。"%[player+1,LABELS.get(action,action)]
 	_build_rows()
 	_focus_action.call_deferred(action)
@@ -222,7 +222,7 @@ func reset_bindings(all_groups: bool) -> void:
 					message.text="未重置：默认%dP %s会与%s冲突。可先调整对方，或恢复全部默认。"%[owner_index+1,LABELS.get(action,action),used];return
 	var error:=UfePlayerSettings.apply(updates)
 	if error!=OK:message.text="保存失败，未应用重置。";return
-	UfeInputRouter.configure();_build_rows()
+	_build_rows()
 	message.text="已恢复全部默认键位，音量与显示设置保持。" if all_groups else "已恢复当前玩家及设备的默认键位。"
 
 func _focus_action(action: String) -> void:

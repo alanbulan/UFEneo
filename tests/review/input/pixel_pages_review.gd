@@ -28,10 +28,28 @@ func drive_controls(frame: int, root: Node) -> void:
 		50:snapshot("flow-title")
 		90:click_button("训练")
 		120:checks["title_to_shared_grid"]=app.front.page=="select";snapshot("flow-select")
+		123:
+			var choice: PixelChoice=app.front.form_choices[0]
+			UfeReviewUIEvents.click(app,choice.arrow.get_global_rect().get_center())
+		126:
+			checks["choice_arrow_opens"]=app.front.form_choices[0].popup.visible
+			UfeReviewUIEvents.click(app,app.front.form_choices[1].get_global_rect().get_center())
+		132:
+			checks["choice_side_switch"]=not app.front.form_choices[0].popup.visible and app.front.form_choices[1].popup.visible
+			key(KEY_ESCAPE)
+		136:checks["choice_cancel_stays_on_select"]=app.front.page=="select" and PixelChoice.active_choice==null
+		137:UfeReviewUIEvents.click(app,app.front.form_choices[0].get_global_rect().get_center())
+		138:UfeReviewUIEvents.click(app,app.front.grid.cells[8].get_global_rect().get_center())
+		139:checks["choice_outside_no_pick"]=PixelChoice.active_choice==null and app.front.selections[0]=="ultraman"
 		140:key(KEY_D)
 		155:key(KEY_A)
 		170:key(KEY_LEFT)
 		185:key(KEY_RIGHT)
+		189:UfeReviewUIEvents.click(app,app.front.form_choices[0].get_global_rect().get_center())
+		193:
+			var choice: PixelChoice=app.front.form_choices[0]
+			UfeReviewUIEvents.click(app,choice.options.get_child(choice.selected).get_global_rect().get_center())
+		197:checks["choice_mouse_accept"]=PixelChoice.active_choice==null and app.front.active_player==0 and app.front.confirmed==[false,false]
 		200:key(KEY_J)
 		225:key(KEY_KP_1)
 		240:checks["both_confirm_to_stage"]=app.front.page=="stage"
@@ -94,6 +112,7 @@ func drive_controls(frame: int, root: Node) -> void:
 		2000:click_button("返回")
 		2040:click_button("本地双人")
 		2090:app.front.long_names=true;app.front._preview();snapshot("flow-select-long")
+		2110:click_button("全部")
 		2140:
 			app.front.grid.scroll_vertical=100000
 		2180:

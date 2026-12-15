@@ -203,7 +203,7 @@ func after_ready(app: Control) -> void:
 		app.get_window().unfocusable = true
 	if review_driver is UfePixelPagesReview:
 		app._show_page("title")
-	if capture_ui in ["title", "select", "vs", "archive", "settings", "commands", "training"]:
+	if capture_ui in ["title", "select", "stage", "vs", "archive", "settings", "controls", "commands", "training"]:
 		app.front.selections = app.selected_fighters.duplicate()
 		for player: int in range(2):
 			var options: Array = UfeFighterDisplay.select_forms(str(app.front.selections[player]))
@@ -228,6 +228,7 @@ func after_ready(app: Control) -> void:
 		app.front.long_names = capture_ui == "select-long"
 		app.front.archive_index = 1 if capture_ui == "archive-zetton" else 0
 		app._show_page("archive" if capture_ui == "archive-zetton" else "select")
+		if capture_ui == "select-bottom": app.front.handle_key(KEY_TAB)
 	if capture_ui == "menu":
 		app.front.hide()
 		app.view.show()

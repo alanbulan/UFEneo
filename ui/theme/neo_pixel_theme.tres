@@ -715,17 +715,17 @@ content_margin_bottom = 6.0
 
 texture = ExtResource("hint")
 
-texture_margin_left = 6.0
+texture_margin_left = 16.0
 
 texture_margin_top = 6.0
 
-texture_margin_right = 6.0
+texture_margin_right = 16.0
 
 texture_margin_bottom = 6.0
 
-content_margin_left = 8.0
+content_margin_left = 18.0
 
-content_margin_right = 8.0
+content_margin_right = 18.0
 
 content_margin_top = 4.0
 
@@ -877,7 +877,7 @@ PixelToast/styles/panel = SubResource("box_toast")
 
 PixelButton/base_type = &"Button"
 
-PixelButton/styles/normal = SubResource("box_button_normal")
+PixelButton/styles/normal = SubResource("box_list_normal")
 
 PixelButton/styles/hover = SubResource("box_button_hover")
 
@@ -885,7 +885,7 @@ PixelButton/styles/pressed = SubResource("box_button_selected")
 
 PixelButton/styles/disabled = SubResource("box_button_disabled")
 
-PixelButton/styles/focus = SubResource("box_focus_empty")
+PixelButton/styles/focus = SubResource("box_button_selected")
 
 PixelButton/font_sizes/font_size = 12
 
@@ -1025,15 +1025,29 @@ OptionButton/styles/hover = SubResource("box_button_hover")
 OptionButton/styles/pressed = SubResource("box_button_pressed")
 OptionButton/styles/focus = SubResource("box_focus_empty")
 PixelChoice/base_type = &"Button"
-PixelChoice/styles/normal = SubResource("box_button_normal")
+PixelChoice/styles/normal = SubResource("box_hint")
 PixelChoice/styles/hover = SubResource("box_button_hover")
 PixelChoice/styles/pressed = SubResource("box_button_pressed")
-PixelChoice/styles/focus = SubResource("box_focus_empty")
+PixelChoice/styles/focus = SubResource("box_button_hover")
+PixelChoice/styles/disabled = SubResource("box_button_disabled")
+PixelConfirm/base_type = &"PixelButton"
+PixelConfirm/styles/normal = SubResource("box_button_selected")
+PixelConfirm/styles/hover = SubResource("box_button_selected")
+PixelConfirm/styles/pressed = SubResource("box_button_pressed")
+PixelConfirm/styles/focus = SubResource("box_focus_empty")
+PixelSwitch/base_type = &"PixelButton"
+PixelSwitch/styles/normal = SubResource("box_button_normal")
+PixelOption/base_type = &"PixelButton"
+PixelOption/styles/focus = SubResource("box_button_hover")
+LineEdit/styles/normal = SubResource("box_hint")
+LineEdit/styles/focus = SubResource("box_button_hover")
+LineEdit/colors/font_placeholder_color = Color(0.71,0.79,0.9,1)
 PopupMenu/styles/panel = SubResource("box_dialog")
 PopupMenu/styles/hover = SubResource("box_list_selected")
 PopupPanel/styles/panel = SubResource("box_dialog")
 HSlider/styles/slider = SubResource("box_scroll_track")
 HSlider/styles/grabber_area = SubResource("box_health_fill")
+HSlider/styles/grabber_area_highlight = SubResource("box_health_fill")
 HSlider/icons/grabber = ExtResource("scroll_thumb")
 HSlider/icons/grabber_highlight = ExtResource("scroll_thumb")
 

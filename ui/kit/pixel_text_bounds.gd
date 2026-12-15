@@ -16,7 +16,7 @@ static func layout(button: Button, caption: Label) -> void:
 	var margin:=insets(button)
 	# 2px描边也必须在内容区内。下拉箭头另留空间，不能覆盖末字。
 	caption.offset_left=margin.x+2
-	caption.offset_right=-margin.z-2-(12 if button is OptionButton else 0)
+	caption.offset_right=-PixelChoice.ARROW_INSET if button is PixelChoice else -margin.z-2-(12 if button is OptionButton else 0)
 	caption.offset_top=margin.y+2
 	caption.offset_bottom=-margin.w-2
 
