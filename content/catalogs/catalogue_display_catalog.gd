@@ -77,11 +77,11 @@ func row_for(id: String) -> Dictionary:
 func display_for(id: String) -> Dictionary:
 	return display.get(canonical_id(id), {})
 
+## 形态与本体是同一形象时，列表里只保留本体。
+## 若展示表显式登记 duplicate_of，或定稿图与本体完全相同，就视为重复。
+## 例如初代奥特曼本体与 C 型外观、杰斯提斯本体与标准型。
+## 别名链与旧 id 定位都以本体为终点，不能替换本体 id。
 func _redundant_forms() -> Dictionary:
-	"""形态与本体是同一形象时，它只是重复条目，列表里保留本体。
-	两种判定：条目在展示表里显式登记 duplicate_of；或定稿图与本体完全相同。
-	例：初代奥特曼本体与 C 型外观、杰斯提斯本体与标准型。
-	本体 id 不能被替代：别名链与旧 id 定位都以本体为终点。"""
 	var redundant: Dictionary = {}
 	# 重画后同一形象的形态会拿到新图，SHA 不再相同，只能靠登记关系判定。
 	for id in display.keys():
@@ -176,8 +176,8 @@ func forms_for(id: String) -> Array:
 			seen[child] = true
 	return found
 
+## 形态链接只显示形态名，没有形态时退回主体名，避免重复整串名字。
 func _form_label(id: String) -> String:
-	"""形态链接只显示形态名；没有形态时退回主体名，避免重复整串名字。"""
 	var row := row_for(id)
 	var form := str(row.get("form", "")).strip_edges()
 	return form if not form.is_empty() else str(row.get("name", id))

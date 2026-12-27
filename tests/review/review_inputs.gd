@@ -712,7 +712,7 @@ func king_check(ok: bool, label: String, missing: Array) -> void:
 func check_king_projectile_continuity(missing: Array) -> void:
 	var definition: Dictionary = UfeContentDatabase.read_json("res://content/fighters/ultraman-king/definition.json")
 	var move: Dictionary = UfeContentDatabase.read_json("res://content/fighters/ultraman-king/moves/ranged_forward.json")
-	var manifest: Dictionary = UfeContentDatabase.read_json("res://assets/fighters/ultraman-king/animations/manifest.json")
+	var manifest: Dictionary = UfeContentDatabase.read_json(str(definition.presentation.manifest))
 	var effects: Dictionary = UfeContentDatabase.read_json("res://content/presentation/phase3_projectiles.json")
 	var clip: Dictionary = manifest.clips.get("ranged_forward", {})
 	var frames: Array = move.get("frames", [])

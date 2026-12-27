@@ -26,7 +26,7 @@ def godot_path() -> str:
         configured = data.get("mcp_servers", {}).get("godot", {}).get("env", {}).get("GODOT_PATH")
         if configured and Path(configured).is_file():
             return str(configured)
-    raise RuntimeError("Install Godot 4.7 and set GODOT_PATH to its executable")
+    raise RuntimeError("Install Godot 4.8 and set GODOT_PATH to its executable")
 
 
 def isolated_test_environment(output: Path) -> dict[str, str]:

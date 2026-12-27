@@ -184,8 +184,8 @@ func jump_to(id: String) -> void:
 	selected_id = id
 	filter_characters()
 
+## 优先播放本人的登场声，缺少时用像素界面提示音。
 func sound_for(id: String) -> Dictionary:
-	"""该条目该放什么声：有本人登场声就用它，否则用像素界面提示音。"""
 	var row := catalog.row_for(id)
 	var base := ""
 	if not row.is_empty():
@@ -204,8 +204,8 @@ func _play_entry_sound(id: String) -> void:
 	voice.volume_db = float(picked.volume_db)
 	voice.play()
 
+## 去掉来源类行，只留人物介绍。
 func _plain(text: String) -> String:
-	"""去掉来源类行，只留人物介绍。"""
 	var kept: Array[String] = []
 	for line in text.split("\n"):
 		var bare := line.strip_edges()

@@ -48,13 +48,14 @@ MESSAGE = re.compile(r"Parse Error: (?P<message>.+?)(?: \(Warning treated as err
 
 
 def verify_project_settings() -> list[str]:
-    """只读校验 project.godot 已固化 exclude_addons=true 及全部严格警告级别=2。"""
+    """校验仅排除第三方插件，且全部严格警告级别为 2。"""
     if not PROJECT.is_file():
         return ["缺少 project.godot"]
     content = PROJECT.read_text(encoding="utf-8")
     in_debug = False
     debug_values: dict[str, str] = {}
-    for raw in content.splitlines():
+    lines = iter(content.splitlines())
+    for raw in lines:
         line = raw.strip()
         if not line or line.startswith(";"):
             continue
@@ -63,10 +64,22 @@ def verify_project_settings() -> list[str]:
             continue
         if in_debug and "=" in line:
             key, value = line.split("=", 1)
-            debug_values[key.strip()] = value.strip()
+            key, value = key.strip(), value.strip()
+            if key == "gdscript/warnings/directory_rules" and value == "{":
+                # Godot 保存非默认字典时会分行写入。
+                for item in lines:
+                    value += item.strip()
+                    if item.strip() == "}":
+                        break
+            debug_values[key] = value
     errors: list[str] = []
-    if debug_values.get("gdscript/warnings/exclude_addons") != "true":
-        errors.append("project.godot [debug] 缺少 gdscript/warnings/exclude_addons=true")
+    if debug_values.get("gdscript/warnings/enable", "true") != "true":
+        errors.append("project.godot [debug] 必须启用 GDScript 警告")
+    # 4.8 默认仅排除 res://addons，编辑器保存时省略默认值并移除旧键。
+    rules = debug_values.get("gdscript/warnings/directory_rules")
+    if (debug_values.get("gdscript/warnings/exclude_addons", "true") != "true"
+            or rules is not None and not re.fullmatch(r'\{\s*"res://addons"\s*:\s*0\s*\}', rules)):
+        errors.append('project.godot [debug] gdscript/warnings/directory_rules 只能排除 res://addons')
     for name, level in WARNING_SETTINGS.items():
         key = f"gdscript/warnings/{name}"
         if debug_values.get(key) != str(level):
@@ -102,6 +115,9 @@ def scan_file(executable: str, relative: str) -> list[dict]:
                     "raw": line,
                 })
             pending = None
+    if result.returncode and not findings:
+        reason = next((line for line in output.splitlines() if "ERROR:" in line), "无法解析脚本")
+        findings.append({"file": relative, "line": 0, "message": f"Godot 退出码 {result.returncode}：{reason}", "raw": reason})
     return findings
 
 

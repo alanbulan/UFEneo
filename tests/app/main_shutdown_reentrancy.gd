@@ -20,13 +20,16 @@ func _run() -> void:
 	for _frame in range(3): await process_frame
 	var failures: Array[String] = []
 	for target_size in [Vector2(1280, 720), Vector2(800, 600), Vector2(640, 360), Vector2(1100, 540), Vector2(960, 540)]:
-		app.size = target_size
+		# 4.8 直接改双向生长控件的 size 会同时移动原点。实际缩放从窗口触发。
+		root.size = Vector2i(target_size)
 		for layout_frame in range(3): await process_frame
+		if not app.get_global_rect().is_equal_approx(Rect2(Vector2.ZERO, target_size)):
+			failures.append("主场景未铺满窗口 %s，实际 %s" % [target_size, app.get_global_rect()])
 		var expected_scale := minf(target_size.x / 640.0, target_size.y / 360.0)
 		if app.viewport.size != Vector2i(640, 360): failures.append("调整窗口后原生分辨率错误 " + str(target_size))
 		if not app.image.scale.is_equal_approx(Vector2.ONE * expected_scale): failures.append("调整窗口后画面缩放错误 " + str(target_size))
 		var center: Vector2 = app.image.get_global_rect().get_center()
-		if not center.is_equal_approx(target_size / 2.0): failures.append("调整窗口后画面未居中 " + str(target_size))
+		if not center.is_equal_approx(target_size / 2.0): failures.append("调整窗口后画面未居中 %s，实际中心 %s" % [target_size, center])
 	var input_callback_targets_app := false
 	for connection in Input.joy_connection_changed.get_connections():
 		var callback: Callable = connection["callable"]

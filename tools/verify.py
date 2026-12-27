@@ -42,7 +42,7 @@ def main():
     cases = discover_cases()
     if args.only:
         checks = set(verify_stems())
-        unknown = set(args.only) - cases.keys() - MAIN_REVIEWS.keys() - checks - {"check." + stem for stem in checks} - {"repository_audit"}
+        unknown = set(args.only) - cases.keys() - MAIN_REVIEWS.keys() - checks - {"check." + stem for stem in checks} - {"repository_audit", "main-startup"}
         if unknown:
             parser.error(f"Unknown tests: {sorted(unknown)}")
     output = ROOT / "reports/verification"
@@ -68,6 +68,9 @@ def run_suite(args, cases, run_output: Path, logs: Path):
                                     text=True, encoding="utf-8", errors="replace", timeout=timeout)
             log = result.stdout + result.stderr
             passed = result.returncode == 0 and not re.search(r"(?:SCRIPT ERROR:|^ERROR:)", log, re.M)
+            if name == "main-startup" and not re.search(r"^UFEneo 2D \|", log, re.M):
+                log += "\n主场景未输出启动标记，请检查 app/game_app.gd 的 _ready()。\n"
+                passed = False
             if name.startswith("main_shutdown_"):
                 marker = "MAIN_MENU_EXIT " if name == "main_shutdown_menu_exit" else "MAIN_SHUTDOWN_LOGIC "
                 summaries = [line.removeprefix(marker) for line in log.splitlines() if line.startswith(marker)]
@@ -103,7 +106,10 @@ def run_suite(args, cases, run_output: Path, logs: Path):
 
     if not args.skip_import:
         run("import", [executable, "--headless", "--path", str(ROOT), "--editor", "--import", "--quit"], 600)
-    for case in args.only or [*cases, *MAIN_REVIEWS]:
+    for case in args.only or ["main-startup", *cases, *MAIN_REVIEWS]:
+        if case == "main-startup":
+            run(case, [executable, "--headless", "--path", str(ROOT), "--quit-after", "120"])
+            continue
         if case in MAIN_REVIEWS:
             flag, size, frames, filename = MAIN_REVIEWS[case]
             folder = run_output / case
@@ -152,7 +158,6 @@ def run_suite(args, cases, run_output: Path, logs: Path):
         run("repository-audit", [sys.executable, str(ROOT / "tools/maintenance/repository_audit.py")])
         for stem in verify_stems():
             run_check(stem)
-        run("main-startup", [executable, "--headless", "--path", str(ROOT), "--quit-after", "120"])
     if any(row["status"] != "passed" for row in outcomes):
         raise SystemExit(1)
 

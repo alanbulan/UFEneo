@@ -8,7 +8,7 @@
 
 ## 1. 架构总览与六层单向依赖（DAG）
 
-Godot 4.7 负责装配、显示和设备接入，战斗由整数模拟每秒推进 60 tick。输入与表现的数据流：
+Godot 4.8 负责装配、显示和设备接入，战斗由整数模拟每秒推进 60 tick。输入与表现的数据流：
 
 ```text
 设备 / 回放 → UfeInputFrame → UfeInputBuffer → UfeMatchDirector (60Hz)
@@ -115,7 +115,7 @@ Godot 4.7 负责装配、显示和设备接入，战斗由整数模拟每秒推�
 | `tools/roster/` | 名册编译、图鉴身份、繁简转换与百科资料整理 |
 | `tools/runtime/` | Godot 串行环境（`environment.py`）、游戏启动器、页面截图（`capture_ui.py`）与短审片录制 |
 
-**GDScript 零警告硬门**：`project.godot` `[debug]` 段固化 `gdscript/warnings/exclude_addons=true` 及全部 12 项严格警告级别 `=2`，由 `tools/check/gdscript_warnings.py` 只读校验配置并全仓扫描（零警告退出码 `0`）：
+**GDScript 零警告硬门**：`project.godot` `[debug]` 段固化全部 12 项严格警告级别 `=2`。Godot 4.8 的 `gdscript/warnings/directory_rules` 默认只排除 `res://addons`，编辑器会省略默认值。由 `tools/check/gdscript_warnings.py` 只读校验配置并全仓扫描（零警告退出码 `0`）：
 - `unused_parameter`、`unused_variable`、`unused_signal`、`integer_division`
 - `int_as_enum_without_cast`、`shadowed_variable_base_class`、`shadowed_variable`、`standalone_expression`
 - `incompatible_ternary`、`confusable_local_declaration`、`confusable_local_usage`、`shadowed_global_identifier`
@@ -277,9 +277,12 @@ Flow 动作音效装机后，若提取的 WAV 与运行文件逐字节相同，�
 
 ### 6.1 验证与审片命令
 
-完整验证会导入资源、运行游戏回归和桌面页面测试、审计仓库、执行[注册表](../tools/check/registry.py)中 `verify` 类检查，并启动主游戏。`authoring_gate` 为制作期专项检查，不包含在日常回归内。导入成功后可分项复查：
+完整验证会导入资源、启动主游戏、运行游戏回归和桌面页面测试、审计仓库并执行[注册表](../tools/check/registry.py)中 `verify` 类检查。`authoring_gate` 为制作期专项检查，不包含在日常回归内。
+
+导入成功后可分项复查。启动失败时先跑 `main-startup`，它检查退出码、错误日志和主场景启动标记。查看 `reports/verification/logs/main-startup.log` 中最早的脚本报错和行号。
 
 ```bash
+.venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/verify.py --skip-import --only main-startup
 .venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/maintenance/repository_audit.py
 .venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/verify.py --skip-import --only layering gdscript_warnings logic_2d
 .venv/bin/python -B tools/godot_lock.py -- .venv/bin/python -B tools/verify.py --skip-import --only pixel_ui check.pixel_ui main_ui_controls main_ui_pages
